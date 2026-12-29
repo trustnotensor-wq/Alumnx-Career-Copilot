@@ -1171,3 +1171,179 @@ test("keyboard skip link reaches the composer, history scrolls and input errors 
   expect(message.getAttribute("aria-describedby")).toBe(alert.id)
   expect(alert.id).toBeTruthy()
 })
+
+const programTurn = (...excerpts: string[]) => ({
+  ...routed,
+  intent: "program",
+  reply: excerpts.join("\n\n"),
+  citations: excerpts.map((excerpt, i) => ({
+    id: "L" + i,
+    reviewed: "2026-12-29",
+    revision: "pinned",
+    heading: "3. Our programs › 3.1 AI FDE Accelerator › The two plans",
+    program: "AI FDE Accelerator",
+    week: null,
+    source: "https://docs.google.com/",
+    excerpt,
+  })),
+})
+
+test("compare both plans by name without losing which offer each value belongs to", async () => {
+  const { ProgramReply } = await import("@/features/chat/ProgramReply")
+  const { render } = await import("@testing-library/react")
+  const body =
+    "| Standard (₹20,060 incl. GST) | With Placement Support (₹25,000 incl. GST)\nPlacement training and mock interviews | No | Yes"
+  const view = render(<ProgramReply turn={programTurn(body)} />)
+  expect(view.getByText("Placement training and mock interviews")).toBeTruthy()
+  expect(view.getByText(/Standard/).nextElementSibling?.textContent).toBe("No")
+  expect(
+    view.getByText(/With Placement Support/).nextElementSibling?.textContent,
+  ).toBe("Yes")
+  expect(view.container.textContent).not.toContain("|")
+  view.rerender(
+    <ProgramReply
+      turn={{ ...programTurn(body), reply: "A shorter approved answer." }}
+    />,
+  )
+  expect(view.container.textContent).toBe("A shorter approved answer.")
+})
+
+test("individual KB rows stay readable alongside a shortened answer and the untouched sources", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const rows = [
+    "When | What happens\nSaturday, 11 AM to 4 PM IST | Project session.",
+    "Stage | Focus\nStudents and freshers | Strong programming and fundamentals.",
+    "Role | Main focus | Typical tools\nML engineer | Trains models. | PyTorch / TensorFlow",
+    "# | Project | Domain\n4 | Capacitor label checking | Computer vision",
+    "Website | alumnx.com\nEmail | support@alumnx.com",
+    "Key ingredients |\nTechnology | Document ingestion and chunking.",
+    "Step | What happens\n2. Join the community | Get updates.",
+    "Rank | What you get\nTop 10 | Interview calls.",
+    "18 Jan to 26 Feb 2027 | 9 to 10 PM IST | Saturdays",
+    "A learner\n“An exact testimonial.”",
+    "* Curriculum highlights. Full sentence.",
+    "Career guidance. Another sentence.",
+  ]
+  const original = programTurn(...rows)
+  const view = render(
+    <History
+      turns={[
+        {
+          ...original,
+          reply: original.reply.replace(" Another sentence.", ""),
+        },
+      ]}
+    />,
+  )
+  const visible = view.container
+    .querySelector(".incoming")!
+    .cloneNode(true) as HTMLElement
+  visible.querySelectorAll("details").forEach((element) => element.remove())
+  expect(visible.textContent).not.toMatch(/\||\* |Another sentence/)
+  for (const fact of [
+    "Saturday, 11 AM to 4 PM IST",
+    "Students and freshers",
+    "ML engineer",
+    "PyTorch / TensorFlow",
+    "Capacitor label checking",
+    "support@alumnx.com",
+    "Technology",
+    "2. Join the community",
+    "Interview calls.",
+    "9 to 10 PM IST",
+    "An exact testimonial.",
+    "Curriculum highlights.",
+  ])
+    expect(visible.textContent).toContain(fact)
+  expect(visible.querySelectorAll("a")).toHaveLength(0)
+  expect(
+    Array.from(
+      view.container.querySelectorAll("details blockquote"),
+      (b) => b.textContent,
+    ),
+  ).toEqual(rows)
+})
+
+test("multiple citations in the same KB section have distinct keyboard disclosure labels", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const view = render(
+    <History turns={[programTurn("First excerpt.", "Second excerpt.")]} />,
+  )
+  const titles = Array.from(
+    view.container.querySelectorAll("summary"),
+    (summary) => summary.textContent,
+  ).filter((text) => text?.includes("§3.1"))
+  expect(titles).toEqual(["Source 1 · §3.1", "Source 2 · §3.1"])
+})
+
+test("draft suggestions never overwrite a message and follow the latest cited program evidence", async () => {
+  const { useComposer } = await import("@/features/chat/use-composer")
+  const { result, rerender } = renderHook(
+    ({ latest }: { latest?: import("@/features/chat/use-chat").Turn }) =>
+      useComposer("abc", false, latest),
+    {
+      wrapper,
+      initialProps: { latest: undefined } as {
+        latest?: import("@/features/chat/use-chat").Turn
+      },
+    },
+  )
+  expect(result.current.suggestions).toEqual([
+    "What is an FDE?",
+    "What programs do you offer?",
+  ])
+  rerender({ latest: programTurn("Our AI FDE Accelerator has two plans.") })
+  expect(result.current.suggestions).toEqual([
+    "What does the Standard plan cost?",
+  ])
+  rerender({
+    latest: programTurn("AI FDE Accelerator (Standard) | ₹20,060 incl. GST"),
+  })
+  expect(result.current.suggestions).toEqual(["And with placement support?"])
+  rerender({ latest: programTurn("Week 2 | LangGraph") })
+  expect(result.current.suggestions).toEqual(["And MCP?"])
+  rerender({
+    latest: { ...programTurn("Week 2 | LangGraph"), intent: "search" },
+  })
+  expect(result.current.suggestions).toEqual([])
+  rerender({ latest: { ...programTurn("Week 2 | LangGraph"), citations: [] } })
+  expect(result.current.suggestions).toEqual([])
+})
+
+test("the first suggested question is a focused editable draft with no network side effect", async () => {
+  const { Composer } = await import("@/features/chat/Composer")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const sent: string[] = []
+  mockApi((_, url, body) => {
+    sent.push(body.text)
+    return turn
+  })
+  const view = render(<Composer id="abc" disabled={false} />, { wrapper })
+  const field = view.getByRole("textbox") as HTMLInputElement
+  const options = () =>
+    view.queryByRole("group", { name: "Suggested questions" })
+  expect(options()).toBeTruthy()
+  fireEvent.click(view.getByRole("button", { name: "What is an FDE?" }))
+  expect(field.value).toBe("What is an FDE?")
+  await waitFor(() => expect(document.activeElement === field).toBeTrue())
+  expect(options()).toBeNull()
+  expect(sent).toEqual([])
+  fireEvent.change(field, { target: { value: "What does an FDE do?" } })
+  fireEvent.click(view.getByRole("button", { name: "Send" }))
+  await waitFor(() => expect(sent).toEqual(["What does an FDE do?"]))
+})
+
+test("returning to an existing conversation offers only its relevant follow-up", async () => {
+  const { default: Page } = await import("@/app/(chat)/page")
+  const { render } = await import("@testing-library/react")
+  mockApi((_, url) =>
+    url === "/api/threads"
+      ? { threads: [thread] }
+      : { turns: [programTurn("Week 2 | LangGraph")] },
+  )
+  const view = render(<Page />)
+  expect(await view.findByRole("button", { name: "And MCP?" })).toBeTruthy()
+  expect(view.queryByRole("button", { name: "What is an FDE?" })).toBeNull()
+})

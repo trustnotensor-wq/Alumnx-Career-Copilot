@@ -100,8 +100,8 @@ export const History = ({ turns, threadId }: { turns: (Turn & { rating?: Rating 
                 {turn.examined.revision.slice(0, 12)}
               </p>
             )}
-            {turn.citations?.map((source) => (
-              <Citation key={source.id} source={source} />
+            {turn.citations?.map((source, index, sources) => (
+              <Citation key={source.id} source={source} position={sources.length>1 ? index+1 : undefined} />
             ))}
             {turn.attempts && (
               <Usage

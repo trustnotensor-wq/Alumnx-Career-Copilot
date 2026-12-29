@@ -70,6 +70,7 @@ const Chat = () => {
           <Composer
             key={chat.active.id}
             id={chat.active.id}
+            latest={chat.turns.at(-1)}
             disabled={chat.busy || chat.loading || !!chat.cannotSend}
           />
         )}

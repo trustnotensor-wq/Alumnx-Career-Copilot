@@ -1,47 +1,71 @@
 import { useResume } from "@/features/chat/use-resume"
 import { ResumeUpload } from "@/features/chat/ResumeUpload"
 import { useComposer } from "@/features/chat/use-composer"
+import type { Turn } from "@/features/chat/use-chat"
 
 export const Composer = ({
   id,
   disabled,
+  latest,
 }: {
   id: string
   disabled: boolean
+  latest?: Turn
 }) => {
   const resume = useResume(id)
-  const { field, invalid, submit, sending, error } = useComposer(
-    id,
-    disabled || resume.uploading,
-  )
+  const { field, invalid, submit, sending, error, suggestions, draft } =
+    useComposer(id, disabled || resume.uploading, latest)
   return (
     <form
       className="relative mx-auto w-full max-w-4xl px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-6"
       onSubmit={submit}
     >
+      {!!suggestions.length && !resume.open && (
+        <div
+          role="group"
+          aria-label="Suggested questions"
+          className="mb-2 flex flex-wrap gap-2 px-1"
+        >
+          {suggestions.map((question) => (
+            <button
+              key={question}
+              type="button"
+              value={question}
+              onClick={draft}
+              className="min-h-11 rounded-full border border-teal-800/25 bg-white px-3 py-1.5 text-sm font-medium text-teal-900 shadow-sm hover:bg-teal-50"
+            >
+              {question}
+            </button>
+          ))}
+        </div>
+      )}
       {error && (
-        <p id="message-error" role="alert" className="mb-2 text-sm text-red-800">
+        <p
+          id="message-error"
+          role="alert"
+          className="mb-2 text-sm text-red-800"
+        >
           {error}
         </p>
       )}
       <div className="flex items-center gap-2">
         <div className="flex min-w-0 flex-1 items-center rounded-full bg-white py-0.5 pl-1 shadow-sm">
           <ResumeUpload resume={resume} disabled={disabled || sending} />
-        <input
-          {...field}
-          id="chat-message"
-          aria-label="Message"
-          aria-invalid={invalid}
-          aria-describedby={error ? "message-error" : undefined}
-          enterKeyHint="send"
-          placeholder="Message"
-          onFocus={resume.dismiss}
-          autoComplete="off"
-          readOnly={sending || resume.uploading}
-          disabled={disabled}
-          maxLength={4000}
-          className="min-w-0 flex-1 rounded-full px-2 py-2.5 text-base placeholder:text-[#667781]"
-        />
+          <input
+            {...field}
+            id="chat-message"
+            aria-label="Message"
+            aria-invalid={invalid}
+            aria-describedby={error ? "message-error" : undefined}
+            enterKeyHint="send"
+            placeholder="Message"
+            onFocus={resume.dismiss}
+            autoComplete="off"
+            readOnly={sending || resume.uploading}
+            disabled={disabled}
+            maxLength={4000}
+            className="min-w-0 flex-1 rounded-full px-2 py-2.5 text-base placeholder:text-[#667781]"
+          />
         </div>
         <button
           aria-label="Send"

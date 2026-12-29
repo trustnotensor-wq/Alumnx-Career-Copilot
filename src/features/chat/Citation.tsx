@@ -1,21 +1,31 @@
 import type { Citation as Source } from "@/server/knowledge"
 
-const label = ({ heading, week }: Source) => {
+const label = ({ heading, week }: Source, position?: number) => {
   const section = heading
     .split(" › ")
     .slice(0, 2)
     .map((part) => part.match(/^\d+(?:\.\d+)?/)?.[0])
     .filter(Boolean)
     .at(-1)
-  return ["Source", section && "§" + section, week && "Week " + week]
+  return [
+    position ? "Source " + position : "Source",
+    section && "§" + section,
+    week && "Week " + week,
+  ]
     .filter(Boolean)
     .join(" · ")
 }
 
-export const Citation = ({ source }: { source: Source }) => (
-  <details className="mt-3 rounded-lg border border-teal-900/15 bg-teal-50/50 px-3 py-2 text-sm">
-    <summary className="cursor-pointer font-medium text-teal-900">
-      {label(source)}
+export const Citation = ({
+  source,
+  position,
+}: {
+  source: Source
+  position?: number
+}) => (
+  <details className="mt-2 rounded-lg border border-teal-900/15 bg-teal-50/50 px-3 text-sm open:pb-3">
+    <summary className="min-h-11 cursor-pointer py-3 font-medium text-teal-900">
+      {label(source, position)}
     </summary>
     <p className="mt-2 font-medium">{source.heading}</p>
     <blockquote className="my-2 border-l-2 border-teal-300 pl-3">

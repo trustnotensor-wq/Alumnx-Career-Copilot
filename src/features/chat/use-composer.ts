@@ -4,13 +4,36 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import axios from "axios"
 import { z } from "zod"
 import type { Turn } from "@/features/chat/use-chat"
+import type { MouseEvent } from "react"
 
 const schema = z.object({
   text: z.string().trim().min(1, "Type a message first.").max(4000),
 })
 type Message = z.infer<typeof schema> & { requestId: string }
 
-export const useComposer = (id: string, disabled = false) => {
+const promptsFor = (latest?: Turn) => {
+  if (!latest) return ["What is an FDE?", "What programs do you offer?"]
+  if (
+    latest.intent !== "program" ||
+    latest.status !== "completed" ||
+    !latest.citations?.length
+  )
+    return []
+  const evidence = latest.citations
+    .map((citation) => citation.excerpt)
+    .join("\n")
+  if (/\bLangGraph\b/i.test(evidence) && !/\bMCP\b/i.test(evidence))
+    return ["And MCP?"]
+  if (/\bAI FDE Accelerator\b/i.test(evidence)) {
+    if (/\bplacement support\b/i.test(evidence)) return []
+    if (/\bStandard\b/i.test(evidence)) return ["And with placement support?"]
+    return ["What does the Standard plan cost?"]
+  }
+  if (/\bFDE\b/.test(evidence)) return ["Which programs does Alumnx offer?"]
+  return []
+}
+
+export const useComposer = (id: string, disabled = false, latest?: Turn) => {
   const form = useForm({
     defaultValues: { text: "" },
     resolver: zodResolver(schema),
@@ -38,7 +61,20 @@ export const useComposer = (id: string, disabled = false) => {
   })
   const detail =
     axios.isAxiosError(send.error) && send.error.response?.data?.error
+  const draft = (event: MouseEvent<HTMLButtonElement>) => {
+    if (disabled || send.isPending || form.getValues("text")) return
+    form.setValue("text", event.currentTarget.value, {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+    form.setFocus("text")
+  }
   return {
+    draft,
+    suggestions:
+      disabled || send.isPending || form.watch("text")
+        ? []
+        : promptsFor(latest),
     field: form.register("text"),
     invalid: !!form.formState.errors.text,
     submit,
