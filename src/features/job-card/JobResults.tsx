@@ -8,18 +8,15 @@ import dayjs from "dayjs"
 export const JobResults = ({
   jobs,
   snapshot,
+  selectedId,
 }: {
   jobs: Listing[]
   snapshot?: Snapshot
+  selectedId?: string | null
 }) => (
   <>
-    {snapshot && (
-      <p className="mt-2 text-xs text-stone-600">
-        Profile revision {snapshot.revision} · Snapshot{" "}
-        {dayjs(snapshot.retrievedAt).format("D MMM YYYY, h:mm A")}
-      </p>
-    )}
     <PortalList
+      selectedId={selectedId}
       jobs={jobs.filter((job) => isPortalLink(job.url)).map(listingFacts)}
     />
     {snapshot &&
@@ -79,15 +76,27 @@ const listingFacts = (job: Listing) => ({
     .join(", "),
 })
 
-const PortalList = ({ jobs }: { jobs: ReturnType<typeof listingFacts>[] }) =>
+const PortalList = ({
+  jobs,
+  selectedId,
+}: {
+  jobs: ReturnType<typeof listingFacts>[]
+  selectedId?: string | null
+}) =>
   jobs.length === 0 ? null : (
     <ol aria-label="Job results" className="mt-3 space-y-3">
       {jobs.map((job, index) => (
         <li
           key={job.id}
-          className="rounded-xl border border-teal-900/15 bg-teal-50/40 p-3 text-sm"
+          aria-current={job.id === selectedId ? "true" : undefined}
+          className="rounded-xl border border-teal-900/15 bg-teal-50/40 p-3 text-sm aria-[current=true]:ring-2 aria-[current=true]:ring-teal-700"
         >
           <h3 className="font-semibold text-teal-950">
+            {job.id === selectedId && (
+              <span className="mr-2 inline-block rounded-full bg-teal-800 px-2 py-0.5 text-xs text-white">
+                Selected
+              </span>
+            )}
             {index + 1}. {job.title}
           </h3>
           {job.company && <p className="text-stone-700">{job.company}</p>}

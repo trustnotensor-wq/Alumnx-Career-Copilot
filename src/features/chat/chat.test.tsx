@@ -181,16 +181,22 @@ test("renders a private conversation, confirms deletion, and returns to the welc
   let removed = false
   mockApi((method, url) => {
     if (method === "delete") removed = true
+    if (url === "/api/threads/current") return {...thread, id: "fresh"}
+    if (url.endsWith("/fresh")) return {turns: []}
     return url === "/api/threads"
       ? { threads: removed ? [] : [thread] }
       : { turns: [turn] }
   })
   const view = render(<Page />)
   await view.findByText("Development reply")
+  expect(!!view.queryByText(/new chat/i)).toBe(false)
+  expect(view.queryByRole("navigation")).toBeNull()
+  expect(view.getByRole("heading", {name: "Alumnx Career Copilot"})).toBeTruthy()
+  fireEvent.click(view.getByLabelText("Chat options"))
   fireEvent.click(view.getByRole("button", { name: "Delete chat" }))
   expect(removed).toBe(false)
   fireEvent.click(view.getByRole("button", { name: "Delete permanently" }))
-  await view.findByText("Start a conversation")
+  await view.findByText(/Hi! I’m your Alumnx Career Copilot/)
   expect(removed).toBe(true)
 })
 
@@ -542,9 +548,7 @@ test("résumé disclosure gates file selection without blocking keyword chat", a
   expect(view.queryByLabelText("Choose résumé")).toBeNull()
   expect((view.getByRole("textbox") as HTMLInputElement).disabled).toBe(false)
   fireEvent.click(view.getByRole("checkbox"))
-  expect(view.getByLabelText("Choose résumé").getAttribute("accept")).toBe(
-    ".pdf,.doc,.docx",
-  )
+  expect(view.getByLabelText("Choose résumé").hasAttribute("accept")).toBe(false)
   fireEvent.click(toggle)
   fireEvent.click(toggle)
   expect(view.queryByLabelText("Choose résumé")).toBeNull()
@@ -605,8 +609,8 @@ test("rejects oversized and unsupported files locally, resets consent after fail
     }
   }
   const view = render(<Composer id="abc" disabled={false} />, { wrapper })
-  fireEvent.click(view.getByRole("button", { name: "Attach résumé" }))
   const pick = (file: File) => {
+    fireEvent.click(view.getByRole("button", { name: "Attach résumé" }))
     fireEvent.click(view.getByRole("checkbox"))
     fireEvent.change(view.getByLabelText("Choose résumé"), {
       target: { files: [file] },
@@ -615,12 +619,42 @@ test("rejects oversized and unsupported files locally, resets consent after fail
   pick(new File([new Uint8Array(5242881)], "large.pdf"))
   expect((await view.findByRole("alert")).textContent).toMatch(/5 MiB/)
   pick(new File(["fake"], "fake.docm"))
-  expect((await view.findByRole("alert")).textContent).toMatch(/PDF/)
+  expect((await view.findByRole("alert")).textContent).toMatch(/résumé.*PDF/)
+  expect(view.queryByRole("checkbox")).toBeNull()
+  expect((view.getByRole("textbox") as HTMLInputElement).disabled).toBe(false)
   expect(requests).toBe(0)
   pick(new File(["corrupt"], "corrupt.pdf"))
   expect((await view.findByRole("alert")).textContent).toMatch(/unlocked/)
   expect(requests).toBe(1)
   expect(view.queryByLabelText("Choose résumé")).toBeNull()
+})
+
+test("a rejected attachment ends only the upload and leaves the message draft untouched", async () => {
+  const { Composer } = await import("@/features/chat/Composer")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const requests: unknown[] = []
+  axios.defaults.adapter = async (config) => {
+    requests.push(config.data)
+    throw new axios.AxiosError("Unsupported", "415", config, null, {
+      config, status: 415, statusText: "Unsupported", data: {}, headers: {},
+    })
+  }
+  const view = render(<Composer id="abc" disabled={false} />, { wrapper })
+  const draft = view.getByRole("textbox") as HTMLInputElement
+  fireEvent.change(draft, { target: { value: "Jobs in Hyderabad" } })
+  const file = new File(["not a PDF"], "image.pdf")
+  fireEvent.click(view.getByRole("button", { name: "Attach résumé" }))
+  fireEvent.click(view.getByRole("checkbox"))
+  fireEvent.change(view.getByLabelText("Choose résumé"), {
+    target: { files: [file] },
+  })
+  expect((await view.findByRole("alert")).textContent).toMatch(/résumé.*PDF/)
+  expect(view.queryByRole("checkbox")).toBeNull()
+  expect(requests).toEqual([file])
+  expect(draft.value).toBe("Jobs in Hyderabad")
+  fireEvent.click(view.getByRole("button", { name: "Dismiss attachment message" }))
+  expect(view.queryByRole("alert")).toBeNull()
+  expect((view.getByRole("button", { name: "Send" }) as HTMLButtonElement).disabled).toBe(false)
 })
 
 test("restored profile highlights only the focused or tapped source and shows unknown facts", async () => {
@@ -768,4 +802,102 @@ test("shortlist opens exact résumé evidence and keeps near misses out of job l
     view.getByText("Why were others left out?").closest("details")?.open,
   ).toBe(false)
   expect(view.getByText(/Confirm city/)).toBeTruthy()
+})
+
+test("a preview keeps changes visible and separates unconfirmed jobs from exclusions", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const comparison = {
+    before: "Bengaluru",
+    after: "Bengaluru or Hyderabad",
+    added: ["DataBeat · Hyderabad is included"],
+    removed: ["Remote engineer · office only"],
+    blocked: ["Senior engineer · needs seven years"],
+    unresolved: ["AI Developer · city unspecified"],
+  }
+  const view = render(
+    <History turns={[{ ...routed, comparison, jobs: [listing] }]} />,
+  )
+  expect(view.getByText("Before").nextElementSibling?.textContent).toBe(
+    comparison.before,
+  )
+  expect(view.getByText("After").nextElementSibling?.textContent).toBe(
+    comparison.after,
+  )
+  expect(view.getByText(comparison.added[0]).closest("details")).toBeNull()
+  expect(view.getByText(comparison.removed[0]).closest("details")).toBeNull()
+  const hidden = view.getByText(comparison.blocked[0]).closest("details")
+  expect(hidden?.open).toBe(false)
+  expect(hidden?.textContent).toContain("Still blocked")
+  expect(
+    view.getByText(comparison.unresolved[0]).closest("details")?.textContent,
+  ).toContain("Needs confirmation")
+  expect(view.getByRole("link").getAttribute("href")).toBe(listing.url)
+})
+
+test("original and local turns show the age and exact retrieval time of saved jobs", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const retrievedAt = new Date(Date.now() - 3 * 3600000).toISOString()
+  const snapshot = {
+    revision: 3,
+    retrievedAt,
+    coverage: "Both",
+    remaining: [],
+    uncertain: [],
+    excluded: [],
+  }
+  const view = render(
+    <History
+      turns={[
+        { ...routed, jobs: [], snapshot },
+        { ...routed, id: "local", intent: "explain", retrievedAt },
+      ]}
+    />,
+  )
+  expect(view.getAllByText(/3 hours ago/)).toHaveLength(2)
+  expect(
+    view.container.querySelectorAll('time[datetime="' + retrievedAt + '"]'),
+  ).toHaveLength(2)
+  expect(view.getByText(/Profile revision 3/)).toBeTruthy()
+})
+
+test("selection follows the portal ID when a preview reorders or removes the job", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const other = {
+    ...listing,
+    id: "other",
+    company: "DataBeat",
+    url: "https://alumnx.com/jobs/other",
+  }
+  const selected = { ...routed, preferences: { selectedId: listing.id } }
+  const view = render(
+    <History turns={[{ ...selected, jobs: [listing, other] }]} />,
+  )
+  expect(view.getByText("Selected").closest("li")?.textContent).toContain(
+    "Qualcomm",
+  )
+  view.rerender(<History turns={[{ ...selected, jobs: [other, listing] }]} />)
+  expect(view.getAllByRole("listitem")[1].getAttribute("aria-current")).toBe(
+    "true",
+  )
+  view.rerender(<History turns={[{ ...selected, jobs: [other] }]} />)
+  expect(view.queryByText("Selected")).toBeNull()
+})
+
+test("an empty guest opens their ongoing chat automatically without a new chat action", async () => {
+  const opens: string[] = []
+  mockApi((method, url) => {
+    if (method === "post") {
+      opens.push(url)
+      return thread
+    }
+    return url === "/api/threads" ? { threads: [] } : { turns: [turn] }
+  })
+  const { result } = renderHook(useChat, { wrapper })
+  await waitFor(() => expect(result.current.busy).toBe(false))
+  expect(opens).toEqual(["/api/threads/current"])
+  expect(result.current.active).toEqual(thread)
+  await waitFor(() => expect(result.current.turns[0]?.reply).toBe(turn.reply))
 })

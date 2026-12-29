@@ -16,42 +16,45 @@ export const Composer = ({
   )
   return (
     <form
-      className="border-t border-stone-200 bg-white p-4 sm:px-6"
+      className="relative mx-auto w-full max-w-4xl px-2 pb-3 pt-2 sm:px-6"
       onSubmit={submit}
     >
-      <ResumeUpload resume={resume} disabled={disabled || sending} />
       {error && (
         <p role="alert" className="mb-2 text-sm text-red-800">
           {error}
         </p>
       )}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center rounded-full bg-white py-0.5 pl-1 shadow-sm">
+          <ResumeUpload resume={resume} disabled={disabled || sending} />
         <input
           {...field}
           aria-label="Message"
-          placeholder="Type a message…"
+          placeholder="Message"
+          onFocus={resume.dismiss}
           autoComplete="off"
           readOnly={sending || resume.uploading}
           disabled={disabled}
           maxLength={4000}
-          className="min-w-0 flex-1 rounded-full border border-stone-200 bg-stone-50 px-5 py-3"
+          className="min-w-0 flex-1 rounded-full px-2 py-2.5 text-base placeholder:text-[#667781]"
         />
+        </div>
         <button
           aria-label="Send"
           disabled={sending || disabled || resume.uploading}
-          className="rounded-full bg-teal-800 p-3 text-white hover:bg-teal-900"
+          className="rounded-full bg-[#008069] p-3 text-white shadow-sm hover:bg-[#006b58]"
         >
           <svg
             aria-hidden
             viewBox="0 0 24 24"
             width="24"
             height="24"
-            fill="none"
+            fill="currentColor"
             stroke="currentColor"
-            strokeWidth="1.7"
+            strokeWidth="0.8"
             strokeLinejoin="round"
           >
-            <path d="M3 3l18 9-18 9 3-9zM6 12h9" />
+            <path d="M3 3l18 9-18 9 1-7 11-2-11-2z" />
           </svg>
         </button>
       </div>

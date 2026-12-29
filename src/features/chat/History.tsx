@@ -1,10 +1,11 @@
+import { FilterComparison } from "@/features/chat/FilterComparison"
 import { unreadableResume } from "@/features/chat/use-resume"
 import { ProfileEvidenceCard } from "@/features/chat/ProfileEvidenceCard"
 import { JobResults } from "@/features/job-card/JobResults"
 import { Citation } from "@/features/chat/Citation"
 import { Usage } from "@/features/usage/Usage"
 import dayjs from "dayjs"
-import type { Turn } from "@/features/chat/use-chat"
+import { useSnapshotAge, type Turn } from "@/features/chat/use-chat"
 
 const outcomes = {
   pending: "Waiting for a reply…",
@@ -13,25 +14,55 @@ const outcomes = {
   completed: "",
 }
 
+const SnapshotTime = ({
+  retrievedAt,
+  revision,
+}: {
+  retrievedAt?: string
+  revision?: number
+}) =>
+  retrievedAt ? (
+    <SavedTime retrievedAt={retrievedAt} revision={revision} />
+  ) : null
+
+const SavedTime = ({
+  retrievedAt,
+  revision,
+}: {
+  retrievedAt: string
+  revision?: number
+}) => {
+  const { date, age } = useSnapshotAge(retrievedAt)
+  return (
+    <p className="mt-2 text-xs text-stone-600">
+      {revision && <>Profile revision {revision} · </>}
+      Snapshot ·{" "}
+      <time dateTime={retrievedAt}>
+        {date} · {age}
+      </time>
+    </p>
+  )
+}
+
 export const History = ({ turns }: { turns: Turn[] }) => (
   <div
     role="log"
     aria-label="Chat history"
     className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto"
   >
-    <div className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-8">
+    <div className="mx-auto w-full max-w-4xl shrink-0 space-y-4 p-5 text-[15px] sm:p-8">
       {turns.map((turn) => (
         <article
           key={turn.id}
           className="flex flex-col gap-3 whitespace-pre-wrap [overflow-wrap:anywhere]"
         >
-          <div className="max-w-[86%] self-end rounded-2xl rounded-tr-sm bg-[#d7f8c8] px-4 py-3 shadow-sm sm:max-w-[74%]">
+          <div className="outgoing max-w-[90%] self-end rounded-lg rounded-tr-none bg-[#d9fdd3] px-3 py-2 shadow-sm sm:max-w-[74%]">
             <p>{turn.text}</p>
             <time className="mt-1 block text-right text-xs text-teal-950/65">
               {dayjs(turn.createdAt).format("D MMM · h:mm A")}
             </time>
           </div>
-          <div className="max-w-[86%] self-start rounded-2xl rounded-tl-sm bg-white px-4 py-3 shadow-sm sm:max-w-[74%]">
+          <div className="incoming max-w-[90%] self-start rounded-lg rounded-tl-none bg-white px-3 py-2 shadow-sm sm:max-w-[74%]">
             <p className="mb-1 text-xs font-semibold text-teal-800">
               Career Copilot
             </p>
@@ -42,7 +73,20 @@ export const History = ({ turns }: { turns: Turn[] }) => (
                   : outcomes[turn.status])}
             </p>
             {turn.profile && <ProfileEvidenceCard profile={turn.profile} />}
-            {turn.jobs && <JobResults jobs={turn.jobs} snapshot={turn.snapshot} />}
+            <SnapshotTime
+              retrievedAt={turn.retrievedAt ?? turn.snapshot?.retrievedAt}
+              revision={turn.snapshot?.revision}
+            />
+            {turn.comparison && (
+              <FilterComparison comparison={turn.comparison} />
+            )}
+            {turn.jobs && (
+              <JobResults
+                jobs={turn.jobs}
+                snapshot={turn.snapshot}
+                selectedId={turn.preferences?.selectedId}
+              />
+            )}
             {turn.examined && (
               <p className="mt-2 text-xs text-stone-600">
                 Checked {turn.examined.reviewed} revision ·{" "}
@@ -62,7 +106,7 @@ export const History = ({ turns }: { turns: Turn[] }) => (
           </div>
         </article>
       ))}
-      <div aria-label="Conversation estimates" role="group">
+      <div aria-label="Conversation estimates" role="group" className="mx-auto w-fit max-w-full rounded-lg bg-white/90 px-3 pb-2 shadow-sm">
         <Usage
           direct={turns.every(
             (turn) => turn.status === "completed" && !!turn.intent,

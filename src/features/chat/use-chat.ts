@@ -1,3 +1,6 @@
+import dayjs from "dayjs"
+import relativeTime from "dayjs/plugin/relativeTime"
+import type { Comparison } from "@/server/jobs/compare"
 import type { Snapshot } from "@db/jobs/snapshot"
 import type { ProfileEvidence } from "@/server/profile/extract"
 import type { Listing } from "@/server/jobs/search"
@@ -10,7 +13,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 import axios from "axios"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 export type Thread = { id: string; title: string; updatedAt: string }
 export type Turn = {
@@ -24,9 +27,27 @@ export type Turn = {
   citations?: Citation[]
   jobs?: Listing[]
   snapshot?: Snapshot
+  comparison?: Comparison
+  preferences?: { selectedId?: string | null }
+  retrievedAt?: string
   examined?: KnowledgeAnswer["examined"]
   attempts?: Attempt[]
   createdAt: string
+}
+
+dayjs.extend(relativeTime)
+
+export const useSnapshotAge = (retrievedAt: string) => {
+  const [now, setNow] = useState(() => dayjs())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(dayjs()), 60_000)
+    return () => clearInterval(timer)
+  }, [])
+  const saved = dayjs(retrievedAt)
+  return {
+    date: saved.format("D MMM YYYY, h:mm A"),
+    age: now.diff(saved, "minute") < 1 ? "just now" : saved.from(now),
+  }
 }
 
 export const createClient = () =>
@@ -47,8 +68,12 @@ export const useChat = () => {
   }
   const list = useQuery({
     queryKey: ["threads"],
-    queryFn: async () =>
-      (await axios.get<{ threads: Thread[] }>(endpoint)).data.threads,
+    queryFn: async () => {
+      // GET also establishes the guest cookie before the first write.
+      const { data } = await axios.get<{ threads: Thread[] }>(endpoint)
+      if (data.threads.length) return data.threads
+      return [(await axios.post<Thread>(endpoint + "/current", {})).data]
+    },
   })
   const threads = list.data ?? []
   const active = threads.find((thread) => thread.id === selected) ?? threads[0]

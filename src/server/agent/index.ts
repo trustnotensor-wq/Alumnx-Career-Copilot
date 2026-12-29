@@ -7,6 +7,7 @@ type Turn = {
   text: string
   recent: string[]
   cards?: string[]
+  selectedId?: string
   awaitingRole?: boolean
 }
 type Invoke = (
@@ -57,16 +58,24 @@ const order = [
   "ninth",
   "tenth",
 ]
-const selectedCard = (text: string, cards: string[]) => {
-  const words = text.toLowerCase().split(/\W+/)
+const selectedCard = (text: string, cards: string[], selectedId?: string) => {
+  const words = text
+    .toLowerCase()
+    .split(/\W+/)
+    .map((word) =>
+      /^\d+(st|nd|rd|th)$/.test(word)
+        ? (order[parseInt(word, 10) - 1] ?? "invalid")
+        : word,
+    )
+  if (words.includes("invalid")) return
   const positions = order.filter((word) => words.includes(word))
   if (positions.length === 1) return cards[order.indexOf(positions[0])]
   if (
     !positions.length &&
-    cards.length === 1 &&
+    (selectedId || cards.length === 1) &&
     /\b(this|that|it)\b/i.test(text)
   )
-    return cards[0]
+    return selectedId ? cards.find((id) => id === selectedId) : cards[0]
 }
 
 const direct = (text: string, hasShortlist: boolean) => {
@@ -85,7 +94,7 @@ const direct = (text: string, hasShortlist: boolean) => {
   )
     return "program"
   if (
-    /\b(why (this|that|the)|explain|(?:this|that) one|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:one|job|role))\b/i.test(
+    /\b(why (this|that|the)|explain|(?:this|that) one|(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:one|job|role))\b/i.test(
       text,
     )
   )
@@ -125,7 +134,7 @@ const intake = async ({ text, recent, cards }: Turn, invoke: Invoke) => {
 }
 
 export const routeTurn = async (
-  { text, recent, cards = [], awaitingRole }: Turn,
+  { text, recent, cards = [], selectedId, awaitingRole }: Turn,
   invoke: Invoke,
   tools = developmentTools,
 ) => {
@@ -140,7 +149,7 @@ export const routeTurn = async (
     )
   let result: Result
   if (intent === "explain") {
-    const card = selectedCard(text, cards)
+    const card = selectedCard(text, cards, selectedId)
     if (!card) return clarify("Which role would you like me to explain?")
     result = await tools.explain(card)
   } else if (intent === "refine") {

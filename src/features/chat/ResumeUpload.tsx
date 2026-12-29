@@ -9,32 +9,36 @@ export const ResumeUpload = ({
 }) => (
   <fieldset
     disabled={disabled || resume.uploading}
-    className="mb-2 min-w-0 text-sm"
+    className="min-w-0 shrink-0 text-sm"
   >
     <button
       type="button"
       aria-expanded={resume.open}
       onClick={resume.toggle}
-      className="flex items-center gap-1.5 py-1 font-semibold text-teal-800 hover:underline"
+      aria-label="Attach résumé"
+      title="Attach a file"
+      className="grid size-11 place-items-center rounded-full text-[#54656f] hover:bg-black/5 aria-expanded:bg-[#d9fdd3] disabled:opacity-50"
     >
       <svg
         aria-hidden
-        width="18"
-        height="18"
+        width="24"
+        height="24"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="1.8"
+        strokeLinecap="round"
       >
         <path d="m20 11-9 9a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8" />
       </svg>
-      Attach résumé
     </button>
     {resume.open && (
-      <div className="mt-1 max-h-[40dvh] space-y-2 overflow-y-auto rounded-xl bg-teal-50 p-3 text-teal-950">
+      <div className="absolute inset-x-3 bottom-full z-20 mb-2 max-h-[55dvh] max-w-sm space-y-3 overflow-y-auto rounded-2xl rounded-bl-sm bg-white p-4 text-[#3b4a54] shadow-lg">
+        <p className="font-semibold text-[#111b21]">Attach a file</p>
         <p>
-          Use a fictional PDF, DOC or DOCX up to 5 MiB. Choosing a file uploads
-          it immediately. We keep only profile facts and short supporting
+          Choose a fictional résumé in PDF, DOC or DOCX format up to 5 MiB.
+          Selecting a supported file uploads it immediately. Other files stop here.
+          We keep only profile facts and short supporting
           excerpts in this chat. We discard the file, full text and contact
           details.
         </p>
@@ -57,19 +61,28 @@ export const ResumeUpload = ({
             type="file"
             onChange={resume.choose}
             aria-label="Choose résumé"
-            accept=".pdf,.doc,.docx"
-            className="block w-full file:mr-3 file:cursor-pointer file:rounded-full file:bg-teal-800 file:px-4 file:py-2 file:text-white"
+            className="block w-full file:mr-3 file:cursor-pointer file:rounded-full file:bg-[#008069] file:px-4 file:py-2 file:text-white"
           />
         )}
       </div>
     )}
     {resume.uploading && (
-      <p role="status">Reading résumé and checking evidence…</p>
+      <p role="status" className="absolute bottom-full left-3 z-20 mb-2 rounded-xl rounded-bl-sm bg-white px-3 py-2 text-[#111b21] shadow">
+        Reading attachment…
+      </p>
     )}
     {resume.error && (
-      <p role="alert" className="text-red-800">
-        {resume.error}
-      </p>
+      <div className="absolute inset-x-3 bottom-full z-20 mb-2 flex max-w-sm items-start gap-2 rounded-xl rounded-bl-sm bg-white py-2 pr-1 pl-3 text-[#111b21] shadow">
+        <p role="alert" className="flex-1">{resume.error}</p>
+        <button
+          type="button"
+          aria-label="Dismiss attachment message"
+          onClick={resume.dismiss}
+          className="grid size-8 place-items-center rounded-full text-xl text-[#54656f] hover:bg-black/5"
+        >
+          ×
+        </button>
+      </div>
     )}
   </fieldset>
 )

@@ -833,14 +833,17 @@ test("approved profile binds both searches and saved reasons to one thread and r
   ).toBe(400)
 })
 
+const twoCityPdf = async () =>
+  (await Bun.file("tests/fixtures/resume/candidate.pdf").text())
+    .replace("Python, SQL, TypeScript", "Python, LangChain".padEnd(23))
+    .replace("Developer Jul 2021 - Dec 2022", (s) => " ".repeat(s.length))
+
 test("two-city chat explains the displayed job and senior exclusion from the same dated snapshot", async () => {
   const scenario = await Bun.file(
     "specs/implementation-plan/alumnx-career-copilot/two-cities.json",
   ).json()
   const thread = await start()
-  const pdf = (await Bun.file("tests/fixtures/resume/candidate.pdf").text())
-    .replace("Python, SQL, TypeScript", "Python, LangChain".padEnd(23))
-    .replace("Developer Jul 2021 - Dec 2022", (s) => " ".repeat(s.length))
+  const pdf = await twoCityPdf()
   let calls = 0
   const handler = createThreadsApi(
     pool,
@@ -881,4 +884,237 @@ test("two-city chat explains the displayed job and senior exclusion from the sam
   await upload(thread)
   expect((await ask(1)).reply).not.toContain("Qualcomm")
   expect(calls).toBe(2)
+})
+
+const preferenceChat = async () => {
+  const scenario = await Bun.file(
+    "specs/implementation-plan/alumnx-career-copilot/two-cities.json",
+  ).json()
+  const thread = await start()
+  const pdf = await twoCityPdf()
+  await upload(thread, "pdf", crypto.randomUUID(), pdf)
+  let calls = 0
+  const send = async (input: ReturnType<typeof message>) => {
+    // Recreate the coordinator on each request to simulate reopening.
+    const handler = createThreadsApi(
+      pool,
+      createCoordinator(developmentAdapter, undefined, async (method) => {
+        calls++
+        return scenario.observedResponses.find(
+          (row: { method: string }) => row.method === method,
+        ).text
+      }),
+    )
+    return (
+      await call(thread.cookie, thread.path + "/turns", "POST", input, handler)
+    ).json()
+  }
+  const ask = (text: string) => send(message(text))
+  const search = await ask("Find AI Engineer jobs")
+  return { thread, ask, send, search, calls: () => calls }
+}
+
+test("five-turn preference demo uses the same dated pool and no providers after the target search", async () => {
+  const { thread, ask, send, search, calls } = await preferenceChat()
+  const city = await ask("Show me suitable jobs in Bengaluru.")
+  expect(city.cards).toEqual(["4840f21c"])
+  const preview = await ask("What if I include Hyderabad?")
+  expect(preview.preferences.confirmed.city).toBe("Bengaluru")
+  expect(preview.cards).toEqual(["7896e8d9", "4840f21c"])
+  const why = await ask("Show me what changed and why.")
+  expect(why.comparison.added[0]).toContain("DataBeat")
+  expect(why.comparison.blocked.join(" ")).toContain("7+ yrs")
+  const input = message("Apply that change.")
+  const apply = await send(input)
+  expect(apply.preferences.confirmed.city).toBe("Bengaluru or Hyderabad")
+  expect(await send(input)).toEqual(apply)
+  const undo = await ask("Undo that change.")
+  expect(undo.cards).toEqual(city.cards)
+  expect(undo.preferences.confirmed.city).toBe("Bengaluru")
+  for (const turn of [city, preview, why, apply, undo]) {
+    expect(turn.retrievedAt).toBe(search.snapshot.retrievedAt)
+    expect(turn.preferences.snapshotId).toBe(search.id)
+    expect(turn.attempts).toEqual([])
+  }
+  expect(
+    (await (await call(thread.cookie, thread.path)).json()).turns.at(-1),
+  ).toEqual(undo)
+  expect(calls()).toBe(2)
+})
+
+test("selection stays on its requisition across reordering, history and explicit ordinal changes", async () => {
+  const { ask, thread, calls } = await preferenceChat()
+  await ask("Bengaluru only")
+  const chosen = await ask("Explain the first one")
+  expect(chosen.preferences?.selectedId).toBe("4840f21c")
+  const preview = await ask("What if I included Hyderabad too?")
+  expect(preview.cards[1]).toBe(chosen.preferences.selectedId)
+  expect(
+    (await (await call(thread.cookie, thread.path)).json()).turns.at(-1)
+      .preferences.selectedId,
+  ).toBe("4840f21c")
+  expect((await ask("Explain it")).reply).toContain("Qualcomm")
+  expect((await ask("Why the first one?")).reply).toContain("DataBeat")
+  expect((await ask("Apply that change")).preferences.selectedId).toBe(
+    "7896e8d9",
+  )
+  expect((await ask("Why that one?")).reply).toContain("DataBeat")
+  expect((await ask("Undo")).cards).toEqual(["4840f21c"])
+  expect((await ask("Explain it")).intent).toBe("clarify")
+  expect((await ask("What about the second one?")).intent).toBe("clarify")
+  expect(calls()).toBe(2)
+})
+
+test("fresh search and profile replacement invalidate previews without erasing dated history", async () => {
+  const { thread, ask, calls } = await preferenceChat()
+  await ask("Bengaluru only")
+  const first = await ask("What if I include Hyderabad?")
+  const fresh = await ask("Refresh")
+  expect(fresh.jobSearch.query.city).toBe("Bengaluru")
+  expect(fresh.cards).toEqual(["4840f21c"])
+  expect((await ask("Apply that change")).intent).toBe("clarify")
+  await ask("What if I include Hyderabad?")
+  await upload(thread)
+  for (const text of [
+    "Apply that change",
+    "Undo",
+    "Show me what changed and why.",
+  ]) {
+    const result = await ask(text)
+    expect(result.intent).toBe("clarify")
+    expect(result.attempts).toEqual([])
+    expect(result.cards).toEqual([])
+  }
+  const history = await (await call(thread.cookie, thread.path)).json()
+  expect(history.turns.find((t: { id: string }) => t.id === first.id)).toEqual(
+    first,
+  )
+  expect(calls()).toBe(4)
+})
+
+test("only a refresh requiring discarded document text asks for another upload", async () => {
+  const { ask, calls } = await preferenceChat()
+  expect((await ask("Bengaluru only")).reply).not.toMatch(/upload/i)
+  const result = await ask("Refresh using my original résumé")
+  expect(result.reply).toMatch(/upload/i)
+  expect(result.attempts).toEqual([])
+  expect(calls()).toBe(2)
+})
+
+test("parallel chat opens converge on one ongoing conversation per guest", async () => {
+  const cookie = await guest()
+  const open = (as = cookie) => call(as, "/current", "POST", {})
+  expect((await open("")).status).toBe(401)
+  const responses = await Promise.all(Array.from({ length: 8 }, () => open()))
+  const records = await Promise.all(
+    responses.map((response) => response.json()),
+  )
+  expect(responses.filter((r) => r.status === 201)).toHaveLength(1)
+  expect(responses.filter((r) => r.status === 200)).toHaveLength(7)
+  const list = (await (await call(cookie)).json()).threads
+  expect(list).toHaveLength(1)
+  expect(records).toEqual(Array(8).fill(list[0]))
+  const path = "/" + list[0].id
+  expect((await call(cookie, path + "/turns", "POST", message())).status).toBe(
+    200,
+  )
+  expect((await (await open()).json()).id).toBe(list[0].id)
+  expect((await (await call(cookie, path)).json()).turns).toHaveLength(1)
+  expect((await (await open(await guest())).json()).id).not.toBe(list[0].id)
+  expect((await call(cookie, path, "DELETE")).status).toBe(204)
+  const fresh = await (await open()).json()
+  expect(fresh.id).not.toBe(list[0].id)
+  expect((await (await call(cookie, "/" + fresh.id)).json()).turns).toEqual([])
+})
+
+test("unrecognized hypotheticals and filters cannot refresh or erase the selected pool", async () => {
+  const { ask, calls } = await preferenceChat()
+  await ask("Bengaluru only")
+  for (const text of [
+    "What if Hyderabad jobs?",
+    "What if remote jobs in Hyderabad?",
+    "Keep only Bengaluru",
+    "Show me only jobs in Hyderabad",
+    "Filter by distance",
+  ]) {
+    const result = await ask(text)
+    expect(result.intent).toBe("clarify")
+    expect(result.attempts).toEqual([])
+  }
+  expect(calls()).toBe(2)
+  expect((await ask("Why the first one?")).reply).toContain("Qualcomm")
+})
+
+test("senior exclusions use the currently displayed cities even in a preview", async () => {
+  const { ask } = await preferenceChat()
+  await ask("Bengaluru only")
+  await ask("Refresh")
+  await ask("What if I include Hyderabad?")
+  const explanation = await ask("Explain the second one and the senior roles")
+  expect(explanation.reply).toContain("7+ yrs")
+  expect(explanation.reply).not.toMatch(
+    /Hyderabad, India · requested Bengaluru(?! or Hyderabad)/,
+  )
+})
+
+test("without an established target, the role clarification keeps the requested city", async () => {
+  const thread = await start()
+  await upload(thread)
+  const keywords: string[] = []
+  const handler = createThreadsApi(
+    pool,
+    createCoordinator(developmentAdapter, undefined, async (method, args) => {
+      if (method === "search_jobs_by_keyword")
+        keywords.push((args as { keyword: string }).keyword)
+      return []
+    }),
+  )
+  const ask = async (text: string) =>
+    (
+      await call(
+        thread.cookie,
+        thread.path + "/turns",
+        "POST",
+        message(text),
+        handler,
+      )
+    ).json()
+  const first = await ask("Show me suitable jobs in Bengaluru.")
+  expect(first.clarification).toContain("Bengaluru")
+  expect(keywords).toEqual([])
+  const answer = await ask("AI Engineer")
+  expect(answer.jobSearch.query).toMatchObject({
+    keyword: "AI Engineer",
+    city: "Bengaluru",
+  })
+  expect(keywords).toEqual(["AI Engineer"])
+})
+
+test("a non-résumé ends the file turn without extraction, replacing the profile or blocking another upload", async () => {
+  const thread = await start()
+  const first = await (await upload(thread)).json()
+  const invoice = (
+    await Bun.file("tests/fixtures/resume/candidate.pdf").text()
+  ).replace(
+    /\(([^()]+)\) Tj/g,
+    (_, line: string) =>
+      "(" +
+      (line.startsWith("Avery") ? "Invoice 123" : "Python").padEnd(
+        line.length,
+      ) +
+      ") Tj",
+  )
+  const id = crypto.randomUUID()
+  const send = async () => (await upload(thread, "pdf", id, invoice)).json()
+  const rejected = await send()
+  expect(rejected).toMatchObject({ status: "completed", attempts: [] })
+  expect(rejected.reply).toContain("doesn't look like a résumé")
+  expect(rejected.profile).toBeUndefined()
+  expect(await send()).toEqual(rejected)
+  const reopened = await (await call(thread.cookie, thread.path)).json()
+  expect(reopened.profile).toEqual(first.profile)
+  expect(reopened.turns).toHaveLength(2)
+  expect(reopened.turns[1].reply).toBe(rejected.reply)
+  expect(JSON.stringify(reopened)).not.toContain("Invoice 123")
+  expect((await (await upload(thread)).json()).profile.revision).toBe(2)
 })

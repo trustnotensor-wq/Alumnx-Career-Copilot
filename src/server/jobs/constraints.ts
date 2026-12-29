@@ -1,7 +1,7 @@
 import type { Job } from "@/server/jobs/normalize"
 import type { RoleQuery } from "@/server/jobs/query"
 
-const cityName = (value: string) =>
+export const cityName = (value: string) =>
   value
     .toLowerCase()
     .replace(/\((?:hybrid|remote|office|on[- ]?site)\)$/, "")
@@ -16,7 +16,8 @@ const locationCheck = (location: string | null, city: string) => {
       ?.replace(/\bn\/a\b/gi, "unknown")
       .split(/[,|/;]/)
       .map(cityName) ?? []
-  if (places.includes(cityName(city))) return true
+  if (city.split(" or ").some((name) => places.includes(cityName(name))))
+    return true
   if (
     !places.length ||
     places.every((value) =>

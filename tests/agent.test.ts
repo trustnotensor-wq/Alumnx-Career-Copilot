@@ -209,3 +209,15 @@ test("a bare role with a city is a search, a city alone stays a filter", async (
   expect(search.intent).toBe("search")
   expect(invoke).not.toHaveBeenCalled()
 })
+
+test("ordinal picks follow the visible order while pronouns follow the selected portal ID", async () => {
+  const { invoke, tools } = fixture()
+  const ask = (text: string, cards = ["B", "A"]) =>
+    routeTurn({ text, cards, selectedId: "A", recent: [] }, invoke, tools)
+  expect((await ask("Select the first one")).reply).toBe("Evidence for B")
+  expect((await ask("Explain it")).reply).toBe("Evidence for A")
+  expect((await ask("What about the 2nd one?")).reply).toBe("Evidence for A")
+  expect((await ask("Why that one?", ["B"])).intent).toBe("clarify")
+  expect((await ask("Explain the 1st or second one")).intent).toBe("clarify")
+  expect(invoke).not.toHaveBeenCalled()
+})

@@ -1,8 +1,16 @@
+import { rankJobs } from "@/server/jobs/rank"
+import { preferenceCommand } from "@/server/jobs/preference-command"
+import {
+  savedPool,
+  clarifyChange,
+  preferenceTurn,
+  type Preferences,
+} from "@/server/jobs/preferences"
 import { shortlist, explainSaved } from "@/server/jobs/shortlist"
-import { parseResume } from "@/server/profile/parser"
-import { revise } from "@/server/profile/revision"
+import { ParserError, parseResume } from "@/server/profile/parser"
+import { NotResumeError, revise } from "@/server/profile/revision"
 import type { Attachment } from "@/server/profile/upload"
-import type { RoleQuery } from "@/server/jobs/query"
+import { roleQuery, type RoleQuery } from "@/server/jobs/query"
 import { searchJobs, type JobsClient } from "@/server/jobs/search"
 import { createKnowledge } from "@/server/knowledge"
 import {
@@ -32,15 +40,18 @@ type Reservation = Input & {
   profile?: Profile
   nextRevision: number
   recent: string[]
+  preferences?: Preferences
   selectionId?: string
   cards: string[]
   awaitingRole: boolean
   lastSearch: RoleQuery | null
   deadline: number
 }
-type Decision = Awaited<ReturnType<typeof routeTurn>>
+type Decision =
+  Awaited<ReturnType<typeof routeTurn>> | ReturnType<typeof preferenceTurn>
 export type Coordinator = (
   turn: Reservation & {
+    loadSource: () => Promise<Awaited<ReturnType<typeof shortlist>> | undefined>
     explainSavedCard: Tools["explain"]
     knowledge: ReturnType<typeof createKnowledge>
     record: ReturnType<typeof recordAttempt>
@@ -54,6 +65,8 @@ export const createCoordinator = (
 ): Coordinator => {
   const gateway = createGateway(adapter)
   return async ({
+    loadSource,
+    preferences,
     id,
     deadline,
     record,
@@ -69,10 +82,87 @@ export const createCoordinator = (
     nextRevision,
   }) => {
     const invoke = gateway({ turnId: id, deadline, record })
-    if (attachment)
-      return revise(await parseResume(attachment.file), nextRevision, invoke)
-    return routeTurn(
-      { text, recent, cards, awaitingRole },
+    if (attachment) {
+      try {
+        return await revise(
+          await parseResume(attachment.file),
+          nextRevision,
+          invoke,
+        )
+      } catch (error) {
+        if (error instanceof NotResumeError) return error.message
+        if (error instanceof ParserError && error.status === 415)
+          return "I can’t read this attachment as a résumé. Please attach a PDF, DOC or DOCX résumé."
+        throw error
+      }
+    }
+    if (
+      /^refresh(?: (?:jobs|search|results))? (?:using|with|from) (?:my |the )?(?:original|full) (?:resume|résumé|cv)(?: text)?[.!]?$/i.test(
+        text.trim(),
+      )
+    )
+      return clarifyChange(
+        "The original file and full text were discarded. Upload the résumé again to extract fresh evidence, or say “Refresh” to search with saved facts.",
+      )
+    const command = !tools && preferenceCommand(text)
+    if (
+      !tools &&
+      !command &&
+      (/^what(?: would change| happens)? if\b.*\b(jobs?|roles?|remote|hybrid|office|location|city|search|filter|include|only)\b/i.test(
+        text.trim(),
+      ) ||
+        /^(?:keep only|show me only|filter\b|refine\b)/i.test(text.trim()))
+    )
+      return clarifyChange(
+        "Which one filter should I preview? Try “What if I include Hyderabad?”",
+      )
+    if (command) {
+      const source = await loadSource()
+      if (
+        !preferences &&
+        command.kind === "edit" &&
+        !command.preview &&
+        command.action === "only" &&
+        command.field === "city"
+      ) {
+        const reply = `Which role or skill should I look for in ${command.value}?`
+        return {
+          intent: "search" as const,
+          reply,
+          clarification: reply,
+          cards: [],
+          evidence: [],
+        }
+      }
+      if (!preferences || !profile || !source?.snapshot)
+        return clarifyChange(
+          "I need a current shortlist first. Which role or skill should I search for?",
+        )
+      return preferenceTurn(command, preferences, source, profile)
+    }
+    const pending = awaitingRole && preferenceCommand(recent.at(-1) ?? "")
+    const target = pending && roleQuery(text)
+    const filters =
+      target &&
+      pending &&
+      pending.kind === "edit" &&
+      pending.field === "city" &&
+      pending.action === "only" &&
+      !pending.preview
+        ? {
+            keyword: target.keyword,
+            city: pending.value,
+            mode: lastSearch?.mode ?? null,
+          }
+        : lastSearch
+    const routed = await routeTurn(
+      {
+        text,
+        recent,
+        cards,
+        awaitingRole,
+        selectedId: preferences?.selectedId,
+      },
       invoke,
       tools ?? {
         ...developmentTools,
@@ -81,11 +171,14 @@ export const createCoordinator = (
         search: jobs
           ? (text) =>
               profile
-                ? shortlist(jobs, text, deadline, lastSearch, profile)
-                : searchJobs(jobs, text, deadline, lastSearch)
+                ? shortlist(jobs, text, deadline, filters, profile)
+                : searchJobs(jobs, text, deadline, filters)
           : developmentTools.search,
       },
     )
+    if (!tools && routed.intent === "refine")
+      return clarifyChange("Which one city or work mode should I change?")
+    return routed
   }
 }
 
@@ -115,7 +208,7 @@ export const history = async (db: Pool, owner: string, id: string) => {
   return thread
 }
 
-const transaction = async <T>(
+export const transaction = async <T>(
   db: Pool,
   work: (client: PoolClient) => Promise<T>,
 ) => {
@@ -201,6 +294,7 @@ const reserve = (
     const context = await client.query<{
       profile: Profile | null
       recent: string[]
+      preferences: Preferences | null
       selection: { id: string; cards: string[] } | null
       awaiting: boolean | null
       query: RoleQuery | null
@@ -229,10 +323,17 @@ const reserve = (
        ) AS awaiting, (
          SELECT decision#>'{jobSearch,query}' FROM active
          WHERE decision ? 'jobSearch' ORDER BY seq DESC LIMIT 1
-       ) AS query`,
+       ) AS query, (
+         SELECT COALESCE(decision->'preferences',
+           CASE WHEN decision ? 'snapshot' THEN jsonb_build_object(
+             'snapshotId',id,'revision',decision#>'{snapshot,revision}',
+             'confirmed',decision#>'{jobSearch,query}') END)
+         FROM active WHERE decision ? 'preferences' OR decision ? 'jobSearch'
+         ORDER BY seq DESC LIMIT 1
+       ) AS preferences`,
       [threadId],
     )
-    const { recent, selection } = context.rows[0]
+    const { recent, selection, preferences } = context.rows[0]
     return {
       ...input,
       profile: context.rows[0].profile ?? undefined,
@@ -241,7 +342,8 @@ const reserve = (
       selectionId: selection?.id,
       cards: selection?.cards ?? [],
       awaitingRole: context.rows[0].awaiting ?? false,
-      lastSearch: context.rows[0].query,
+      preferences: preferences ?? undefined,
+      lastSearch: preferences?.confirmed ?? context.rows[0].query,
       id: inserted.rows[0].id,
       deadline: inserted.rows[0].deadline.getTime(),
       threadId,
@@ -261,17 +363,51 @@ export const submit = async (
   if ("status" in turn) return turn
   const outcome = await coordinate({
     ...turn,
+    loadSource: async () => {
+      if (!turn.preferences) return
+      const saved = await db.query(
+        "SELECT decision FROM turns WHERE id=$1 AND thread_id=$2 AND status='completed' AND decision ? 'snapshot'",
+        [turn.preferences.snapshotId, threadId],
+      )
+      return saved.rows[0]?.decision
+    },
     explainSavedCard: async (card) => {
       const saved = await db.query(
-        "SELECT decision FROM turns WHERE id=$1 AND thread_id=$2 AND status='completed'",
-        [turn.selectionId, threadId],
+        `SELECT shown.decision->'jobs' AS jobs, original.decision AS original
+         FROM turns shown JOIN turns original ON original.thread_id=shown.thread_id
+         WHERE shown.id=$1 AND shown.thread_id=$2 AND original.id=$3
+           AND shown.status='completed' AND original.status='completed'`,
+        [turn.selectionId, threadId, turn.preferences?.snapshotId],
       )
-      return explainSaved(
-        saved.rows[0]?.decision,
+      const source = saved.rows[0]
+      if (
+        !source?.original?.snapshot ||
+        !turn.profile ||
+        !turn.preferences ||
+        !turn.cards.includes(card)
+      )
+        return clarifyChange("Which current role would you like me to explain?")
+      const snapshot = source.original.snapshot
+      const { excluded } = rankJobs(
+        savedPool(source.original),
+        turn.profile,
+        turn.preferences.proposed ?? turn.preferences.confirmed,
+      )
+      const explanation = explainSaved(
+        {
+          ...source.original,
+          jobs: source.jobs,
+          snapshot: { ...snapshot, excluded },
+        },
         card,
         turn.profile?.revision,
         turn.text,
       )
+      return {
+        ...explanation,
+        retrievedAt: snapshot.retrievedAt,
+        preferences: { ...turn.preferences, selectedId: card },
+      }
     },
     knowledge: knowledgeFor(db),
     record: recordAttempt(db, turn.id),

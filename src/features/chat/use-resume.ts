@@ -6,6 +6,9 @@ import type { Turn } from "@/features/chat/use-chat"
 export const unreadableResume =
   "Couldn’t read this résumé. Choose an unlocked, text-based file. Your profile hasn’t changed."
 
+const unsupportedAttachment =
+  "I can’t read this attachment as a résumé. Please attach a PDF, DOC or DOCX résumé."
+
 export const useResume = (id: string) => {
   const client = useQueryClient()
   const [open, setOpen] = useState(false)
@@ -31,11 +34,12 @@ export const useResume = (id: string) => {
     )
       return
     setConsented(false)
+    setOpen(false)
     setError("")
     if (!file.size || file.size > 5 * 1024 * 1024)
       return setError("Choose a nonempty file up to 5 MiB.")
     if (!/\.(pdf|docx?)$/i.test(file.name))
-      return setError("Choose a PDF, DOC or DOCX file.")
+      return setError(unsupportedAttachment)
     setUploading(true)
     try {
       const { data } = await axios.post<Turn>(
@@ -50,9 +54,10 @@ export const useResume = (id: string) => {
           },
         },
       )
-      if (data.status === "completed") setOpen(false)
-      else setError(unreadableResume)
+      if (data.status !== "completed") setError(unreadableResume)
     } catch (failure) {
+      if (axios.isAxiosError(failure) && failure.response?.status === 415)
+        return setError(unsupportedAttachment)
       if (axios.isAxiosError(failure) && failure.response?.status === 429)
         return setError("Résumé readers busy. Try again shortly.")
       setError("Upload interrupted. Check chat history before trying again.")
@@ -69,5 +74,6 @@ export const useResume = (id: string) => {
     choose,
     uploading,
     error,
+    dismiss: () => setError(""),
   }
 }

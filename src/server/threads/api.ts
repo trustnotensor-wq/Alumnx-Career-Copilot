@@ -6,6 +6,7 @@ import {
   history,
   submission,
   submit,
+  transaction,
 } from "@/server/threads/turns"
 import { z } from "zod"
 
@@ -60,11 +61,31 @@ export const createThreadsApi =
       }
       if (!path && method === "GET") {
         const list = await db.query(
-          'SELECT id,title,updated_at AS "updatedAt" FROM threads WHERE owner_id=$1 ORDER BY updated_at DESC',
+          'SELECT id,title,updated_at AS "updatedAt" FROM threads WHERE owner_id=$1 ORDER BY updated_at DESC,id DESC',
           [owner],
         )
         return json({ threads: list.rows })
       }
+      if (path === "/current" && method === "POST")
+        return await transaction(db, async (client) => {
+          // Concurrent tabs may both have observed an empty history.
+          const session = await client.query(
+            "SELECT id FROM guest_sessions WHERE id=$1 AND expires_at>now() FOR UPDATE",
+            [owner],
+          )
+          if (!session.rowCount)
+            return json({ error: "Session expired. Reload to start again." }, 401)
+          const latest = await client.query(
+            'SELECT id,title,updated_at AS "updatedAt" FROM threads WHERE owner_id=$1 ORDER BY updated_at DESC,id DESC LIMIT 1',
+            [owner],
+          )
+          if (latest.rowCount) return json(latest.rows[0])
+          const created = await client.query(
+            'INSERT INTO threads(owner_id) VALUES($1) RETURNING id,title,updated_at AS "updatedAt"',
+            [owner],
+          )
+          return json(created.rows[0], 201)
+        })
       if (!path && method === "POST")
         return json(
           (
