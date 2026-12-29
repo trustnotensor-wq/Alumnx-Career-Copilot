@@ -539,12 +539,52 @@ test("intent priority keeps course help local, honors a new search and resolves 
   const education = ["Who teaches the Alumnx Accelerator?"]
   const results = ["Find Python Developer jobs in Pune"]
   const cards = ["saved", "other"]
-  expect((await ask("Can this program help me find a job?", education, { cards })).intent).toBe("program")
-  expect((await ask("What about its schedule?", education)).intent).toBe("program")
-  expect((await ask("Find Python jobs", education, { cards })).intent).toBe("search")
-  expect((await ask("Explain the first job", results, { cards })).reply).toBe("Evidence for saved")
-  expect((await ask("Only remote jobs", results, { cards })).intent).toBe("refine")
-  expect((await ask("Node.js", results, { awaitingRole: true })).intent).toBe("search")
-  expect((await ask("post_job", results, { awaitingRole: true })).intent).toBe("clarify")
+  expect(
+    (await ask("Can this program help me find a job?", education, { cards }))
+      .intent,
+  ).toBe("program")
+  expect((await ask("What about its schedule?", education)).intent).toBe(
+    "program",
+  )
+  expect((await ask("Find Python jobs", education, { cards })).intent).toBe(
+    "search",
+  )
+  expect((await ask("Explain the first job", results, { cards })).reply).toBe(
+    "Evidence for saved",
+  )
+  expect((await ask("Only remote jobs", results, { cards })).intent).toBe(
+    "refine",
+  )
+  expect((await ask("Node.js", results, { awaitingRole: true })).intent).toBe(
+    "search",
+  )
+  expect((await ask("post_job", results, { awaitingRole: true })).intent).toBe(
+    "clarify",
+  )
+  expect(invoke).not.toHaveBeenCalled()
+})
+
+test("learner outcomes and workshop attendance reach knowledge without asking intake to guess", async () => {
+  const { invoke, tools } = fixture()
+  const ask = (text: string, recent: string[] = []) =>
+    routeTurn({ text, recent }, invoke, tools)
+  const previous = ["Do you offer workshops for business owners?"]
+  expect((await ask("Can I attend one in Telugu?", previous)).intent).toBe(
+    "program",
+  )
+  expect((await ask("Which languages are available?", previous)).intent).toBe(
+    "program",
+  )
+  expect(
+    (
+      await ask(
+        "What helped Sravan Kumar Potharaju stay consistent while learning?",
+      )
+    ).intent,
+  ).toBe("program")
+  expect((await ask("How did a learner manage their studies?")).intent).toBe(
+    "program",
+  )
+  expect((await ask("Find developer roles", previous)).intent).toBe("search")
   expect(invoke).not.toHaveBeenCalled()
 })

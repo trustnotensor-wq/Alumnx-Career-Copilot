@@ -826,3 +826,29 @@ test("personal history must directly support requested academic results or crede
     expect(a.citations).toEqual([])
   }
 })
+
+test("prepositions after learn do not become topics, but named topics and languages need evidence", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const ask = await createKnowledge(db)([])
+  const role = await ask(
+    "Who does an FDE share what they learn at customer sites with?",
+    async (rows) =>
+      rows.filter((r) => r.body.includes("core product team")).map((r) => r.id),
+  )
+  expect(role.evidence).toEqual(["L251"])
+  expect(role.reply).toContain("learned in the field")
+  const lesson = await ask(
+    "Will we learn pytest in the Accelerator?",
+    async (rows) => [rows[0].id],
+  )
+  expect(lesson.knowledgeStatus).toBe("missing")
+  const workshop = await createKnowledge(db)([
+    "Do you run workshops for business owners?",
+  ])
+  const missing = await workshop(
+    "Can I attend one in Telugu?",
+    async (rows) => [rows[0].id],
+  )
+  expect(missing.knowledgeStatus).toBe("missing")
+  expect(missing.citations).toEqual([])
+})

@@ -59,7 +59,11 @@ export const matchesQualifiers = (
     )
       return false
   }
+  // A question can name more than one language. Require each one.
   const anchors = [
+    ...question.matchAll(
+      /\b(?:english|hindi|telugu|tamil|kannada|marathi|bengali|malayalam|gujarati|punjabi|urdu|odia|spanish|french|german)\b/gi,
+    ),
     ...question.matchAll(
       /\b(?:20\d{2}|week\s+\d+|(?:iit|iim|nit|iiit) [a-z]+)\b/gi,
     ),
@@ -70,7 +74,7 @@ export const matchesQualifiers = (
   ].map((m) => (m[1] ?? m[0]).toLowerCase().replace(/\s+/g, " "))
   return anchors.every(
     (term) =>
-      /^(?:in|for|processing|a|an|that|this|the|it|my|to|us|me|these|those|what|which|how|you|about|is|any|our|all|your|total|program|tuition|full|ai|fde|its|of|new|current|next)$/.test(
+      /^(?:in|at|on|by|from|during|with|for|processing|a|an|that|this|the|it|my|to|us|me|these|those|what|which|how|you|about|is|any|our|all|your|total|program|tuition|full|ai|fde|its|of|new|current|next)$/.test(
         term,
       ) || new RegExp("\\b" + RegExp.escape(term) + "\\b", "i").test(evidence),
   )

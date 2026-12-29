@@ -29,7 +29,8 @@ export const explicitIntent = (
     technicalQuestion(context) ||
     careerAndProgramQuestion(context) ||
     courseOrAlumniQuestion(context)
-  ) return "program"
+  )
+    return "program"
   if (jobs && filter) return hasShortlist ? "refine" : "search"
   if (jobs && /\bexplain\b/i.test(text)) return "explain"
   if (curriculumQuestion(context)) return "program"
@@ -66,7 +67,8 @@ export const explicitIntent = (
     ) &&
     !awaitingRole &&
     !hasShortlist
-  ) return "program"
+  )
+    return "program"
   if (awaitingRole && /^[\w.+#-]+(?: [\w.+#-]+){0,3}$/.test(text.trim()))
     return "search"
 }
@@ -106,7 +108,12 @@ const technicalQuestion = ({ text, jobs, searching }: Context) => {
 }
 
 const careerAndProgramQuestion = ({
-  text, previous, hasShortlist, jobs, searching, filter,
+  text,
+  previous,
+  hasShortlist,
+  jobs,
+  searching,
+  filter,
 }: Context) => {
   // A question about a career path is different from an instruction to
   // look up listings. Keep bare role titles and filter commands actionable.
@@ -119,7 +126,7 @@ const careerAndProgramQuestion = ({
       text,
     )
   const activeProgram =
-    /\b(?:alumnx|accelerator|program|course|mentorship|talent hunt|workshop|curriculum)\b/i.test(
+    /\b(?:alumnx|accelerator|program|course|mentorship|talent hunt|workshops?|curriculum)\b/i.test(
       previous,
     )
   if (
@@ -145,7 +152,7 @@ const careerAndProgramQuestion = ({
       !/\b(?:resume|résumé|cv|salary|hiring|openings?|remote|office|hybrid|developer jobs|employer)\b/i.test(
         text,
       ) &&
-      /\b(?:hours?|times?|debug\w*|help|sessions?|support|channels?|mentors?|mentoring|projects?|study|equipment|schedule|repository|repo|github|participat\w*|eligib\w*|registration|submit\w*|apply|fees?|cost|prices?|tuition|placements?|videos?)\b/i.test(
+      /\b(?:hours?|times?|attend(?:ance)?|languages?|debug\w*|help|sessions?|support|channels?|mentors?|mentoring|projects?|study|equipment|schedule|repository|repo|github|participat\w*|eligib\w*|registration|submit\w*|apply|fees?|cost|prices?|tuition|placements?|videos?)\b/i.test(
         text,
       )
     )
@@ -155,9 +162,23 @@ const careerAndProgramQuestion = ({
 }
 
 const courseOrAlumniQuestion = ({
-  text, previous, hasShortlist, jobs, searching,
+  text,
+  previous,
+  hasShortlist,
+  jobs,
+  searching,
 }: Context) => {
   if (!hasShortlist && lessonFollowUp(text, previous)) return true
+  if (
+    !jobs &&
+    !searching &&
+    /^(?:how|what|which)\b/i.test(text.trim()) &&
+    /\b(?:helped|credited|attributed)\b/i.test(text) &&
+    /\b(?:study|studies|learning|training|sessions?|classes|assessments?)\b/i.test(
+      text,
+    )
+  )
+    return true
   if (
     /\b(?:vijender|pochampally|founder|alumnus|alumni|learner|graduate|student)\b/i.test(
       text,
