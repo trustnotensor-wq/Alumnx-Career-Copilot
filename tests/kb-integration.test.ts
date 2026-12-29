@@ -721,3 +721,66 @@ test("a third short lesson question retains curriculum context and abstains for 
   expect(missing.attempts).toHaveLength(0)
   expect(missing.citations).toEqual([])
 })
+
+test("technical comparisons use an explanation of both topics, not a syllabus mention", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const ask = await createKnowledge(db)([])
+  for (const q of [
+    "I confuse RAG and fine tuning. How do they differ?",
+    "RAG vs fine-tuning?",
+    "Explain the difference between fine-tuning and RAG",
+    "What does each change, RAG or fine-tuning?",
+  ]) {
+    const answer = await ask(q)
+    expect(answer.citations).toHaveLength(1)
+    expect(answer.reply).toContain("knowledge at query time")
+    expect(answer.reply).toContain("model behaviour")
+  }
+  for (const q of [
+    "How do RAG and fine-tuning differ in price?",
+    "Which week covers RAG and fine-tuning?",
+    "Compare fine tuning and RAG in 2028",
+    "Compare RAG and pytest",
+  ])
+    expect((await ask(q)).knowledgeStatus).toBe("missing")
+})
+
+test("Accelerator prerequisites cite the experience and programming conditions together", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const ask = await createKnowledge(db)([])
+  for (const q of [
+    "I can code but I've never worked on AI. Would that rule me out of the FDE Accelerator?",
+    "Can I join the Accelerator without prior AI experience?",
+    "Do I have to know programming to join the Accelerator?",
+    "Does the FDE Accelerator require coding experience?",
+  ]) {
+    const answer = await ask(q, async () => ["L106"])
+    expect(answer.reply).toContain("No prior AI experience")
+    expect(answer.reply).toContain("comfortable programming")
+    expect(answer.reply).toContain("1 to 8 years")
+    expect(answer.reply).not.toContain("₹")
+  }
+  for (const q of [
+    "Do I need 5 years of SQL experience for the Accelerator?",
+    "Does a career gap rule me out of the Accelerator?",
+    "Does the Accelerator require C++ programming?",
+    "Can I join the Accelerator without a degree?",
+  ])
+    expect((await ask(q)).knowledgeStatus).toBe("missing")
+})
+
+test("a model cannot use a generic Accelerator introduction as a degree, visa or career-gap policy", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const ask = await createKnowledge(db)([])
+  for (const question of [
+    "Can I join the Accelerator without a degree?",
+    "Is a diploma enough to join the Accelerator?",
+    "Will a career gap stop me from joining the FDE Accelerator?",
+    "Can I join the FDE Accelerator on a student visa?",
+    "Can I attend the FDE Accelerator with no coding experience and no degree?",
+  ]) {
+    const answer = await ask(question, async () => ["L112"])
+    expect(answer.knowledgeStatus).toBe("missing")
+    expect(answer.citations).toEqual([])
+  }
+})

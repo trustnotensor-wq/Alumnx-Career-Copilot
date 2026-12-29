@@ -88,6 +88,27 @@ const priceSearch = (text: string, previous: string): Search => {
 // the excerpt, so e.g. a cancellation fee cannot fall back to standard tuition.
 const organization = (text: string): Search | undefined => {
   const words = keywords(text)
+  // Match prerequisite wording without inferring admission. Keep unfamiliar
+  // technologies, qualifications and numbers as mandatory evidence terms.
+  if (
+    /\baccelerator\b/.test(text) &&
+    /\b(?:coding|code|programming|worked on ai|ai experience)\b/.test(text) &&
+    /\b(?:join|eligib\w*|prerequisit\w*|require\w*|need\w*|have to|rule me out|without|prior)\b/.test(
+      text,
+    )
+  ) {
+    const detail = words.replace(
+      /\b(?:code|coding|programming|comfortable|know|ve|but|never|worked|experience|would|that|rule|out|join|eligible|eligibility|prerequisites?|requires?|required|need|needed|have|without|prior|no)\b/g,
+      " ",
+    )
+    const coding = /\b(?:code|coding|programming)\b/.test(text)
+    return {
+      terms: (coding ? "programming " : "experience ") + detail,
+      heading: "3[.]1",
+      exact: /prior ai experience/i,
+      unique: true,
+    }
+  }
   if (
     (!words ||
       /\b(eligible|eligibility|prerequisites?|experience)\b/.test(words)) &&

@@ -73,6 +73,23 @@ export const topicEvidence = async (
     return
   let terms = concepts(text)
   let scope = "^(1|4|5|6)[.]"
+  // An interview checklist that names two technologies cannot explain
+  // their difference. Require a sentence about each in the same paragraph.
+  const comparison =
+    /\b(?:compar\w*|versus|vs|differ\w*|mix\w* up|confus\w*|distinguish|each change)\b/.test(
+      text,
+    )
+  const pair = comparison
+    ? text
+        .replace(
+          /\b(?:i|keep|mix\w* up|confuse|how|what|are|the|a|do|does|they|please|actually|each|change|distinguish|between|differ\w*|explain|compar\w*)\b/g,
+          " ",
+        )
+        .replace(/\s+/g, " ")
+        .trim()
+        .split(/\s+(?:and|or|vs|versus|from)\s+/)
+    : []
+  if (pair.length === 2 && pair.every(Boolean)) terms = pair.join(" ")
   if (/\baccelerator\b/.test(text)) {
     if (!/\breferrals?\b/.test(text)) return
     scope = "^3[.]"
@@ -114,7 +131,18 @@ export const topicEvidence = async (
     ORDER BY ts_rank_cd(to_tsvector('english',body),q) DESC,id LIMIT 3`,
     [revision, terms, scope, language],
   )
-  const hit = matches.rows[0]
+  const hit =
+    pair.length === 2 && pair.every(Boolean)
+      ? matches.rows.find(({ body }) => {
+          const sentences = body
+            .toLowerCase()
+            .replace(/-/g, " ")
+            .split(/[.!?]\s+/)
+          return pair.every((topic) =>
+            sentences.some((sentence) => sentence.startsWith(topic + " ")),
+          )
+        })
+      : matches.rows[0]
   if (
     !hit ||
     (matches.rows.length > 1 && (language || terms.split(" ").length < 2))

@@ -19,6 +19,9 @@ const facets = [
   /\b(?:guarantee\w*|assured)\b/i,
   /\b(?:recordings?|recorded)\b/i,
   /\b(?:certificat\w*|credential\w*)\b/i,
+  /\b(?:career|employment|work) (?:gap|break)s?\b/i,
+  /\bvisas?\b/i,
+  /\bdiplomas?\b/i,
   /\b(?:deadline|last date|closes?|closing date|due date)\b/i,
 ]
 
@@ -32,6 +35,26 @@ export const matchesQualifiers = (
     .toLowerCase()
   if (facets.some((facet) => facet.test(question) && !facet.test(evidence)))
     return false
+  // A founder's education or a program overview cannot establish an
+  // admissions policy. A credential must appear in program evidence.
+  if (/\b(?:accelerator|mentorship|cohort|course|program)\b/i.test(question)) {
+    const prerequisites = [
+      /\bdegrees?\b/i,
+      /\bdiplomas?\b/i,
+      /\bvisas?\b/i,
+      /\b(?:coding|programming|code)\b/i,
+    ]
+    if (
+      prerequisites.some(
+        (term) =>
+          term.test(question) &&
+          !rows.some(
+            (row) => /\b3[.][12]\b/.test(row.heading) && term.test(row.body),
+          ),
+      )
+    )
+      return false
+  }
   const anchors = [
     ...question.matchAll(
       /\b(?:20\d{2}|week\s+\d+|(?:iit|iim|nit|iiit) [a-z]+)\b/gi,

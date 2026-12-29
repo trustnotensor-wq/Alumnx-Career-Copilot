@@ -448,14 +448,18 @@ test("intake masks introductions and private details without dropping nearby con
   const invoke = mock(async (_stage: string, _context: string) => ({
     tool: "clarify",
   }))
-  await routeTurn({
-    text: "i am nila example. Can you help me?",
-    recent: [
-      "What does the Standard plan cost?",
-      "This is Nila Example, employee ID AB-1234, living at 45 Fiction Road.",
-      "Looking for hybrid Python work in Bengaluru",
-    ],
-  }, invoke, tools)
+  await routeTurn(
+    {
+      text: "i am nila example. Can you help me?",
+      recent: [
+        "What does the Standard plan cost?",
+        "This is Nila Example, employee ID AB-1234, living at 45 Fiction Road.",
+        "Looking for hybrid Python work in Bengaluru",
+      ],
+    },
+    invoke,
+    tools,
+  )
   expect(invoke).toHaveBeenCalledTimes(1)
   const [stage, context] = invoke.mock.calls[0]
   expect(stage).toBe("intake")
@@ -478,7 +482,8 @@ test("provider redaction detects each identifier alone and keeps ordinary self-d
     "Living at 45 Fiction Road",
     "Please send it to 23A Lake View Street, Pune.",
     "DOB: 7 May 1997",
-  ]) expect(redact(message)).toBe("[private]")
+  ])
+    expect(redact(message)).toBe("[private]")
   for (const message of [
     "I’m interested in the AI FDE Accelerator",
     "I am looking for hybrid work in Hyderabad",
@@ -488,5 +493,22 @@ test("provider redaction detects each identifier alone and keeps ordinary self-d
     "Is this role based in Bengaluru?",
     "What is the Alumnx office address?",
     "Which skills are required for job ID AB-1234?",
-  ]) expect(redact(message)).toBe(message)
+  ])
+    expect(redact(message)).toBe(message)
+})
+
+test("distinguishes technical comparisons from job search or an ordinal explanation", async () => {
+  const { invoke, tools } = fixture()
+  const ask = (text: string) =>
+    routeTurn({ text, recent: [], cards: ["role-1"] }, invoke, tools)
+  for (const question of [
+    "I confuse RAG and fine tuning. How do they differ?",
+    "Explain fine-tuning versus RAG",
+    "RAG vs fine-tuning?",
+    "I keep mixing up RAG and fine-tuning. What does each actually change?",
+  ])
+    expect((await ask(question)).intent).toBe("program")
+  expect((await ask("Find RAG and fine-tuning jobs")).intent).toBe("search")
+  expect((await ask("Explain RAG for the first role")).intent).toBe("explain")
+  expect(invoke).not.toHaveBeenCalled()
 })
