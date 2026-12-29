@@ -119,3 +119,31 @@ test("general organization and program questions use overview sections, not inci
     "missing",
   )
 })
+
+test("price aliases keep plan scope, unsupported qualifiers and missing plans", async () => {
+  await pool.query(`INSERT INTO kb_sections VALUES
+    ('sales','s','3. Our programs','AI FDE Accelerator',null,'Program | Fee | Accelerator (Standard) ₹20,060'),
+    ('sales','m','3. Our programs','Mentorship',null,'Program | Fee | Personalised AI Mentorship ₹1,25,000'),
+    ('sales','a','3. Our programs › 3.1 AI FDE Accelerator','AI FDE Accelerator',null,'18 Jan to 26 Feb 2027 6 weeks, live')`)
+  const review = (question: string) => retrieve(pool, "sales", question, [])
+  for (const question of [
+    "What will I pay for the standard track of the AI FDE Accelerator?",
+    "Hey, how much would the standard course cost me?",
+    "Could you tell me the price of the Standard package?",
+  ])
+    expect((await review(question)).ids, question).toEqual(["s"])
+  expect((await review("How much do I have to pay?")).status).toBe("clarify")
+  for (const question of [
+    "What is the discounted rate for Standard?",
+    "How much does it cost to cancel the standard track?",
+    "When does the 2030 accelerator start and what is the standard fee?",
+    "What is the standard fee and how much is the refund?",
+  ])
+    expect((await review(question)).status, question).toBe("missing")
+  const question =
+    "When does the AI FDE Accelerator begin and how much is the Standard fee?"
+  expect((await review(question)).ids).toEqual(["a", "s"])
+  expect((await retrieve(pool, "sales", question, [], "m")).status).toBe(
+    "missing",
+  )
+})

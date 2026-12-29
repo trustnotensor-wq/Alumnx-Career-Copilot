@@ -1,0 +1,94 @@
+import type { Pool } from "pg"
+
+// Last resort for descriptive questions outside the curriculum. Match all
+// remaining concepts together. Never rank by a partial bag of keywords.
+const concepts = (text: string) =>
+  text
+    .replace(
+      /\b(?:what|how|where|when|who|which|why|does|do|my|can|i|we|would|should|will|the|a|an|to|it|that|this|is|are|on|of|and|according|about|me|tell|from|in|for|with|alumnx|labs|ai|fde|get|gets|getting into|read|recommend|explain|stay|receive|project|projects)\b/g,
+      " ",
+    )
+    .replace(/\s+/g, " ")
+    .trim()
+
+export const topicEvidence = async (
+  pool: Pick<Pool, "query">,
+  revision: string,
+  text: string,
+  previous: string,
+) => {
+  if (
+    /\b(?:not|never|without|before|except|salary|refund\w*|guarantee\w*|discount\w*|placements?|price\w*|costs?|charges?|fees?|tuition|pay|how much|weeks?|lessons?|curriculum|mentorship|standard|course|teach\w*|cover\w*|minimum|maximum|deadline)\b/.test(
+      text,
+    )
+  )
+    return
+  let terms = concepts(text)
+  let scope = "^(1|4|5|6)[.]"
+  if (/\baccelerator\b/.test(text)) {
+    if (!/\breferrals?\b/.test(text)) return
+    scope = "^3[.]"
+    terms = concepts(text.replace(/\b(?:after )?(?:the )?accelerator\b/g, ""))
+  }
+  if (/\b(?:after|before)\b/.test(terms)) return
+  if (
+    /\btalent hunt\b/.test(text) ||
+    (/\btalent hunt\b/.test(previous) && /\b(?:that|it|this)\b/.test(text))
+  ) {
+    scope = "^6[.]"
+    if (/\breview(?:ed)?\b/.test(previous) && /\b(?:that|this)\b/.test(text))
+      terms = "review " + terms
+    terms = terms
+      .replace(/\btalent hunt\b/g, "")
+      .replace(/\bsubmission reviewed\b/, "review feedback")
+      .trim()
+  }
+  // Validate numeric qualifiers against the actual age-of-career range in the row.
+  const years = terms.match(
+    /\b(\d+|one|two|three|four|five|six|seven|eight) years?(?: (?:of )?experience)?\b/,
+  )
+  if (years) {
+    scope = "4[.]8 "
+    terms = terms.replace(years[0], "").trim()
+  }
+  const language = /^(?:programming )?language(?: written)?$/.test(terms)
+  if (language && previous.includes("project")) {
+    scope = "5[.][1-5] "
+    terms = concepts(previous)
+  }
+  if (!terms || (terms.split(" ").length < 2 && scope.startsWith("^(1"))) return
+  const matches = await pool.query<{ id: string; body: string }>(
+    `
+    SELECT id,body FROM kb_sections,plainto_tsquery('english',$2) q
+    WHERE revision=$1 AND heading ~* $3
+      AND to_tsvector('english',regexp_replace(heading||' '||body,'[-]',' ','g')) @@ q
+      AND (NOT $4 OR body ~* '\\m(python|javascript|typescript|java|rust|golang)\\M')
+    ORDER BY ts_rank_cd(to_tsvector('english',body),q) DESC,id LIMIT 3`,
+    [revision, terms, scope, language],
+  )
+  const hit = matches.rows[0]
+  if (
+    !hit ||
+    (matches.rows.length > 1 && (language || terms.split(" ").length < 2))
+  )
+    return
+  if (years) {
+    const range = hit.body.match(/(\d+) to (\d+)(\+)? years/)
+    const n =
+      Number(years[1]) ||
+      [
+        "",
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+        "eight",
+      ].indexOf(years[1])
+    if (!range || n < Number(range[1]) || (!range[3] && n > Number(range[2])))
+      return
+  }
+  return hit.id
+}

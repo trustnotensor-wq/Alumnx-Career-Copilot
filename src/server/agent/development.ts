@@ -21,7 +21,7 @@ const classify = ({
     /^(and|what about|how about|standard|placement support)\b/i.test(
       text.trim(),
     ) &&
-    /\b(fees?|price|cost|teach|taught|week|lesson|courses?|curriculum|accelerator|mentorship|cohort|mcp|langgraph)\b/i.test(
+    /\b(fees?|price|cost|how much|pay|placement support|teach|taught|week|lesson|courses?|curriculum|accelerator|mentorship|cohort|mcp|langgraph)\b/i.test(
       previous,
     )
   )

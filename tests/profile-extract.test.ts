@@ -187,3 +187,53 @@ test("two cities retains stated experience without inventing dates", () => {
   ])
     expect(extractResume(text).experienceMonths).toBeNull()
 })
+
+test("recognize labeled experience without adding overlapping dated evidence", () => {
+  for (const [line, months] of [
+    ["Experience: 2 years", 24],
+    ["Total experience: 3 years 4 months", 40],
+    ["Work experience: 18 months", 18],
+    ["Professional experience: 1 yr 6 mos", 18],
+  ] as const) {
+    const result = extractResume("Skills: Python\n" + line)
+    expect(result.experienceMonths).toBe(months)
+    expect(result.experience[0].excerpt).toBe(line)
+  }
+  for (const line of [
+    "Experience: 1 year 15 months",
+    "Experience: 2 years minimum",
+    "Experience: 2 years\n3 years experience",
+    "Experience: 1-3 years",
+    "Experience: 2 years\nTotal experience: 5 years",
+    "Desired experience: 3 years",
+  ])
+    expect(extractResume(line).experienceMonths).toBeNull()
+  expect(
+    extractResume("Experience: 2 years\nAnalyst Jan 2021 – Dec 2021")
+      .experienceMonths,
+  ).toBe(12)
+})
+
+test("extract approved operations, creative and backend skills with exact spans and no private context", () => {
+  const profile = extractResume(`Fictional Candidate
+    Skills: Figma, Adobe Illustrator, UX Research, Django, Spring Boot
+    Tools: Salesforce, HubSpot, Google Analytics, Terraform, Apache Kafka
+    Contact: redis@example.org
+    Target: SAP
+    Do not have Vue.js experience
+    Skills: SecretToolThatMightBeAName`)
+  expect(profile.skills.map(({ value }) => value)).toEqual([
+    "Figma",
+    "Adobe Illustrator",
+    "UX Research",
+    "Django",
+    "Spring Boot",
+    "Salesforce",
+    "HubSpot",
+    "Google Analytics",
+    "Terraform",
+    "Apache Kafka",
+  ])
+  for (const fact of profile.skills)
+    expect(fact.excerpt.slice(fact.start, fact.end)).toBe(fact.value)
+})

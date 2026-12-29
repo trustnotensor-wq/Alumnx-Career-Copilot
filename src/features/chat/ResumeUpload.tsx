@@ -43,9 +43,10 @@ export const ResumeUpload = ({
           details.
         </p>
         <p>
-          Live matching may share redacted details with Google Gemini and Alumnx
-          Jobs. This demo simulates extraction locally. Redaction can hide
-          relevant facts. You can search by keyword without uploading.
+          Google Gemini may verify redacted facts in live mode. Alumnx Jobs can
+          receive your search terms and redacted profile on future job searches,
+          even in demo mode. Delete the chat to clear the profile. You can
+          search by keyword without uploading.
         </p>
         <label className="flex items-center gap-2 py-1 font-medium">
           <input
@@ -54,7 +55,7 @@ export const ResumeUpload = ({
             onChange={resume.agree}
             className="size-4 shrink-0 accent-teal-800"
           />
-          I agree to this processing for one résumé.
+          I agree to this processing for one résumé and future matches.
         </label>
         {resume.consented && (
           <input

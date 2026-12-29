@@ -151,6 +151,7 @@ export const createGateway = (adapter: Adapter, options: Budget = {}) => {
     const settle = reserve(
       inputTokens + maxOutputTokens,
       (inputTokens * price.input + maxOutputTokens * maxRate) / 1_000_000,
+      background,
     )
     const pending: Attempt = {
       id: crypto.randomUUID(),
@@ -215,7 +216,7 @@ export const createGateway = (adapter: Adapter, options: Budget = {}) => {
       },
     )
   }
-  return (scope: Scope) => {
+  const session = (scope: Scope) => {
     const { deadline } = scope
 
     let foreground = 0
@@ -250,4 +251,5 @@ export const createGateway = (adapter: Adapter, options: Budget = {}) => {
     }
     return call
   }
+  return Object.assign(session,{source})
 }

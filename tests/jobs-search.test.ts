@@ -120,3 +120,54 @@ test("annotated Bengaluru matches and unknown N/A remains for confirmation", asy
   expect(result.cards).toEqual(["b", "a"])
   expect(result.jobs[1].unconfirmed).toEqual(["Bengaluru"])
 })
+
+test("a city disjunction stays local and survives a saved shortlist edit", async () => {
+  const { shortlist } = await import("@/server/jobs/shortlist")
+  const { preferenceCommand } = await import("@/server/jobs/preference-command")
+  const { preferenceTurn } = await import("@/server/jobs/preferences")
+  const { extractResume } = await import("@/server/profile/extract")
+  const profile = {
+    ...extractResume("Skills: Python\n2 years experience as an engineer"),
+    revision: 1,
+  }
+  const pool = ["Pune", "Mumbai", "India", "Delhi", "Mumbai or Kolkata"].map(
+    (location, index) => ({
+      title: "Python Developer",
+      skills: ["Python"],
+      experience: "1-3 years",
+      url: "https://alumnx.com/jobs/city-" + index,
+      location,
+    }),
+  )
+  const call = mock(async (_method: string, _args: unknown) => ({ jobs: pool }))
+  const text = "Find Python jobs in Pune or Mumbai"
+  const keyword = await searchJobs(call, text, deadline())
+  expect(keyword.cards).toEqual(["city-0", "city-1", "city-4", "city-2"])
+  expect(keyword.jobs.at(-1)?.unconfirmed).toEqual(["Pune or Mumbai"])
+  const saved = await shortlist(call, text, deadline(), null, profile)
+  expect(saved.cards).toEqual(["city-0", "city-1", "city-4"])
+  expect(saved.snapshot?.uncertain.map(({ id }) => id)).toEqual(["city-2"])
+  expect(saved.snapshot?.excluded.map(({ id }) => id)).toEqual(["city-3"])
+  expect(JSON.stringify(call.mock.calls)).not.toMatch(/Pune|Mumbai/)
+  const state = {
+    snapshotId: "search",
+    revision: 1,
+    confirmed: saved.jobSearch!.query,
+  }
+  const narrowed = preferenceTurn(
+    preferenceCommand("Remove Pune")!,
+    state,
+    saved,
+    profile,
+  )
+  expect(narrowed.cards).toEqual(["city-1", "city-4"])
+  const restored = preferenceTurn(
+    preferenceCommand("Show me jobs in Pune OR Mumbai")!,
+    narrowed.preferences!,
+    saved,
+    profile,
+  )
+  expect(restored.cards).toEqual(saved.cards)
+  expect(restored.preferences?.confirmed.city).toBe("Pune or Mumbai")
+  expect(call).toHaveBeenCalledTimes(3)
+})

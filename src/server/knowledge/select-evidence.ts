@@ -1,0 +1,50 @@
+import { redact } from "@/server/agent"
+import type { KnowledgeAnswer } from "@/server/knowledge"
+
+// The provider can choose source spans, never write new facts or links.
+// Keep a complete table row and header together, even for a short question.
+export const selectEvidence = async (
+  answer: KnowledgeAnswer,
+  question: string,
+  invoke: (stage: "answering", context: string) => Promise<unknown>,
+): Promise<KnowledgeAnswer> => {
+  if (answer.knowledgeStatus !== "found" || !answer.citations.length)
+    return answer
+  const sections = answer.citations.flatMap(({ id, excerpt }) => {
+    const spans = /[|\n]/.test(excerpt)
+      ? [excerpt]
+      : excerpt.split(/(?<=[.!?])\s+(?=[A-Z])/)
+    return spans.map((value, i) => ({ id: id + ":" + i, excerpt: value }))
+  })
+  const context = JSON.stringify({
+    question: redact(question).slice(0, 1000),
+    sections,
+  })
+  if (Buffer.byteLength(context) > 16384) return answer
+  const choice = await invoke("answering", context).catch(() => null)
+  if (
+    !Array.isArray(choice) ||
+    !choice.length ||
+    choice.length > sections.length
+  )
+    return answer
+  const selected = sections.filter((section) => choice.includes(section.id))
+  if (
+    selected.length !== choice.length ||
+    !answer.evidence.every((id) =>
+      selected.some((section) => section.id.startsWith(id + ":")),
+    )
+  )
+    return answer
+  return {
+    ...answer,
+    reply: answer.citations
+      .map(({ id }) =>
+        selected
+          .filter((section) => section.id.startsWith(id + ":"))
+          .map((section) => section.excerpt)
+          .join(" "),
+      )
+      .join("\n\n"),
+  }
+}

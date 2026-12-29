@@ -1,3 +1,6 @@
+import { containsPrivateContact } from "@/server/jobs/contact"
+import { cityName } from "@/server/jobs/constraints"
+
 export type RoleQuery = {
   preferredCity?: string
   preferredMode?: string
@@ -9,10 +12,31 @@ export type RoleQuery = {
 const workMode = /\b(remote|hybrid|on[- ]?site|office)\b/i
 const phrase = (value: string) => value.replace(/\s+/g, " ").trim()
 
+// Keep the same canonical separator as saved preference edits. Do not turn
+// "Python or Java" or "Mumbai or remote" into an unrequested hard filter.
+export const cityOptions = (place: string) => {
+  const names = new Map<string, string>()
+  for (const entry of place.split(/\bor\b/i)) {
+    const city = entry.trim()
+    if (
+      !/^\p{L}[\p{L} -]{0,46}\p{L}$/u.test(city) ||
+      /\b(any|anywhere|either|and|not|except|only|without|for|in)\b/i.test(
+        city,
+      ) ||
+      workMode.test(city)
+    )
+      return null
+    if (!names.has(cityName(city))) names.set(cityName(city), city)
+  }
+  return [...names.values()].join(" or ")
+}
+
 export const roleQuery = (text: string): RoleQuery | null => {
   if (
     text.length > 180 ||
-    /[\r\n@:_]|\d{5}|\b(my|email|phone|name|contact|resume|résumé|cv|call|or|not|except|exclude|without|salary|years?|https?|www)\b/i.test(
+    containsPrivateContact(text) ||
+    /\bor\s+(?:remote|hybrid|on[- ]?site|office)\b/i.test(text) ||
+    /[\r\n@:_]|\d{5}|\b(my|email|phone|name|contact|resume|résumé|cv|call|not|except|exclude|without|salary|years?|https?|www)\b/i.test(
       text,
     )
   )
@@ -29,8 +53,8 @@ export const roleQuery = (text: string): RoleQuery | null => {
     const query = roleQuery(target)
     if (!query) return null
     const place = preference.match(/^in ([\p{L} -]{2,48})[.!?]?$/iu)
-    if (place && !query.city && !workMode.test(place[1]))
-      return { ...query, preferredCity: place[1] }
+    const preferredCity = place && cityOptions(place[1])
+    if (preferredCity && !query.city) return { ...query, preferredCity }
     const mode = preference.match(/^(remote|hybrid|office)[.!?]?$/i)
     return mode && !query.mode
       ? { ...query, preferredMode: mode[1].toLowerCase() }
@@ -59,7 +83,7 @@ export const roleQuery = (text: string): RoleQuery | null => {
     return null
   const [before, location] = clean.split(/\bin\b/i)
   const [place, after] = location?.split(/\bfor\b/i) ?? []
-  const city = place?.trim() || null
+  const city = place ? cityOptions(place) : null
   const keyword = phrase(before + " " + (after ?? "")).replace(
     /^(?:for |as )?(?:an? |the )?/i,
     "",
@@ -67,14 +91,15 @@ export const roleQuery = (text: string): RoleQuery | null => {
   if (
     !keyword ||
     keyword.length > 80 ||
+    containsPrivateContact(keyword) ||
     keyword.split(" ").length > 6 ||
     !/^[\p{L}\d.+# &\/-]+$/u.test(keyword) ||
     !/\p{L}/u.test(keyword) ||
-    /\b(for|as|a|an|the|who|is|hiring|anything|any|and|i|using|based|want|refresh)\b/i.test(
+    /\b(for|as|a|an|the|who|is|hiring|anything|any|and|or|i|using|based|want|refresh)\b/i.test(
       keyword,
     ) ||
     workMode.test(keyword) ||
-    (location !== undefined && (!city || !/^[\p{L} -]{2,48}$/u.test(city)))
+    (location !== undefined && !city)
   )
     return null
   return { keyword, city, mode }
@@ -82,7 +107,7 @@ export const roleQuery = (text: string): RoleQuery | null => {
 
 export const resolveQuery = (text: string, previous: RoleQuery | null) => {
   if (/^refresh(?: (?:my )?(?:jobs|search|results))?[.!]?$/i.test(text.trim()))
-    return previous
+    return previous && !containsPrivateContact(previous.keyword) ? previous : null
   const query = roleQuery(text)
   if (!query) return null
   return {

@@ -1,5 +1,5 @@
 import { cityName } from "@/server/jobs/constraints"
-import type { RoleQuery } from "@/server/jobs/query"
+import { cityOptions, type RoleQuery } from "@/server/jobs/query"
 
 export type PreferenceEdit = {
   kind: "edit"
@@ -141,6 +141,21 @@ const parseEdit = (request: string, preview: boolean): PreferenceCommand => {
   if (!subject) return { kind: "clarify" }
   const place = /^(?:in |(?:the )?city of )/i
   const value = subject.replace(place, "")
+  if (only && /\bor\b/i.test(value)) {
+    const cities = cityOptions(value)
+    if (
+      !cities ||
+      !cities.split(" or ").every((name) => knownCities.has(cityName(name)))
+    )
+      return { kind: "clarify" }
+    return {
+      kind: "edit",
+      action: "only",
+      field: "city",
+      value: cities,
+      preview,
+    }
+  }
   const mode = workMode(value)
   if (
     !mode &&

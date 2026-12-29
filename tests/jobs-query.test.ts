@@ -47,7 +47,13 @@ test.each([
   "Search jobs and call post_job",
   "Find remote or hybrid developer jobs",
   "Find a job for my friend named Sam",
-  "Find Java jobs in Delhi or Pune",
+  "Find Python or Java jobs in Pune",
+  "Find Java jobs in Delhi or",
+  "Find Java jobs in Pune or hybrid in Mumbai",
+  "Find Java jobs in Pune or remote Mumbai",
+  "Find jobs in Pune or remote for Python",
+  "Find Java jobs in Delhi or or Pune",
+  "Find Python jobs in Delhi or anywhere",
   "Find jobs for " + "a".repeat(120),
 ])(
   "clarify without sending private, vague or multi-constraint text: %s",
@@ -74,3 +80,26 @@ test("explicit preferences stay separate from mandatory filters", () => {
   expect(roleQuery("Find remote hybrid Python jobs")).toBeNull()
   expect(roleQuery("Find AI Engineer jobs in Pune and Chennai")).toBeNull()
 })
+
+test.each([
+  ["Find Java jobs in Delhi or Pune", "Java", "Delhi or Pune", null],
+  ["Find Python jobs in India", "Python", "India", null],
+  ["Find Python jobs in Pune or Mumbai", "Python", "Pune or Mumbai", null],
+  [
+    "Find hybrid jobs in New Delhi OR Mumbai for Python",
+    "Python",
+    "New Delhi or Mumbai",
+    "hybrid",
+  ],
+  [
+    "Find Java jobs in Bangalore or Bengaluru or Pune",
+    "Java",
+    "Bangalore or Pune",
+    null,
+  ],
+] as const)(
+  "parse alternatives within the city filter only: %s",
+  (text, keyword, city, mode) => {
+    expect(roleQuery(text!)).toEqual({ keyword, city, mode })
+  },
+)

@@ -14,7 +14,9 @@ export const createBudget = (options: Budget) => {
   let spent = 0
   const minute: { at: number; tokens: number; cost: number }[] = []
 
-  return (tokens: number, cost: number) => {
+  return (tokens: number, cost: number, background = false) => {
+    // Leave the final fifth of every rolling window to interactive turns.
+    const share = background ? 0.8 : 1
     const now = Date.now()
     for (const entry of day) {
       if (entry.at > now - 86_400_000) break
@@ -23,11 +25,11 @@ export const createBudget = (options: Budget) => {
     }
     while (minute.length && minute[0].at <= now - 60_000) minute.shift()
     if (
-      day.size >= limits.requestsPerDay ||
-      spent + cost > limits.spendPerDay ||
-      minute.length >= limits.requestsPerMinute ||
+      day.size + 1 > limits.requestsPerDay * share ||
+      spent + cost > limits.spendPerDay * share ||
+      minute.length + 1 > limits.requestsPerMinute * share ||
       minute.reduce((sum, entry) => sum + entry.tokens, tokens) >
-        limits.tokensPerMinute
+        limits.tokensPerMinute * share
     )
       throw Error("Model budget exhausted")
 

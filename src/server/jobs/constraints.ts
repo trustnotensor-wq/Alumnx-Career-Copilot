@@ -14,7 +14,7 @@ const locationCheck = (location: string | null, city: string) => {
   const places =
     location
       ?.replace(/\bn\/a\b/gi, "unknown")
-      .split(/[,|/;]/)
+      .split(/[,|/;]|\s+or\s+/i)
       .map(cityName) ?? []
   if (city.split(" or ").some((name) => places.includes(cityName(name))))
     return true

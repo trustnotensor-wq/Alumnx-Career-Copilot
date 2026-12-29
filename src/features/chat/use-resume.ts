@@ -6,6 +6,11 @@ import type { Turn } from "@/features/chat/use-chat"
 export const unreadableResume =
   "Couldn’t read this résumé. Choose an unlocked, text-based file. Your profile hasn’t changed."
 
+export const uploadFailure = (turn: Turn) =>
+  turn.uploadIssue === "capacity"
+    ? "Résumé analysis is at capacity. Please try again later or search by keyword. Your profile hasn’t changed."
+    : unreadableResume
+
 const unsupportedAttachment =
   "I can’t read this attachment as a résumé. Please attach a PDF, DOC or DOCX résumé."
 
@@ -54,7 +59,7 @@ export const useResume = (id: string) => {
           },
         },
       )
-      if (data.status !== "completed") setError(unreadableResume)
+      if (data.status !== "completed") setError(uploadFailure(data))
     } catch (failure) {
       if (axios.isAxiosError(failure) && failure.response?.status === 415)
         return setError(unsupportedAttachment)

@@ -1,3 +1,4 @@
+import { containsPrivateContact } from "@/server/jobs/contact"
 import axios from "axios"
 import { Readable } from "node:stream"
 import { z } from "zod"
@@ -11,7 +12,7 @@ export class JobsError extends Error {
 
 const topN = z.number().int().min(1).max(50).optional()
 const keyword = z.strictObject({
-  keyword: z.string().trim().min(1).max(160),
+  keyword: z.string().trim().min(1).max(160).refine((text) => !containsPrivateContact(text)),
   topN,
 })
 const resume = z.strictObject({

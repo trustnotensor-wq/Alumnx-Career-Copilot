@@ -221,3 +221,46 @@ test("ordinal picks follow the visible order while pronouns follow the selected 
   expect((await ask("Explain the 1st or second one")).intent).toBe("clarify")
   expect(invoke).not.toHaveBeenCalled()
 })
+
+test("model prompts mask bare profile domains, grouped telephone numbers and campaign links", async () => {
+  const { redact } = await import("@/server/agent")
+  expect(
+    redact("What about github.com/private-user and +1 555 123 4567?"),
+  ).not.toMatch(/github|private-user|555/)
+  expect(redact("Node.js or ASP.NET?")).toBe("Node.js or ASP.NET?")
+})
+
+test("curriculum follow-ups keep their topic even if the model predicts a job explanation", async () => {
+  const { tools } = fixture()
+  const invoke = mock(async () => ({ tool: "explain" }))
+  const recent = ["Where do you teach MCP?"]
+  const followup = await routeTurn(
+    { text: "What about CrewAI?", recent },
+    invoke,
+    tools,
+  )
+  expect(followup.intent).toBe("program")
+  expect(invoke).not.toHaveBeenCalled()
+  const changed = await routeTurn(
+    { text: "Find AI Engineer jobs", recent },
+    invoke,
+    tools,
+  )
+  expect(changed.intent).toBe("search")
+})
+
+test("documented context questions do not rely on provider intake guesses", async () => {
+  const { development, heldOut } = await import("@tests/fixtures/knowledge")
+  const { tools } = fixture()
+  const invoke = mock(async () => ({ tool: "clarify" }))
+  for (const { question, prior } of [...development, ...heldOut]) {
+    if (!prior) continue
+    const result = await routeTurn(
+      { text: question, recent: [prior] },
+      invoke,
+      tools,
+    )
+    expect(result.intent, question).toBe("program")
+  }
+  expect(invoke).not.toHaveBeenCalled()
+})

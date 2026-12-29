@@ -1,6 +1,9 @@
+import { ProgramReply } from "@/features/chat/ProgramReply"
+import { RatingButtons } from "@/features/chat/RatingButtons"
+import type { Rating } from "@/features/chat/use-rating"
 import { SkillEvidence } from "@/features/chat/SkillEvidence"
 import { FilterComparison } from "@/features/chat/FilterComparison"
-import { unreadableResume } from "@/features/chat/use-resume"
+import { uploadFailure } from "@/features/chat/use-resume"
 import { ProfileEvidenceCard } from "@/features/chat/ProfileEvidenceCard"
 import { JobResults } from "@/features/job-card/JobResults"
 import { Citation } from "@/features/chat/Citation"
@@ -45,7 +48,7 @@ const SavedTime = ({
   )
 }
 
-export const History = ({ turns }: { turns: Turn[] }) => (
+export const History = ({ turns, threadId }: { turns: (Turn & { rating?: Rating })[]; threadId?: string }) => (
   <div
     role="log"
     aria-label="Chat history"
@@ -67,12 +70,12 @@ export const History = ({ turns }: { turns: Turn[] }) => (
             <p className="mb-1 text-xs font-semibold text-teal-800">
               Career Copilot
             </p>
-            <p>
+            {turn.intent==="program" && turn.reply ? <ProgramReply turn={turn}/> : <p>
               {turn.reply ||
                 (turn.intent === "profile" && turn.status === "failed"
-                  ? unreadableResume
+                  ? uploadFailure(turn)
                   : outcomes[turn.status])}
-            </p>
+            </p>}
             {turn.profile && <ProfileEvidenceCard profile={turn.profile} />}
             <SnapshotTime
               retrievedAt={turn.retrievedAt ?? turn.snapshot?.retrievedAt}
@@ -104,6 +107,9 @@ export const History = ({ turns }: { turns: Turn[] }) => (
                 label={turn.intent ?? "Query"}
                 attempts={turn.attempts}
               />
+            )}
+            {threadId && turn.status === "completed" && (
+              <RatingButtons threadId={threadId} turnId={turn.id} rating={turn.rating} />
             )}
           </div>
         </article>

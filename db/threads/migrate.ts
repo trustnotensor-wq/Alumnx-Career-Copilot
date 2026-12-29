@@ -1,3 +1,4 @@
+import { sentimentSchema } from "@db/sentiment/schema"
 import { profileSchema } from "@db/profile/schema"
 import { knowledgeSchema } from "@db/knowledge/schema"
 import { seedKnowledge } from "@/server/knowledge/import"
@@ -39,6 +40,16 @@ export const migrate = async (pool: Pool) => {
     ${usageSchema}
     ${profileSchema}
     ${knowledgeSchema}
+    CREATE TABLE IF NOT EXISTS feedback (
+      turn_id uuid PRIMARY KEY REFERENCES turns(id) ON DELETE CASCADE,
+      rating text NOT NULL CHECK (rating IN ('happy', 'neutral', 'unhappy')),
+      updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
+    );
+    ALTER TABLE turns ADD COLUMN IF NOT EXISTS finished_at timestamptz;
+    ALTER TABLE turns ADD COLUMN IF NOT EXISTS tool_trace jsonb;
+    ALTER TABLE turns ADD COLUMN IF NOT EXISTS model_source text NOT NULL DEFAULT 'simulated'
+      CHECK(model_source IN ('simulated','measured'));
+    ${sentimentSchema}
     COMMIT;
   `)
   await seedKnowledge(pool)

@@ -1,3 +1,5 @@
+import { containsPrivateContact } from "@/server/jobs/contact"
+import { roleDefinition } from "@/server/knowledge/contextual"
 import type { SearchResult } from "@/server/jobs/search"
 import type { KnowledgeAnswer } from "@/server/knowledge"
 export { developmentAdapter } from "@/server/agent/development"
@@ -42,7 +44,7 @@ const clarify = (question: string) => ({
   intent: "clarify",
   evidence: [] as string[],
   cards: [] as string[],
-  reply: "Development reply · " + question,
+  reply: question,
   clarification: question,
 })
 
@@ -58,7 +60,11 @@ const order = [
   "ninth",
   "tenth",
 ]
-export const selectedCard = (text: string, cards: string[], selectedId?: string) => {
+export const selectedCard = (
+  text: string,
+  cards: string[],
+  selectedId?: string,
+) => {
   const words = text
     .toLowerCase()
     .split(/\W+/)
@@ -85,10 +91,33 @@ const direct = (text: string, hasShortlist: boolean) => {
   const filter =
     /\b(only|filter|refine|included?|exclude|remove|instead)\b/i.test(text)
   if (jobs && searching) return "search"
+  if (roleDefinition(text)) return "program"
+  if (
+    !jobs &&
+    /\balumnx\b/i.test(text) &&
+    /\b(?:what|how|when|who|why|where|which|does|can|tell me)\b/i.test(text) &&
+    !/\b(?:this|that) (?:one|job|role)\b/i.test(text)
+  )
+    return "program"
+  if (
+    jobs &&
+    /\b(?:study|studying|learn|learning|attend|classes)\b/i.test(text) &&
+    /\b(?:alongside|balance|while|full[- ]time|part[- ]time)\b/i.test(text)
+  )
+    return "program"
   if (jobs && filter) return hasShortlist ? "refine" : "search"
   if (jobs && /\bexplain\b/i.test(text)) return "explain"
   if (
-    /\b(programs?|courses?|curriculum|tuition|syllabus|cohort|accelerator|mentorship|alumni|alumnus|what did .{1,80} say|success stor(?:y|ies)|(?:job|role) did|founder|ceo|placement support|lessons?|teach|taught|which week|what week|week [1-6]|talent hunt|guarantees?|guaranteed)\b/i.test(
+    !jobs &&
+    ((/\b(?:cover(?:s|ed|ing)?|teach(?:es|ing)?|learn)\b/i.test(text) &&
+      /\b(?:do|does|when|where|is|are|can|will|what|which)\b/i.test(text)) ||
+      /\bstandard (?:plan|track|package|tier)\b/i.test(text) ||
+      (/\bstandard\b/i.test(text) &&
+        /\b(?:how much|pay|price|costs?)\b/i.test(text)))
+  )
+    return "program"
+  if (
+    /\b(programs?|courses?|curriculum|tuition|syllabus|cohort|accelerator|mentorship|alumni|alumnus|what did .{1,80} say|success stor(?:y|ies)|(?:job|role) did|founder|ceo|placement support|lessons?|teach|taught|which week|what week|week [1-6]|talent hunt|workshops?|corporate training|guarantees?|guaranteed)\b/i.test(
       text,
     )
   )
@@ -109,7 +138,7 @@ const direct = (text: string, hasShortlist: boolean) => {
   if (filter) return "refine"
   if (jobs) return "search"
   if (
-    /\b(alumnx|langgraph|mcp|model context protocol|vijender|fees?|pricing|batch|eligibility|refunds?|contact|workshops?)\b/i.test(
+    /\b(alumnx|langgraph|mcp|model context protocol|vijender|fees?|pricing|batch|eligibility|refunds?|contact)\b/i.test(
       text,
     )
   )
@@ -120,8 +149,13 @@ const decision = z.strictObject({
   tool: z.enum(["program", "search", "explain", "refine", "clarify"]),
 })
 
-const redact = (value: string) =>
-  value.replace(/https?:\/\/\S+|\S+@\S+|\+?\d[\d ().-]{7,}\d/gi, "[private]")
+export const redact = (value: string) => {
+  const masked = value.replace(
+    /https?:\/\/\S+|\S+@\S+|\+?\d[\d ().-]{7,}\d/gi,
+    "[private]",
+  )
+  return containsPrivateContact(masked) ? "[private]" : masked
+}
 
 const intake = async ({ text, recent, cards }: Turn, invoke: Invoke) => {
   const context = JSON.stringify({
@@ -140,6 +174,19 @@ export const routeTurn = async (
 ) => {
   const intent =
     direct(text, cards.length > 0) ??
+    (/\b(?:alumnx|talent hunt|accelerator|mentorship|teach|taught|curriculum|lessons?|which week|what week)\b/i.test(
+      recent.at(-1) ?? "",
+    ) &&
+    !/\b(?:job|jobs|openings?|roles?|search|vacancies|hiring)\b/i.test(
+      recent.at(-1) ?? "",
+    ) &&
+    /^(?:and\s+)?(?:(?:what|how) about |(?:what|which|how|when|where|who)\b.*\b(?:it|that|these|they|those|this)\b)/i.test(
+      text.trim(),
+    ) &&
+    !awaitingRole &&
+    !cards.length
+      ? "program"
+      : undefined) ??
     (awaitingRole && /^[\w.+#-]+(?: [\w.+#-]+){0,3}$/.test(text.trim())
       ? "search"
       : await intake({ text, recent, cards }, invoke))

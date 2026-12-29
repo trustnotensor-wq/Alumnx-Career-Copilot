@@ -1222,3 +1222,149 @@ test("switching chats and revising a résumé cannot transfer a selected job or 
   expect(changed.gapReport).toBeUndefined()
   expect(await send(input)).toEqual(selected)
 })
+
+test("feedback is editable, bound to the owner and does not mutate the search", async () => {
+  const {cookie,path}=await start()
+  const initial=await (await call(cookie,path+"/turns","POST",message("Who founded Alumnx?"))).json()
+  const vote=(sender:string,rating:string)=>call(sender,path+"/feedback","POST",{turnId:initial.id,rating})
+  expect((await vote(await guest(),"happy")).status).toBe(404)
+  expect((await vote(cookie,"other")).status).toBe(400)
+  for(const rating of ["happy","neutral","unhappy"]) {
+    expect((await vote(cookie,rating)).status).toBe(200)
+    const history=await (await call(cookie,path)).json()
+    expect(history.version).toBe(1)
+    expect(history.turns).toEqual([{...initial,rating}])
+  }
+  expect((await pool.query("SELECT status FROM sentiment WHERE turn_id=$1",[initial.id])).rows).toEqual([{status:"voted"}])
+  await call(cookie,path,"DELETE")
+  expect((await pool.query("SELECT * FROM feedback WHERE turn_id=$1",[initial.id])).rowCount).toBe(0)
+})
+
+test("model quota failure keeps the prior profile and a safe, replayable failed receipt", async () => {
+  const { createGateway } = await import("@/server/model")
+  const thread = await start()
+  const gateway = createGateway(developmentAdapter, { requestsPerMinute: 1 })
+  const handler = createThreadsApi(
+    pool,
+    createCoordinator(developmentAdapter, undefined, undefined, gateway),
+  )
+  const first = await (await upload(thread, "docx", crypto.randomUUID(), undefined, handler)).json()
+  expect(first.profile.revision).toBe(1)
+  const id = crypto.randomUUID()
+  const send = () => upload(thread, "docx", id, undefined, handler)
+  const result = await send()
+  expect(result.status).toBe(200)
+  const failure = await result.json()
+  expect(failure).toMatchObject({
+    intent: "profile",
+    status: "failed",
+    reply: null,
+    attempts: [],
+    uploadIssue: "capacity",
+  })
+  expect(await (await send()).json()).toEqual(failure)
+  const history = await (await call(thread.cookie, thread.path)).json()
+  expect(history.profile).toEqual(first.profile)
+  expect(history.version).toBe(1)
+  expect(history.turns).toEqual([first, failure])
+})
+
+test("provider selection is metered and cannot replace the verified answer with an invented section",async()=>{
+  const thread=await start()
+  const handler=createThreadsApi(pool,createCoordinator({
+    ...developmentAdapter, source:"measured",
+    generate: async ({stage})=>({
+      value:stage==="answering"?["unrelated"]:null,
+      usage:{inputTokens:10, outputTokens:2},
+    })
+  }))
+  const reply=await (await call(thread.cookie,thread.path+"/turns","POST",message("Who founded Alumnx?"),handler)).json()
+  expect(reply.reply).toContain("Vijender")
+  expect(reply.reply).toBe(reply.citations[0].excerpt)
+  expect(reply.attempts).toMatchObject([{stage:"answering",inputTokens:10,outputTokens:2}])
+})
+
+test("a locked thread releases admission in 500ms without spending or leaving a reservation", async () => {
+  const { cookie, path } = await start()
+  let calls = 0
+  const handler = createThreadsApi(pool, async () => {
+    calls++
+    return "OK"
+  })
+  const input = message()
+  const send = () => call(cookie, path + "/turns", "POST", input, handler)
+  const holder = await pool.connect()
+  try {
+    await holder.query("BEGIN")
+    await holder.query("SELECT id FROM threads WHERE id=$1 FOR UPDATE", [path.slice(1)])
+    const started = Date.now()
+    const result = await Promise.race([send(), Bun.sleep(1000).then(() => null)])
+    const elapsed = Date.now() - started
+    expect(result?.status).toBe(503)
+    expect(result?.headers.get("retry-after")).toBe("1")
+    expect(elapsed).toBeGreaterThanOrEqual(450)
+    expect(elapsed).toBeLessThan(1000)
+    expect(calls).toBe(0)
+  } finally {
+    await holder.query("ROLLBACK")
+    holder.release()
+  }
+  expect((await (await call(cookie, path)).json()).turns).toHaveLength(0)
+  expect((await send()).status).toBe(200)
+  expect(calls).toBe(1)
+})
+
+test("waiting for the thread lock consumes the original turn deadline", async () => {
+  const { cookie, path } = await start()
+  const holder = await pool.connect()
+  let budget = 0
+  try {
+    await holder.query("BEGIN")
+    await holder.query("SELECT id FROM threads WHERE id=$1 FOR UPDATE", [path.slice(1)])
+    const handler = createThreadsApi(pool, async ({ deadline }) => {
+      budget = deadline - Date.now()
+      return "OK"
+    }, 1000)
+    const request = call(cookie, path + "/turns", "POST", message(), handler)
+    await Bun.sleep(120)
+    await holder.query("ROLLBACK")
+    expect((await request).status).toBe(200)
+    expect(budget).toBeLessThanOrEqual(910)
+    expect(budget).toBeGreaterThan(0)
+  } finally {
+    await holder.query("ROLLBACK")
+    holder.release()
+  }
+})
+
+test("chat intake time is deducted before dispatch", async () => {
+  const { cookie, path } = await start()
+  let calls = 0
+  const handler = createThreadsApi(pool, async () => {
+    calls++
+    return "Late"
+  }, 60)
+  const request = new Request("http://localhost/api/threads" + path + "/turns", {
+    method: "POST", headers: { cookie }, body: JSON.stringify(message()),
+  })
+  const read = request.json.bind(request)
+  request.json = async () => {
+    await Bun.sleep(90)
+    return read()
+  }
+  expect((await handler(request)).status).toBe(408)
+  expect(calls).toBe(0)
+})
+
+test("a stalled coordinator releases the response at the deadline and cannot commit late", async () => {
+  const work = await pauseReply(70)
+  try {
+    const result = await Promise.race([work.pending, Bun.sleep(400).then(() => null)])
+    expect(result?.status).toBe(409)
+  } finally {
+    work.release()
+  }
+  const history = await (await call(work.cookie, work.path)).json()
+  expect(history.version).toBe(0)
+  expect(history.turns[0]).toMatchObject({ status: "expired", reply: null })
+})

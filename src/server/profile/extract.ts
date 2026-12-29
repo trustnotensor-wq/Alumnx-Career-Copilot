@@ -61,12 +61,66 @@ const skills = [
   "AI Agents",
   "Vector Databases",
   "Data Analysis",
+  "Apache Kafka",
+  "Apache Spark",
+  "Airflow",
+  "Databricks",
+  "Snowflake",
+  "BigQuery",
+  "Redis",
+  "Terraform",
+  "Ansible",
+  "Jenkins",
+  "GitHub Actions",
+  "Django",
+  "Flask",
+  "Spring Boot",
+  "REST APIs",
+  "GraphQL",
+  "Vue.js",
+  "Angular",
+  "Kotlin",
+  "Flutter",
+  "Selenium",
+  "Playwright",
+  "scikit-learn",
+  "Hugging Face",
+  "NLP",
+  "Computer Vision",
+  "Fine-tuning",
+  "Prompt Engineering",
+  "LangSmith",
+  "ChromaDB",
+  "Pinecone",
+  "FAISS",
+  "Figma",
+  "Adobe Illustrator",
+  "Adobe Photoshop",
+  "UX Research",
+  "Product Management",
+  "Project Management",
+  "Agile",
+  "Scrum",
+  "Jira",
+  "Salesforce",
+  "HubSpot",
+  "SAP",
+  "Google Analytics",
+  "SEO",
+  "Content Marketing",
+  "Financial Modeling",
+  "Business Analysis",
 ]
 const vocabulary = new Map(skills.map((value) => [value.toLowerCase(), value]))
 vocabulary.set("retrieval augmented generation", "RAG")
 vocabulary.set("postgres", "PostgreSQL")
 vocabulary.set("nodejs", "Node.js")
 vocabulary.set("llms", "LLM")
+vocabulary.set("kafka", "Apache Kafka")
+vocabulary.set("apache airflow", "Airflow")
+vocabulary.set("vuejs", "Vue.js")
+vocabulary.set("sklearn", "scikit-learn")
+vocabulary.set("natural language processing", "NLP")
 export const knownSkill = (text: string) =>
   vocabulary.get(text.trim().toLowerCase())
 export const skillKey = (text: string) => {
@@ -236,9 +290,32 @@ const employment = (lines: string[], current: number) => {
         .split(/[|]|[.]\s+/)
         .map((part) => part.trim())
         .filter((part) =>
-          /^(?:total )?\d{1,2} years? (?:of )?experience\b/i.test(part),
+          /^(?:(?:total )?\d{1,2} years? (?:of )?experience\b|(?:(?:total|work|professional) )?experience *:)/i.test(
+            part,
+          ),
         ),
     )
+    const labeled =
+      stated.length === 1 &&
+      stated[0].match(
+        /^((?:(?:total|work|professional) )?experience *: *(?:(\d{1,2}) (?:years?|yrs?))?(?: *(\d{1,3}) (?:months?|mos?))?)[.]?$/i,
+      )
+    if (labeled) {
+      const years = Number(labeled[2] ?? 0)
+      const months = Number(labeled[3] ?? 0)
+      const duration = years * 12 + months
+      if (duration > 0 && (!labeled[2] || months < 12))
+        return {
+          experience: [
+            {
+              ...fact(labeled[1], labeled[1]),
+              startMonth: null,
+              endMonth: null,
+            },
+          ],
+          experienceMonths: duration,
+        }
+    }
     const match =
       stated.length === 1 &&
       stated[0].match(

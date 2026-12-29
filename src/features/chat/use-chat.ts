@@ -24,6 +24,8 @@ export type Turn = {
   status: "pending" | "completed" | "failed" | "expired"
   reply: string | null
   intent?: string
+  rating?: import("@/features/chat/use-rating").Rating
+  uploadIssue?: "capacity"
   profile?: ProfileEvidence & { revision: number }
   citations?: Citation[]
   jobs?: Listing[]
@@ -59,9 +61,24 @@ export const createClient = () =>
 
 export const useChatClient = () => useState(createClient)[0]
 
+// Refresh for background charges after the 30 s grace + 15 s poll.
+// Stop polling settled and old messages. A later reopen refreshes all receipts.
+export const refreshInterval = (turns: Turn[] = [], now = Date.now()) => {
+  let delay = Infinity
+  for (const turn of turns) {
+    if (turn.status === "pending") return 1200
+    if (turn.status !== "completed" || turn.rating ||
+        turn.attempts?.some(a => a.stage === "sentiment" && a.result !== "pending")) continue
+    const age = now - dayjs(turn.createdAt).valueOf()
+    if (age >= 0 && age < 120000) delay = Math.min(delay, Math.max(15000,46000-age))
+  }
+  return Number.isFinite(delay) ? delay : false
+}
+
 const endpoint = "/api/threads"
 export const useChat = () => {
   const client = useQueryClient()
+  const [mode, setMode] = useState<"simulated" | "measured">()
   const [selected, setSelected] = useState<string>()
   const [deleting, setDeleting] = useState<string>()
   const select = (id?: string) => {
@@ -72,7 +89,8 @@ export const useChat = () => {
     queryKey: ["threads"],
     queryFn: async () => {
       // GET also establishes the guest cookie before the first write.
-      const { data } = await axios.get<{ threads: Thread[] }>(endpoint)
+      const { data, headers } = await axios.get<{ threads: Thread[] }>(endpoint)
+      setMode(headers["x-career-mode"] === "measured" ? "measured" : "simulated")
       if (data.threads.length) return data.threads
       return [(await axios.post<Thread>(endpoint + "/current", {})).data]
     },
@@ -85,10 +103,7 @@ export const useChat = () => {
     queryFn: async () =>
       (await axios.get<{ turns: Turn[] }>(endpoint + "/" + active.id)).data
         .turns,
-    refetchInterval: (query) =>
-      query.state.data?.some((turn) => turn.status === "pending")
-        ? 1200
-        : false,
+    refetchInterval: (query) => refreshInterval(query.state.data),
   })
   const refresh = () =>
     client.invalidateQueries({ queryKey: ["threads"], exact: true })
@@ -113,6 +128,7 @@ export const useChat = () => {
   })
   return {
     threads,
+    mode,
     active,
     turns: history.data ?? [],
     select,

@@ -18,7 +18,7 @@ const Chat = () => {
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-base font-semibold">Alumnx Career Copilot</h1>
-          <p className="text-xs text-white/85">AI assistant · Demo</p>
+          <p className="text-xs text-white/85">AI assistant {chat.mode === "measured" ? "· Gemini" : chat.mode ? "· Demo" : ""}</p>
         </div>
         {chat.active && (
           <details key={chat.active.id} className="relative">
@@ -47,12 +47,12 @@ const Chat = () => {
         {chat.loading || !chat.active ? (
           !chat.error && <p className="m-auto rounded-lg bg-white p-3">Opening chat…</p>
         ) : chat.turns.length ? (
-          <History key={`history-${chat.active.id}`} turns={chat.turns} />
+          <History threadId={chat.active.id} key={`history-${chat.active.id}`} turns={chat.turns} />
         ) : (
           <div className="mx-auto w-full max-w-4xl flex-1 overflow-y-auto px-5 py-6">
             <p className="mx-auto mb-5 w-fit rounded-lg bg-white px-3 py-1 text-xs text-[#54656f] shadow-sm">Today</p>
             <p className="mx-auto mb-6 max-w-sm rounded-lg bg-[#fff1c2] px-3 py-2 text-center text-xs text-[#514c42] shadow-sm">
-              This demo uses simulated replies. Use fictional career details and résumés.
+              {chat.mode === "measured" ? "Selected requests use Google Gemini." : "This demo uses simulated model replies."} Use fictional career details and résumés.
             </p>
             <div className="incoming max-w-sm rounded-lg rounded-tl-none bg-white px-3 py-2 text-[15px] leading-relaxed shadow-sm">
               <p className="mb-1 text-sm font-semibold text-[#007b66]">Career Copilot</p>

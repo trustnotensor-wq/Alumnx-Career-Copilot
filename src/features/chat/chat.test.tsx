@@ -1033,3 +1033,83 @@ test("a fully documented selection still opens the original listing and exact fi
     view.getByRole("link", { name: /Qualcomm/ }).getAttribute("href"),
   ).toBe(gapJob.url)
 })
+
+test("editable response ratings target the displayed turn and restore from history", async () => {
+  const { default: Page } = await import("@/app/(chat)/page")
+  const { render, fireEvent } = await import("@testing-library/react")
+  let rating: string | undefined
+  const writes: unknown[] = []
+  mockApi((method,url,body)=>{
+    if(method==="post"){
+      writes.push([url,body])
+      rating=body.rating
+      return {rating}
+    }
+    return url==="/api/threads"?{threads:[thread]}:{turns:[{...turn,rating}]}
+  })
+  const view=render(<Page/>)
+  await view.findByText("Development reply")
+  for (const label of ["Happy","Not happy"]) {
+    const button=view.getByRole("button",{name:label})
+    fireEvent.click(button)
+    await waitFor(()=>expect(button.getAttribute("aria-pressed")).toBe("true"))
+  }
+  expect(writes).toEqual(["happy","unhappy"].map(rating=>["/api/threads/abc/feedback",{turnId:turn.id,rating}]))
+  expect(view.getByRole("button",{name:"Happy"}).getAttribute("aria-pressed")).toBe("false")
+})
+
+test("model capacity guidance is consistent after upload and when reopening history", async () => {
+  const { Composer } = await import("@/features/chat/Composer")
+  const { History } = await import("@/features/chat/History")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const failed = {
+    ...routed,
+    text: "Résumé upload",
+    status: "failed" as const,
+    intent: "profile",
+    reply: null,
+    uploadIssue: "capacity" as const,
+  }
+  axios.defaults.adapter = async (config) => ({
+    config, status: 200, statusText: "OK", headers: {}, data: failed,
+  })
+  const view = render(<Composer id="abc" disabled={false} />, { wrapper })
+  fireEvent.click(view.getByRole("button", { name: "Attach résumé" }))
+  fireEvent.click(view.getByRole("checkbox"))
+  fireEvent.change(view.getByLabelText("Choose résumé"), {
+    target: { files: [new File(["fixture"], "resume.pdf")] },
+  })
+  const message = (await view.findByRole("alert")).textContent!
+  expect(message).toMatch(/capacity.*try again later/i)
+  expect(message).not.toMatch(/unlocked|unreadable/)
+  view.unmount()
+  const history = render(<History turns={[failed]} />)
+  expect(history.getByRole("log").textContent).toContain(message)
+})
+
+test("program fees and weekly lesson rows read as chat answers and preserve exact source text", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const price="Program | Who it is for | Fee (per participant)\nStandard | Engineers | ₹20,060 incl. GST"
+  const week="Week | Theme and dates | Daily topics (Mon to Fri) | Weekly project and Saturday\nWeek 2 | Agents | • Intro • Frameworks | LangGraph | Pet Store"
+  const citations=[price,week].map((excerpt,i)=>({
+    id:"L"+i,reviewed:"2026-12-29",revision:"pinned",heading:"3.1 Programs",week:i?2:null,
+    program:"AI FDE Accelerator",source:"https://docs.google.com/",excerpt,
+  }))
+  const view=render(<History turns={[{...routed,intent:"program",reply:price+"\n\n"+week,citations}]}/>)
+  expect(view.getByText("₹20,060 incl. GST").tagName).toBe("STRONG")
+  expect(view.getByText("Frameworks · LangGraph").tagName).toBe("LI")
+  expect(Array.from(view.container.querySelectorAll("blockquote"),b=>b.textContent)).toEqual([price,week])
+})
+
+test("the cost display refreshes after the vote window then stops for settled replies",async()=>{
+  const {refreshInterval}=await import("@/features/chat/use-chat")
+  const now=Date.now()
+  const recent={...turn,status:"completed" as const,requestId:"test",createdAt:new Date(now).toISOString()}
+  expect(refreshInterval([recent],now)).toBe(46000)
+  expect(refreshInterval([recent],now+50000)).toBe(15000)
+  expect(refreshInterval([{...recent,status:"pending"}],now)).toBe(1200)
+  expect(refreshInterval([{...recent,rating:"neutral"}],now)).toBeFalse()
+  expect(refreshInterval([{...recent,attempts:[{...intake,stage:"sentiment"}]}],now)).toBeFalse()
+  expect(refreshInterval([recent],now+180000)).toBeFalse()
+})

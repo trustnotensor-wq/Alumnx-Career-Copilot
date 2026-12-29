@@ -1,0 +1,683 @@
+[
+  {
+    "split": "development",
+    "name": "junior",
+    "resume": "Skills: Java, SQL\n1 year experience\nEducation: B.Tech",
+    "keyword": {
+      "jobs": [
+        {
+          "id": "junior-1",
+          "title": "Java Developer",
+          "location": "Pune",
+          "mode": "remote",
+          "experience": null,
+          "skills": [
+            "Java"
+          ],
+          "url": "https://alumnx.com/jobs/junior-1?src=fixture#details"
+        },
+        {
+          "id": "junior-4",
+          "title": "Java Developer",
+          "location": "Kochi",
+          "mode": "office",
+          "experience": "1-2 yrs",
+          "skills": [
+            "Java"
+          ],
+          "url": "https://alumnx.com/jobs/junior-4?src=fixture#details"
+        },
+        {
+          "id": "junior-5",
+          "title": "Java Developer",
+          "location": "Pune",
+          "mode": "remote",
+          "experience": "0-2 yrs",
+          "skills": [
+            "Java"
+          ],
+          "requiredSkills": [
+            "SQL"
+          ],
+          "url": "https://alumnx.com/jobs/junior-5?src=fixture#details"
+        }
+      ]
+    },
+    "byResume": {
+      "jobs": [
+        {
+          "id": "junior-0",
+          "title": "Java Developer",
+          "location": "Pune",
+          "mode": "remote",
+          "experience": "5+ years",
+          "skills": [
+            "Java"
+          ],
+          "url": "https://alumnx.com/jobs/junior-0?src=fixture#details"
+        },
+        {
+          "id": "junior-1",
+          "title": "Java Developer",
+          "location": "Pune",
+          "mode": "remote",
+          "experience": null,
+          "skills": [
+            "Java"
+          ],
+          "url": "https://alumnx.com/jobs/junior-1?src=fixture#details"
+        },
+        {
+          "id": "junior-2",
+          "title": "Java Developer",
+          "location": "Pune",
+          "mode": "office",
+          "experience": "0-2 yrs",
+          "skills": [
+            "Java",
+            "SQL"
+          ],
+          "url": "https://alumnx.com/jobs/junior-2?src=fixture#details"
+        },
+        {
+          "id": "junior-3",
+          "title": "Java Developer",
+          "location": "Kochi",
+          "mode": "remote",
+          "experience": "1-2 yrs",
+          "skills": [
+            "Java"
+          ],
+          "url": "https://alumnx.com/jobs/junior-3?src=fixture#details"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "query": "Find Java Developer jobs in Pune",
+        "verdicts": {
+          "junior-0": "conflict",
+          "junior-1": "unknown",
+          "junior-2": "relevant",
+          "junior-3": "conflict",
+          "junior-4": "conflict",
+          "junior-5": "relevant"
+        }
+      },
+      {
+        "query": "Find remote Java Developer jobs",
+        "verdicts": {
+          "junior-0": "conflict",
+          "junior-1": "unknown",
+          "junior-2": "conflict",
+          "junior-3": "relevant",
+          "junior-4": "conflict",
+          "junior-5": "relevant"
+        }
+      }
+    ]
+  },
+  {
+    "split": "development",
+    "name": "experienced",
+    "resume": "Skills: Python, SQL, Pandas\nWork experience\nAnalyst Jan 2017 - Dec 2023",
+    "keyword": {
+      "jobs": [
+        {
+          "id": "experienced-0",
+          "title": "Data Analyst",
+          "location": "Kochi",
+          "mode": "hybrid",
+          "experience": "5-8 yrs",
+          "skills": [
+            "SQL"
+          ],
+          "url": "https://alumnx.com/jobs/experienced-0?src=fixture#details"
+        },
+        {
+          "id": "experienced-2",
+          "title": "Data Analyst",
+          "location": "Kochi",
+          "mode": "hybrid",
+          "experience": "5+ years",
+          "skills": [
+            "Python"
+          ],
+          "requiredSkills": [
+            "Scala"
+          ],
+          "url": "https://alumnx.com/jobs/experienced-2?src=fixture#details"
+        },
+        {
+          "id": "experienced-4",
+          "title": "Data Analyst",
+          "location": "Kochi",
+          "mode": "hybrid",
+          "experience": "4+ years",
+          "skills": [
+            "Python",
+            "SQL"
+          ],
+          "url": "https://alumnx.com/jobs/experienced-4?src=fixture#details"
+        }
+      ]
+    },
+    "byResume": {
+      "jobs": [
+        {
+          "id": "experienced-1",
+          "title": "Data Analyst",
+          "location": "Kochi",
+          "mode": "office",
+          "experience": "5+ years",
+          "skills": [
+            "Python"
+          ],
+          "url": "https://alumnx.com/jobs/experienced-1?src=fixture#details"
+        },
+        {
+          "id": "experienced-2",
+          "title": "Data Analyst",
+          "location": "Kochi",
+          "mode": "hybrid",
+          "experience": "5+ years",
+          "skills": [
+            "Python"
+          ],
+          "requiredSkills": [
+            "Scala"
+          ],
+          "url": "https://alumnx.com/jobs/experienced-2?src=fixture#details"
+        },
+        {
+          "id": "experienced-3",
+          "title": "Data Analyst",
+          "location": "Kochi",
+          "mode": "hybrid",
+          "experience": "2-4 yrs",
+          "skills": [
+            "Pandas"
+          ],
+          "url": "https://alumnx.com/jobs/experienced-3?src=fixture#details"
+        },
+        {
+          "id": "experienced-4",
+          "title": "Data Analyst",
+          "location": "Kochi",
+          "mode": "hybrid",
+          "experience": "4+ years",
+          "skills": [
+            "Python",
+            "SQL"
+          ],
+          "url": "https://alumnx.com/jobs/experienced-4?src=fixture#details"
+        },
+        {
+          "id": "experienced-5",
+          "title": "Data Analyst",
+          "location": "Kochi",
+          "mode": "office",
+          "experience": "5-7 years",
+          "skills": [
+            "Pandas",
+            "SQL"
+          ],
+          "url": "https://alumnx.com/jobs/experienced-5?src=fixture#details"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "query": "Find Data Analyst jobs in Kochi",
+        "verdicts": {
+          "experienced-0": "relevant",
+          "experienced-1": "relevant",
+          "experienced-2": "unknown",
+          "experienced-3": "conflict",
+          "experienced-4": "relevant",
+          "experienced-5": "relevant"
+        }
+      },
+      {
+        "query": "Find hybrid Data Analyst jobs in Kochi",
+        "verdicts": {
+          "experienced-0": "relevant",
+          "experienced-1": "conflict",
+          "experienced-2": "unknown",
+          "experienced-3": "conflict",
+          "experienced-4": "relevant",
+          "experienced-5": "conflict"
+        }
+      }
+    ]
+  },
+  {
+    "split": "development",
+    "name": "sparse",
+    "resume": "Skills: Git\nEducation: MSc",
+    "keyword": {
+      "jobs": [
+        {
+          "id": "sparse-1",
+          "title": "Test Engineer",
+          "location": "Chennai",
+          "mode": "remote",
+          "experience": "0+ years",
+          "skills": [
+            "Git"
+          ],
+          "url": "https://alumnx.com/jobs/sparse-1?src=fixture#details"
+        },
+        {
+          "id": "sparse-2",
+          "title": "Test Engineer",
+          "location": "India",
+          "mode": "office",
+          "experience": null,
+          "skills": [
+            "Git"
+          ],
+          "url": "https://alumnx.com/jobs/sparse-2?src=fixture#details"
+        },
+        {
+          "id": "sparse-3",
+          "title": "Test Engineer",
+          "location": "Surat",
+          "mode": "hybrid",
+          "experience": "2+ years",
+          "skills": [
+            "SQL"
+          ],
+          "url": "https://alumnx.com/jobs/sparse-3?src=fixture#details"
+        }
+      ]
+    },
+    "byResume": {
+      "jobs": [
+        {
+          "id": "sparse-0",
+          "title": "Test Engineer",
+          "location": "Surat",
+          "mode": "remote",
+          "experience": "1-3 years",
+          "skills": [
+            "Git"
+          ],
+          "url": "https://alumnx.com/jobs/sparse-0?src=fixture#details"
+        },
+        {
+          "id": "sparse-1",
+          "title": "Test Engineer",
+          "location": "Chennai",
+          "mode": "remote",
+          "experience": "0+ years",
+          "skills": [
+            "Git"
+          ],
+          "url": "https://alumnx.com/jobs/sparse-1?src=fixture#details"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "query": "Find Test Engineer jobs in Surat",
+        "verdicts": {
+          "sparse-0": "unknown",
+          "sparse-1": "conflict",
+          "sparse-2": "unknown",
+          "sparse-3": "unknown"
+        }
+      },
+      {
+        "query": "Find remote Test Engineer jobs",
+        "verdicts": {
+          "sparse-0": "unknown",
+          "sparse-1": "unknown",
+          "sparse-2": "conflict",
+          "sparse-3": "conflict"
+        }
+      }
+    ]
+  },
+  {
+    "split": "heldOut",
+    "name": "remote",
+    "resume": "Skills: Linux, AWS, Docker\n4 years of experience",
+    "keyword": {
+      "jobs": [
+        {
+          "id": "remote-2",
+          "title": "Cloud Engineer",
+          "location": "Bhopal",
+          "mode": "remote",
+          "experience": "3-5 years",
+          "skills": [
+            "Docker"
+          ],
+          "url": "https://alumnx.com/jobs/remote-2?src=fixture#details"
+        },
+        {
+          "id": "remote-3",
+          "title": "Cloud Engineer",
+          "location": "Chennai",
+          "mode": "remote",
+          "experience": "2-5 years",
+          "skills": [
+            "AWS",
+            "Linux",
+            "Docker"
+          ],
+          "url": "https://alumnx.com/jobs/remote-3?src=fixture#details"
+        },
+        {
+          "id": "remote-5",
+          "title": "Cloud Engineer",
+          "location": "Chennai",
+          "mode": "remote",
+          "experience": "8-10 years",
+          "skills": [
+            "AWS"
+          ],
+          "url": "https://alumnx.com/jobs/remote-5?src=fixture#details"
+        }
+      ]
+    },
+    "byResume": {
+      "jobs": [
+        {
+          "id": "remote-0",
+          "title": "Cloud Engineer",
+          "location": "Chennai",
+          "mode": null,
+          "experience": "2+ years",
+          "skills": [
+            "AWS"
+          ],
+          "url": "https://alumnx.com/jobs/remote-0?src=fixture#details"
+        },
+        {
+          "id": "remote-1",
+          "title": "Cloud Engineer",
+          "location": "Bhopal",
+          "mode": "office",
+          "experience": "3-4 years",
+          "skills": [
+            "Linux"
+          ],
+          "url": "https://alumnx.com/jobs/remote-1?src=fixture#details"
+        },
+        {
+          "id": "remote-2",
+          "title": "Cloud Engineer",
+          "location": "Bhopal",
+          "mode": "remote",
+          "experience": "3-5 years",
+          "skills": [
+            "Docker"
+          ],
+          "url": "https://alumnx.com/jobs/remote-2?src=fixture#details"
+        },
+        {
+          "id": "remote-4",
+          "title": "Cloud Engineer",
+          "location": "Chennai",
+          "mode": "remote",
+          "experience": "2-5 years",
+          "skills": [
+            "AWS"
+          ],
+          "requiredSkills": [
+            "Kubernetes"
+          ],
+          "url": "https://alumnx.com/jobs/remote-4?src=fixture#details"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "query": "Find remote Cloud Engineer jobs",
+        "verdicts": {
+          "remote-0": "unknown",
+          "remote-1": "conflict",
+          "remote-2": "relevant",
+          "remote-3": "relevant",
+          "remote-4": "unknown",
+          "remote-5": "conflict"
+        }
+      },
+      {
+        "query": "Find remote Cloud Engineer jobs in Chennai",
+        "verdicts": {
+          "remote-0": "unknown",
+          "remote-1": "conflict",
+          "remote-2": "conflict",
+          "remote-3": "relevant",
+          "remote-4": "unknown",
+          "remote-5": "conflict"
+        }
+      }
+    ]
+  },
+  {
+    "split": "heldOut",
+    "name": "city",
+    "resume": "Skills: React, TypeScript\n3 years experience",
+    "keyword": {
+      "jobs": [
+        {
+          "id": "city-4",
+          "title": "Frontend Developer",
+          "location": "Noida",
+          "mode": "remote",
+          "experience": "2-4 years",
+          "skills": [
+            "TypeScript"
+          ],
+          "url": "https://alumnx.com/jobs/city-4?src=fixture#details"
+        },
+        {
+          "id": "city-2",
+          "title": "Frontend Developer",
+          "location": "Jaipur",
+          "mode": "hybrid",
+          "experience": "3+ years",
+          "skills": [
+            "React",
+            "TypeScript"
+          ],
+          "url": "https://alumnx.com/jobs/city-2?src=fixture#details"
+        },
+        {
+          "id": "city-0",
+          "title": "Frontend Developer",
+          "location": "Noida",
+          "mode": "office",
+          "experience": "1-4 years",
+          "skills": [
+            "React"
+          ],
+          "url": "https://alumnx.com/jobs/city-0?src=fixture#details"
+        }
+      ]
+    },
+    "byResume": {
+      "jobs": [
+        {
+          "id": "city-0",
+          "title": "Frontend Developer",
+          "location": "Noida",
+          "mode": "office",
+          "experience": "1-4 years",
+          "skills": [
+            "React"
+          ],
+          "url": "https://alumnx.com/jobs/city-0?src=fixture#details"
+        },
+        {
+          "id": "city-1",
+          "title": "Frontend Developer",
+          "location": "Agra",
+          "mode": "office",
+          "experience": "1-4 years",
+          "skills": [
+            "React"
+          ],
+          "url": "https://alumnx.com/jobs/city-1?src=fixture#details"
+        },
+        {
+          "id": "city-3",
+          "title": "Frontend Developer",
+          "location": "India",
+          "mode": "remote",
+          "experience": "1+ years",
+          "skills": [
+            "TypeScript"
+          ],
+          "url": "https://alumnx.com/jobs/city-3?src=fixture#details"
+        },
+        {
+          "id": "city-5",
+          "title": "Frontend Developer",
+          "location": "Noida",
+          "mode": "hybrid",
+          "experience": "4-6 years",
+          "skills": [
+            "React"
+          ],
+          "url": "https://alumnx.com/jobs/city-5?src=fixture#details"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "query": "Find Frontend Developer jobs in Jaipur",
+        "verdicts": {
+          "city-0": "conflict",
+          "city-1": "conflict",
+          "city-2": "relevant",
+          "city-3": "unknown",
+          "city-4": "conflict",
+          "city-5": "conflict"
+        }
+      },
+      {
+        "query": "Find Frontend Developer jobs in Jaipur or Noida",
+        "verdicts": {
+          "city-0": "relevant",
+          "city-1": "conflict",
+          "city-2": "relevant",
+          "city-3": "unknown",
+          "city-4": "relevant",
+          "city-5": "conflict"
+        }
+      }
+    ]
+  },
+  {
+    "split": "heldOut",
+    "name": "noFit",
+    "resume": "Skills: Excel, Tableau\n2 years experience",
+    "keyword": {
+      "jobs": [
+        {
+          "id": "noFit-3",
+          "title": "Business Analyst",
+          "location": "Kolkata",
+          "mode": "hybrid",
+          "experience": "5 years",
+          "skills": [
+            "Excel"
+          ],
+          "url": "https://alumnx.com/jobs/noFit-3?src=fixture#details"
+        },
+        {
+          "id": "noFit-4",
+          "title": "Business Analyst",
+          "location": "Kolkata",
+          "mode": "remote",
+          "experience": null,
+          "skills": [
+            "Tableau"
+          ],
+          "url": "https://alumnx.com/jobs/noFit-4?src=fixture#details"
+        },
+        {
+          "id": "noFit-1",
+          "title": "Business Analyst",
+          "location": "Patna",
+          "mode": "remote",
+          "experience": "1-2 years",
+          "skills": [
+            "Tableau"
+          ],
+          "requiredSkills": [
+            "SQL"
+          ],
+          "url": "https://alumnx.com/jobs/noFit-1?src=fixture#details"
+        }
+      ]
+    },
+    "byResume": {
+      "jobs": [
+        {
+          "id": "noFit-0",
+          "title": "Business Analyst",
+          "location": "Kolkata",
+          "mode": "remote",
+          "experience": "4+ years",
+          "skills": [
+            "Excel"
+          ],
+          "url": "https://alumnx.com/jobs/noFit-0?src=fixture#details"
+        },
+        {
+          "id": "noFit-1",
+          "title": "Business Analyst",
+          "location": "Patna",
+          "mode": "remote",
+          "experience": "1-2 years",
+          "skills": [
+            "Tableau"
+          ],
+          "requiredSkills": [
+            "SQL"
+          ],
+          "url": "https://alumnx.com/jobs/noFit-1?src=fixture#details"
+        },
+        {
+          "id": "noFit-2",
+          "title": "Business Analyst",
+          "location": "Patna",
+          "mode": "office",
+          "experience": "2 years",
+          "skills": [
+            "Tableau"
+          ],
+          "url": "https://alumnx.com/jobs/noFit-2?src=fixture#details"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "query": "Find Business Analyst jobs in Kolkata",
+        "verdicts": {
+          "noFit-0": "conflict",
+          "noFit-1": "conflict",
+          "noFit-2": "conflict",
+          "noFit-3": "conflict",
+          "noFit-4": "unknown"
+        }
+      },
+      {
+        "query": "Find remote Business Analyst jobs",
+        "verdicts": {
+          "noFit-0": "conflict",
+          "noFit-1": "unknown",
+          "noFit-2": "conflict",
+          "noFit-3": "conflict",
+          "noFit-4": "unknown"
+        }
+      }
+    ]
+  }
+]

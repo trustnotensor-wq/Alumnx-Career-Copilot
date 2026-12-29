@@ -180,3 +180,11 @@ test("invalid rates cannot bypass the shared spend limit", () => {
     ).toThrow()
   }
 })
+
+test("background sentiment leaves the last request available for the user", async () => {
+  const {turn,ledger}=fixture(async()=>({value:"ok",usage}),{requestsPerMinute:2})
+  await turn()("sentiment","Thanks")
+  await expect(turn()("sentiment","Thanks")).rejects.toThrow("Model budget exhausted")
+  expect(await turn()("intake","Which course?")).toBe("ok")
+  expect(ledger.size).toBe(2)
+})

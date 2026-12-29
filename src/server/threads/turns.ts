@@ -14,7 +14,9 @@ import { ParserError, parseResume } from "@/server/profile/parser"
 import { NotResumeError, revise } from "@/server/profile/revision"
 import type { Attachment } from "@/server/profile/upload"
 import { roleQuery, type RoleQuery } from "@/server/jobs/query"
+import { JobsError } from "@/server/jobs/mcp"
 import { searchJobs, type JobsClient } from "@/server/jobs/search"
+import { selectEvidence } from "@/server/knowledge/select-evidence"
 import { createKnowledge } from "@/server/knowledge"
 import {
   developmentAdapter,
@@ -55,8 +57,10 @@ type Decision =
   | NonNullable<Awaited<ReturnType<typeof learningTurn>>>
   | Awaited<ReturnType<typeof routeTurn>>
   | ReturnType<typeof preferenceTurn>
+type ToolEvent = { tool: string; result: string; ms: number }
 export type Coordinator = (
   turn: Reservation & {
+    trace?: ToolEvent[]
     lessons: (skills: string[]) => ReturnType<typeof lessonLookup>
     loadSource: () => Promise<Awaited<ReturnType<typeof shortlist>> | undefined>
     explainSavedCard: Tools["explain"]
@@ -68,10 +72,11 @@ export type Coordinator = (
 export const createCoordinator = (
   adapter: Adapter,
   tools?: Tools,
-  jobs?: JobsClient,
+  client?: JobsClient,
+  gateway = createGateway(adapter),
 ): Coordinator => {
-  const gateway = createGateway(adapter)
-  return async ({
+  const coordinate: Coordinator = async ({
+    trace,
     lessons,
     learning,
     selectionId,
@@ -179,6 +184,21 @@ export const createCoordinator = (
             mode: lastSearch?.mode ?? null,
           }
         : lastSearch
+    const jobs: JobsClient | undefined = client && (async (method, args, until) => {
+      const start = Date.now()
+      const event = { tool: method, result: "pending", ms: 0 }
+      trace?.push(event)
+      try {
+        const data = await client(method, args, until)
+        event.result = "received"
+        return data
+      } catch (error) {
+        event.result = error instanceof JobsError ? error.code : "failed"
+        throw error
+      } finally {
+        event.ms = Date.now() - start
+      }
+    })
     const routed = await routeTurn(
       {
         text,
@@ -190,8 +210,15 @@ export const createCoordinator = (
       invoke,
       tools ?? {
         ...developmentTools,
-        explain: profile ? explainSavedCard : developmentTools.explain,
-        program: await knowledge(recent),
+        explain: profile ? explainSavedCard : async () => ({
+          reply: "Attach a résumé so I can compare your experience against this listing.",
+        }),
+        program: async (question) => {
+          const answer = await (await knowledge(recent))(question)
+          return adapter.source === "measured"
+            ? selectEvidence(answer, question, invoke)
+            : answer
+        },
         search: jobs
           ? (text) =>
               profile
@@ -204,6 +231,7 @@ export const createCoordinator = (
       return clarifyChange("Which one city or work mode should I change?")
     return routed
   }
+  return Object.assign(coordinate,{source:adapter.source})
 }
 
 const catalogs = new WeakMap<Pool, ReturnType<typeof createKnowledge>>()
@@ -223,7 +251,9 @@ export const history = async (db: Pool, owner: string, id: string) => {
   const thread = (
     await db.query(
       `SELECT id,version, (SELECT decision->'profile' FROM turns WHERE thread_id=threads.id AND status='completed' AND decision ? 'profile' ORDER BY seq DESC LIMIT 1) AS profile, ARRAY(
-    SELECT ${receipt} FROM turns WHERE thread_id=threads.id ORDER BY seq
+    SELECT ${receipt} || COALESCE((SELECT jsonb_build_object('rating',rating)
+      FROM feedback WHERE turn_id=turns.id),'{}'::jsonb)
+    FROM turns WHERE thread_id=threads.id ORDER BY seq
   ) AS turns FROM threads WHERE owner_id=$1 AND id=$2`,
       [owner, id],
     )
@@ -262,14 +292,24 @@ const unavailable = { status: 404, data: { error: "Conversation unavailable" } }
 const stale = { status: 409, data: { error: "Turn expired" } }
 type Outcome = { status: number; data: unknown }
 
+// Bound both lock waits by one reservation budget, including pool acquisition.
+// Transaction-local settings disappear on commit or rollback.
+const limitWait = async (client: PoolClient, until: number) => {
+  const remaining = until - Date.now()
+  if (remaining <= 0) throw Error("Database deadline exceeded")
+  await client.query("SELECT set_config('statement_timeout', $1, true)", [String(remaining)])
+}
+
 const reserve = (
   db: Pool,
   owner: string,
   threadId: string,
   input: Input,
-  leaseMs: number,
+  deadline: number,
+  reserveBy = Math.min(deadline, Date.now() + 500),
 ) =>
   transaction<Outcome | Reservation>(db, async (client) => {
+    await limitWait(client, reserveBy)
     const thread = await lock(client, owner, threadId)
     if (!thread) return unavailable
     await client.query(
@@ -288,6 +328,7 @@ const reserve = (
         ? { status: 200, data: prior.turn }
         : { status: 409, data: { error: "Request ID already used" } }
     // Serialize only the count-and-reserve step, across pool connections.
+    await limitWait(client, reserveBy)
     await client.query("SELECT pg_advisory_xact_lock(73003)")
     const capacity = await client.query(
       `SELECT count(*) >= 8 OR count(*) FILTER (WHERE owner_id=$1) >= 2 AS full
@@ -297,6 +338,7 @@ const reserve = (
     )
     if (capacity.rows[0].full)
       return { status: 429, data: { error: "Chat busy. Try again shortly." } }
+    await limitWait(client, reserveBy)
     const inserted = await client.query(
       `INSERT INTO turns(thread_id,request_id,text,base_version,deadline,attachment_digest)
       VALUES($1,$2,$3,$4,clock_timestamp()+$5 * interval '1 millisecond',$6)
@@ -306,7 +348,7 @@ const reserve = (
         input.requestId,
         input.text,
         thread.version,
-        leaseMs,
+        deadline - Date.now(),
         input.attachment?.digest,
       ],
     )
@@ -360,6 +402,7 @@ const reserve = (
        ) AS learning`,
       [threadId],
     )
+    if (Date.now() >= reserveBy) throw Error("Reservation timed out")
     const { recent, selection, preferences } = context.rows[0]
     return {
       ...input,
@@ -373,7 +416,7 @@ const reserve = (
       preferences: preferences ?? undefined,
       lastSearch: preferences?.confirmed ?? context.rows[0].query,
       id: inserted.rows[0].id,
-      deadline: inserted.rows[0].deadline.getTime(),
+      deadline,
       threadId,
       version: thread.version,
     }
@@ -387,9 +430,12 @@ export const submit = async (
   coordinate: Coordinator,
   leaseMs: number,
 ): Promise<Outcome> => {
-  const turn = await reserve(db, owner, threadId, input, leaseMs)
+  const turn = await reserve(db, owner, threadId, input, Date.now() + leaseMs)
   if ("status" in turn) return turn
-  const outcome = await coordinate({
+  const trace: ToolEvent[] = []
+  if (Date.now() >= turn.deadline) return stale
+  const pending = coordinate({
+    trace,
     ...turn,
     lessons: (skills) => lessonLookup(db, skills),
     loadSource: async () => {
@@ -440,20 +486,40 @@ export const submit = async (
     },
     knowledge: knowledgeFor(db),
     record: recordAttempt(db, turn.id),
-  }).catch(() => null)
+  }).catch((error: unknown) => {
+    // A failed upload must not advance the profile or enqueue sentiment.
+    // Persist only an allowlisted recovery code, never the provider error.
+    if (
+      input.attachment &&
+      error instanceof Error &&
+      ["Model budget exhausted", "Model capacity", "Provider cooldown"].includes(error.message)
+    )
+      return { reply: null, intent: "profile", uploadIssue: "capacity" }
+    return null
+  })
+  // Keep late usage settlement, but never commit or wait for a stalled tool.
+  const expired = Symbol("expired")
+  let timer: ReturnType<typeof setTimeout>
+  const timeout = new Promise<typeof expired>((resolve) => {
+    timer = setTimeout(() => resolve(expired), Math.max(0, turn.deadline - Date.now()))
+  })
+  const outcome = await Promise.race([pending, timeout]).finally(() => clearTimeout(timer))
+  if (outcome === expired || Date.now() >= turn.deadline) return stale
   const { reply, ...decision } =
     typeof outcome === "string" || !outcome
       ? { reply: outcome, ...(input.attachment && { intent: "profile" }) }
       : outcome
   return transaction(db, async (client) => {
+    await limitWait(client, turn.deadline)
     const current = await lock(client, owner, threadId)
     if (!current) return unavailable
     const result = await client.query(
-      `UPDATE turns SET reply=$1,decision=$5,
+      `UPDATE turns SET reply=$1,decision=$5,finished_at=clock_timestamp(),tool_trace=$6,model_source=$7,
       status=CASE WHEN $1::text IS NULL THEN 'failed' ELSE 'completed' END
       WHERE id=$2 AND thread_id=$3 AND base_version=$4 AND status='pending'
       AND deadline>clock_timestamp() RETURNING ${receipt} AS turn`,
-      [reply, turn.id, threadId, current.version, decision],
+      [reply, turn.id, threadId, current.version, decision, JSON.stringify(trace),
+        "source" in coordinate && coordinate.source==="measured" ? "measured" : "simulated"],
     )
     if (!result.rowCount) return stale
     if (reply !== null)

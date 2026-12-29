@@ -98,13 +98,27 @@ export const createThreadsApi =
         )
       const [, id, action, ...rest] = path.split("/")
       if (!z.uuid().safeParse(id).success || rest.length) return missing()
+      if (action === "feedback" && method === "POST") {
+        const vote = z.strictObject({
+          turnId: z.uuid(),
+          rating: z.enum(["happy", "neutral", "unhappy"]),
+        }).safeParse(await request.json().catch(() => null))
+        if (!vote.success) return json({ error: "Invalid feedback" }, 400)
+        const saved = await db.query(
+          `INSERT INTO feedback(turn_id, rating)
+           SELECT t.id, $4 FROM turns t JOIN threads h ON h.id=t.thread_id
+           WHERE h.owner_id=$1 AND h.id=$2 AND t.id=$3 AND t.status='completed'
+           ON CONFLICT (turn_id) DO UPDATE SET rating=excluded.rating, updated_at=clock_timestamp()
+           RETURNING rating`,
+          [owner, id, vote.data.turnId, vote.data.rating],
+        )
+        return saved.rowCount ? json(saved.rows[0]) : missing()
+      }
       if (action === "turns" && method === "POST") {
         const dispatch = async (input: Parameters<typeof submit>[3]) => {
-          const timeout = input.attachment
-            ? (leaseMs ?? 25000) - (Date.now() - started)
-            : (leaseMs ?? 12000)
+          const timeout = (leaseMs ?? (input.attachment ? 25000 : 12000)) - (Date.now() - started)
           if (timeout <= 0)
-            return json({ error: "Upload expired. Try again." }, 408)
+            return json({ error: "Request expired. Try again." }, 408)
           const { data, status } = await submit(
             db,
             owner,
