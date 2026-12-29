@@ -73,7 +73,7 @@ The final local HTTP replay scored **24/24**, including six unsupported question
 
 ## Recommendations
 
-The [larger frozen comparison](jobs-evaluation.md) used eight fictional profiles, 112 listings and 16 preference cases. Raw résumé order showed 6 relevant jobs in 48 positions, including 24 hard conflicts. Reranking the same pool showed 13 relevant jobs in 15 positions. The combined search showed 31 relevant jobs in 31 positions, preserved all 31 links, reached every case with at least one supported job and correctly left the one negative case empty. It surfaced 31 of 32 relevant appearances. The fourth eligible listing fell below the display limit. All costs and labels in this comparison are simulated.
+The [larger frozen comparison](jobs-evaluation.md) used eight fictional profiles and 16 preference cases, with 112 appearances of 56 unique requisitions. Raw résumé order showed 6 relevant jobs in 48 positions, including 24 hard conflicts. Reranking the same pool showed 13 relevant jobs in 15 positions. The combined search showed 31 relevant jobs in 31 positions, preserved all 31 links, reached every case with at least one supported job and correctly left the one negative case empty. It surfaced 31 of 32 relevant appearances. The fourth eligible listing fell below the display limit. All costs and labels in this comparison are simulated.
 
 The archived two-city case uses two years of experience. With the target already set to AI Engineer, Bengaluru admitted only Qualcomm. A Hyderabad preview added DataBeat. The seven-year requirement still excluded the senior role. Applying and undoing worked without another search. LangGraph appeared in both listings, as a mention in each. The two-city tests use a frozen sample and never seed the live app.
 
@@ -111,6 +111,20 @@ A burst of 42 sequential uploads admitted 38 at the simulated 38 requests/minute
 
 ## One-hour local capacity runs
 
+The release exercise used 300 guest owners, 480 chat turns and 120 uploads of fictional documents. The in-process handlers, PostgreSQL and isolated document readers were real. The external services were simulated. The runner started before the final routing and hosted admission changes. The later compressed run exercised hosted admission separately.
+
+| Measurement | Observed | Target |
+| --- | ---: | ---: |
+| Valid replies | 600/600 | At least 594 |
+| Chat p95 | 14 ms | At most 8,000 ms |
+| File p95 | 165 ms | At most 20,000 ms |
+| Pending at final reply / end of voting / next poll | 7 / 2 / 0 | Empty within two polls |
+| Longest overflow wait in 30 / 50 simultaneous requests | 56 / 24 ms | Under 1,000 ms |
+
+The worker evaluated 593 replies during traffic at 9.9 per minute. The oldest pending assessment was 36 seconds old. After voting closed, two remaining assessments finished within one 15-second poll. All 600 were evaluated without unknowns. The fictional total was $0.324. Each synchronized burst admitted eight requests, rejecting 22 and 42 with retry guidance. Full pool exhaustion returned 503 in 503 ms without dispatch. A foreign owner received 404, and a legitimate request succeeded when the pool was released.
+
+### Earlier runs
+
 Two earlier overlapping runs used separate processes and disposable schemas. Each scheduled 600 turns, one every six seconds across 300 guest owners, comprising 360 founder questions, 120 searches, and 120 fictional PDF, DOC and DOCX uploads. Both used the in-process HTTP handlers, real parser and PostgreSQL, simulated external providers and the normal timer. The first started before the admission changes. The second included them. Both started before the final live follow-up routing changes. The repeated inputs do not exercise those follow-ups.
 
 | Run | Valid | Chat p95 | File p95 | Assessments at final reply |
@@ -125,6 +139,10 @@ In the second run, synchronized bursts of 30 and 50 admitted eight each. The oth
 A compressed run with `VERCEL=1` used the shared portal and parser admission logic locally. It scheduled 600 turns 50 ms apart, at a simulated 1,000 RPM. All were valid. Chat p95 was 12 ms and file p95 was 121 ms. In separate bursts of 30 and 50, eight were admitted each time. Overflow returned within 22 ms and 19 ms respectively. The saturated pool returned 503 in 502 ms with zero external calls. The accelerated drain bypasses normal voting delays and cannot measure real background throughput.
 
 ## Resource limits and fault recovery
+
+On `8ebd6f1` the [ceiling probe](../tests/eval/ceilings.ts) reached eight SQL connections, two document readers, six model calls including one background assessment, and four portal searches. Overflow took 503 ms. A throttled client recovered after 1,052 ms. A stalled résumé search aborted at 5,009 ms and the keyword result survived. The [recovery run](../tests/eval/recovery.ts) rejected late chat and PDF work at 12,004 ms and 25,003 ms. The replacement worker finished five assessments in 30,127 ms. One interrupted attempt remained unknown. Six distinct requests produced six attempts with $0.000460 in known simulated charges.
+
+### Earlier measurements
 
 The [overlapping limits probe](../tests/eval/ceilings.ts) holds eight real SQL connections, four simulated MCP transports and six simulated model calls including one background assessment while starting two isolated PDF readers. The next model request, second simultaneous sentiment request, fifth portal search and third PDF reader were rejected. Both admitted readers extracted Python. The extra SQL checkout timed out. A separate handler run with all eight clients held returned 503 in 502 ms, with retry guidance and zero dispatches.
 
