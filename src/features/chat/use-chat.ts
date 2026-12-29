@@ -1,3 +1,4 @@
+import type { Citation, KnowledgeAnswer } from "@/server/knowledge"
 import type { Attempt } from "@/server/model"
 import {
   QueryClient,
@@ -16,6 +17,8 @@ export type Turn = {
   status: "pending" | "completed" | "failed" | "expired"
   reply: string | null
   intent?: string
+  citations?: Citation[]
+  examined?: KnowledgeAnswer["examined"]
   attempts?: Attempt[]
   createdAt: string
 }

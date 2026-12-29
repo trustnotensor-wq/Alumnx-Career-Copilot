@@ -370,3 +370,79 @@ test("unpriced categories preserve known token counts", async () => {
   expect(summary.tokens).toBe("1,400 input · 210 output tokens")
   expect(summary.total).toBe("1 attempt unknown")
 })
+
+test("an answer opens its dated, pinned excerpt and links to the official document", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const source =
+    "https://docs.google.com/document/d/12lz4L7rbOod86ouZ_ir5pd_uwySbnuw6uUKwNaZcd84/edit?usp=sharing"
+  const citation = {
+    id: "L134",
+    heading: "3. Our programs › 3.1 AI FDE Accelerator › Curriculum",
+    program: "AI FDE Accelerator",
+    week: 2,
+    source,
+    reviewed: "2026-12-29",
+    revision: "50a1c1b8602f7b28",
+    excerpt: "Week 2 | LangGraph",
+  }
+  const view = render(
+    <History
+      turns={[{ ...routed, reply: citation.excerpt, citations: [citation] }]}
+    />,
+  )
+  const label = view.getByText(/§3\.1.*Week 2/)
+  fireEvent.click(label)
+  const panel = label.closest("details")!
+  expect(panel.open).toBe(true)
+  expect(panel.textContent).toContain(citation.heading)
+  expect(panel.textContent).toContain(citation.excerpt)
+  expect(panel.textContent).toContain("2026-12-29")
+  expect(panel.textContent).toContain("50a1c1b8")
+  expect(
+    view.getByRole("link", { name: /official/i }).getAttribute("href"),
+  ).toBe(source)
+})
+
+test("nested placement list numbers do not replace the KB section", async () => {
+  const { Citation } = await import("@/features/chat/Citation")
+  const { render } = await import("@testing-library/react")
+  const view = render(
+    <Citation
+      source={{
+        heading:
+          "3. Our programs › 3.3 How we are different › 2. Placement support",
+        week: null,
+        program: null,
+        reviewed: "2026-12-29",
+        revision: "50a1c1b8",
+        id: "L216",
+        excerpt: "Personal referrals",
+        source: "https://docs.google.com/",
+      }}
+    />,
+  )
+  expect(view.container.querySelector("summary")?.textContent).toContain("§3.3")
+})
+
+test("a missing lesson shows the date checked without a supporting source", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const view = render(
+    <History
+      turns={[
+        {
+          ...routed,
+          reply: "I couldn’t find that in the Alumnx Knowledge Base.",
+          examined: {
+            revision: "50a1c1b8602f",
+            source: "https://docs.google.com/",
+            reviewed: "2026-12-29",
+          },
+        },
+      ]}
+    />,
+  )
+  expect(view.getByRole("article").textContent).toContain("Checked 2026-12-29")
+  expect(view.queryByRole("link")).toBeNull()
+})

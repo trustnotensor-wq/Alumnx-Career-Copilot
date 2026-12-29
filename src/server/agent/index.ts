@@ -1,3 +1,4 @@
+import type { KnowledgeAnswer } from "@/server/knowledge"
 export { developmentAdapter } from "@/server/agent/development"
 import { z } from "zod"
 
@@ -6,7 +7,7 @@ type Invoke = (
   stage: "intake" | "answering",
   context: string,
 ) => Promise<unknown>
-type Result = { reply: string; evidence?: string[]; cards?: string[] }
+type Result = { reply: string; cards?: string[] } & Partial<KnowledgeAnswer>
 export type Tools = {
   program: (question: string) => Promise<Result>
   explain: (card: string) => Promise<Result>
@@ -14,7 +15,7 @@ export type Tools = {
   search: (query: string) => Promise<Result>
 }
 
-const developmentTools: Tools = {
+export const developmentTools: Tools = {
   program: async () => ({
     reply: "Development reply · Program retrieval isn’t connected yet.",
   }),
@@ -63,7 +64,18 @@ const selectedCard = (text: string, cards: string[]) => {
 
 const direct = (text: string, hasShortlist: boolean) => {
   if (/\bpost[_ ](?:a )?job\b/i.test(text)) return "clarify"
-  if (/\b(programs?|courses?|curriculum|tuition|syllabus|cohort)\b/i.test(text))
+  const jobs = /\b(jobs?|roles?|openings?|vacancies)\b/i.test(text)
+  const searching = /\b(find|search|refresh|looking for)\b/i.test(text)
+  const filter =
+    /\b(only|filter|refine|included?|exclude|remove|instead)\b/i.test(text)
+  if (jobs && searching) return "search"
+  if (jobs && filter) return hasShortlist ? "refine" : "search"
+  if (jobs && /\bexplain\b/i.test(text)) return "explain"
+  if (
+    /\b(programs?|courses?|curriculum|tuition|syllabus|cohort|accelerator|mentorship|alumni|alumnus|what did .{1,80} say|success stor(?:y|ies)|(?:job|role) did|founder|ceo|placement support|lessons?|teach|taught|which week|what week|week [1-6]|talent hunt|guarantees?|guaranteed)\b/i.test(
+      text,
+    )
+  )
     return "program"
   if (
     /\b(why (this|that|the)|explain|(?:this|that) one|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:one|job|role))\b/i.test(
@@ -71,15 +83,15 @@ const direct = (text: string, hasShortlist: boolean) => {
     )
   )
     return "explain"
-  if (/\b(find|search|refresh|looking for)\b/i.test(text)) return "search"
-  const jobs = /\b(jobs?|roles?|openings?|vacancies)\b/i.test(text)
-  if (
-    (hasShortlist || !jobs) &&
-    /\b(only|filter|refine|included?|exclude|remove|instead)\b/i.test(text)
-  )
-    return "refine"
+  if (searching) return "search"
+  if (filter) return "refine"
   if (jobs) return "search"
-  if (/\balumnx\b/i.test(text)) return "program"
+  if (
+    /\b(alumnx|langgraph|mcp|model context protocol|vijender|fees?|pricing|batch|eligibility|refunds?|contact|workshops?)\b/i.test(
+      text,
+    )
+  )
+    return "program"
 }
 
 const decision = z.strictObject({

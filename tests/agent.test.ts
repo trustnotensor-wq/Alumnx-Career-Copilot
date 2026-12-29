@@ -185,3 +185,16 @@ test("a request for one job is a search, removing onsite jobs filters the shortl
   expect((await ask("Remove onsite jobs")).intent).toBe("refine")
   expect(invoke).not.toHaveBeenCalled()
 })
+
+test("explicit career actions take precedence over program keywords", async () => {
+  const { invoke, tools } = fixture()
+  const ask = (text: string) =>
+    routeTurn({ text, recent: [], cards: ["first"] }, invoke, tools)
+  expect((await ask("Find CEO jobs in Hyderabad")).intent).toBe("search")
+  expect((await ask("Only jobs with mentorship")).intent).toBe("refine")
+  expect((await ask("Explain the second accelerator job")).intent).toBe(
+    "clarify",
+  )
+  expect((await ask("Does Alumnx guarantee a job?")).intent).toBe("program")
+  expect(invoke).not.toHaveBeenCalled()
+})

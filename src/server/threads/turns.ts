@@ -1,4 +1,10 @@
-import { developmentAdapter, routeTurn, type Tools } from "@/server/agent"
+import { createKnowledge } from "@/server/knowledge"
+import {
+  developmentAdapter,
+  developmentTools,
+  routeTurn,
+  type Tools,
+} from "@/server/agent"
 import { createGateway, type Adapter } from "@/server/model"
 import { attemptList, recordAttempt } from "@/server/usage/ledger"
 import type { Pool, PoolClient } from "pg"
@@ -23,6 +29,7 @@ type Reservation = Input & {
 type Decision = Awaited<ReturnType<typeof routeTurn>>
 export type Coordinator = (
   turn: Reservation & {
+    knowledge: ReturnType<typeof createKnowledge>
     record: ReturnType<typeof recordAttempt>
   },
 ) => Promise<string | Decision>
@@ -32,12 +39,19 @@ export const createCoordinator = (
   tools?: Tools,
 ): Coordinator => {
   const gateway = createGateway(adapter)
-  return ({ id, deadline, record, text, recent, cards }) =>
+  return async ({ id, deadline, record, text, recent, cards, knowledge }) =>
     routeTurn(
       { text, recent, cards },
       gateway({ turnId: id, deadline, record }),
-      tools,
+      tools ?? { ...developmentTools, program: await knowledge(recent) },
     )
+}
+
+const catalogs = new WeakMap<Pool, ReturnType<typeof createKnowledge>>()
+const knowledgeFor = (db: Pool) => {
+  const catalog = catalogs.get(db) ?? createKnowledge(db)
+  catalogs.set(db, catalog)
+  return catalog
 }
 
 export const developmentReply = createCoordinator(developmentAdapter)
@@ -168,6 +182,7 @@ export const submit = async (
   if ("status" in turn) return turn
   const outcome = await coordinate({
     ...turn,
+    knowledge: knowledgeFor(db),
     record: recordAttempt(db, turn.id),
   }).catch(() => null)
   const { reply, ...decision } =

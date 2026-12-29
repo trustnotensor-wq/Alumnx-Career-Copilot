@@ -1,3 +1,4 @@
+import { Citation } from "@/features/chat/Citation"
 import { Usage } from "@/features/usage/Usage"
 import dayjs from "dayjs"
 import type { Turn } from "@/features/chat/use-chat"
@@ -32,6 +33,15 @@ export const History = ({ turns }: { turns: Turn[] }) => (
               Career Copilot
             </p>
             <p>{turn.reply || outcomes[turn.status]}</p>
+            {turn.examined && (
+              <p className="mt-2 text-xs text-stone-600">
+                Checked {turn.examined.reviewed} revision ·{" "}
+                {turn.examined.revision.slice(0, 12)}
+              </p>
+            )}
+            {turn.citations?.map((source) => (
+              <Citation key={source.id} source={source} />
+            ))}
             {turn.attempts && (
               <Usage
                 direct={turn.status === "completed" && !!turn.intent}

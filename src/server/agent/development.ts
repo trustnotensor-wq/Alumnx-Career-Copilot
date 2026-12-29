@@ -18,8 +18,21 @@ const classify = ({
     return "refine"
   const previous = recent.at(-1) ?? ""
   if (
-    /\b(fees?|cost|how long|duration|enroll|eligibility)\b/i.test(text) &&
-    /\b(alumnx|programs?|courses?|curriculum)\b/i.test(previous)
+    /^(and|what about|how about|standard|placement support)\b/i.test(
+      text.trim(),
+    ) &&
+    /\b(fees?|price|cost|teach|taught|week|lesson|courses?|curriculum|accelerator|mentorship|cohort|mcp|langgraph)\b/i.test(
+      previous,
+    )
+  )
+    return "program"
+  if (
+    /\b(fees?|cost|how much|how long|duration|enroll|eligibility)\b/i.test(
+      text,
+    ) &&
+    /\b(alumnx|programs?|courses?|curriculum|accelerator|mentorship|cohort|batch|standard|placement support)\b/i.test(
+      previous,
+    )
   )
     return "program"
   if (/\b(hiring|recruiting|opportunities)\b/i.test(text)) return "search"
