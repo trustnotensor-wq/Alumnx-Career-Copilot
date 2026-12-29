@@ -1,0 +1,1300 @@
+[
+  {
+    "split": "development",
+    "name": "backend",
+    "resume": "Fictional applicant A\nSkills: Python, PostgreSQL, FastAPI, Docker\nB.Tech in Computer Science\nWork experience: 2 years and 6 months",
+    "byResume": [
+      {
+        "id": "backend-1",
+        "url": "https://alumnx.com/jobs/backend-1?via=resume",
+        "company": "Olive Monsoon",
+        "title": "Senior Backend Developer",
+        "location": "Pune",
+        "mode": "hybrid",
+        "experience": "5-8 yrs",
+        "skills": [
+          "FastAPI",
+          "Python"
+        ],
+        "salary": "22 LPA"
+      },
+      {
+        "id": "backend-3",
+        "url": "https://alumnx.com/jobs/backend-3?via=resume",
+        "company": "Screen Root",
+        "title": "Backend Developer",
+        "location": "India",
+        "mode": "remote",
+        "experience": "2+ yrs",
+        "skills": [
+          "Python",
+          "FastAPI"
+        ],
+        "salary": "13 LPA"
+      },
+      {
+        "id": "backend-2",
+        "url": "https://alumnx.com/jobs/backend-2?via=resume",
+        "company": "Grove Ledger",
+        "title": "Backend Developer",
+        "location": "Pune",
+        "mode": "office",
+        "experience": "2-4 years",
+        "skills": [
+          "Python",
+          "PostgreSQL",
+          "Docker"
+        ],
+        "salary": "14-17 LPA",
+        "requiredSkills": [
+          "FastAPI"
+        ]
+      },
+      {
+        "id": "backend-4",
+        "url": "https://alumnx.com/jobs/backend-4?via=resume",
+        "company": "Otter Stack",
+        "title": "Backend Developer",
+        "location": "Mumbai",
+        "mode": "remote",
+        "experience": "1-3 years",
+        "skills": [
+          "Python",
+          "Redis",
+          "Docker"
+        ],
+        "salary": "12 LPA"
+      }
+    ],
+    "keyword": [
+      {
+        "id": "backend-5",
+        "url": "https://alumnx.com/jobs/backend-5?via=keyword",
+        "company": "Grove Ledger",
+        "title": "Backend Developer",
+        "location": "Pune",
+        "mode": "hybrid",
+        "experience": "1 to 3 years",
+        "skills": [
+          "Docker",
+          "FastAPI",
+          "Python",
+          "Postgres"
+        ],
+        "salary": "13 LPA",
+        "requiredQualifications": [
+          "Bachelor's degree"
+        ]
+      },
+      {
+        "id": "backend-7",
+        "url": "https://alumnx.com/jobs/backend-7?via=keyword",
+        "company": "Quiet River",
+        "title": "Backend Developer",
+        "location": "Mumbai",
+        "mode": "hybrid",
+        "experience": "2+ yrs",
+        "skills": [
+          "Python",
+          "Docker"
+        ],
+        "salary": "15 LPA",
+        "requiredSkills": [
+          "Kubernetes"
+        ]
+      },
+      {
+        "id": "backend-2",
+        "url": "https://alumnx.com/jobs/backend-2?via=keyword",
+        "company": "Grove Ledger",
+        "title": "Backend Developer",
+        "location": "Pune",
+        "mode": "office",
+        "experience": "2-4 years",
+        "skills": [
+          "Python",
+          "PostgreSQL",
+          "Docker"
+        ],
+        "salary": "14-17 LPA",
+        "requiredSkills": [
+          "FastAPI"
+        ]
+      },
+      {
+        "id": "backend-6",
+        "url": "https://alumnx.com/jobs/backend-6?via=keyword",
+        "company": "Tamarind Loop",
+        "title": "Backend Developer",
+        "location": "Pune",
+        "mode": "remote",
+        "experience": "1-3 years",
+        "skills": [
+          "Python",
+          "Flask"
+        ],
+        "salary": "8-10 LPA"
+      }
+    ],
+    "cases": [
+      {
+        "query": "Find Backend Developer jobs in Pune or Mumbai, preferably remote",
+        "best": [
+          "5",
+          "2",
+          "4",
+          "6"
+        ],
+        "conflicts": [
+          "1"
+        ],
+        "unknown": [
+          "3",
+          "7"
+        ],
+        "irrelevant": [],
+        "notes": "Two fully evidenced roles at Grove, then two partial overlaps. Remote is a preference. India is too coarse and Kubernetes is unverified."
+      },
+      {
+        "query": "Find Backend Developer jobs in Pune or Mumbai paying at least 12 LPA",
+        "best": [
+          "5",
+          "2",
+          "4"
+        ],
+        "conflicts": [
+          "1",
+          "6"
+        ],
+        "unknown": [
+          "3",
+          "7"
+        ],
+        "irrelevant": [],
+        "notes": "Minimum annual pay removes 6. Exact threshold qualifies 4."
+      }
+    ]
+  },
+  {
+    "split": "development",
+    "name": "design",
+    "resume": "Fictional applicant B\nSkills: Figma, UX Research, Wireframing\nEducation: Bachelor of Arts\nExperience: 18 months\nCurrently learning After Effects",
+    "byResume": [
+      {
+        "id": "design-1",
+        "url": "https://alumnx.com/jobs/design-1?via=resume",
+        "company": "Daylight Press",
+        "title": "UX Designer",
+        "location": "Bengaluru",
+        "mode": "office",
+        "experience": "1–2 years",
+        "skills": [
+          "Figma",
+          "UX Research"
+        ]
+      },
+      {
+        "id": "design-7",
+        "url": "https://alumnx.com/jobs/design-7?via=resume",
+        "company": "Beryl Health",
+        "title": "UX Designer",
+        "location": "Bengaluru",
+        "mode": "hybrid",
+        "experience": "1-3 yrs",
+        "skills": [
+          "Figma",
+          "After Effects (required)"
+        ]
+      },
+      {
+        "id": "design-3",
+        "url": "https://alumnx.com/jobs/design-3?via=resume",
+        "company": "Jasmine Path",
+        "title": "UX Designer",
+        "location": "India",
+        "mode": "hybrid",
+        "experience": "0-2 yrs",
+        "skills": [
+          "Figma"
+        ]
+      },
+      {
+        "id": "design-2",
+        "url": "https://alumnx.com/jobs/design-2?via=resume",
+        "company": "Little Kettle",
+        "title": "UX Designer",
+        "location": "Bangalore",
+        "mode": "hybrid",
+        "experience": "1-2 yrs",
+        "skills": [
+          "Figma",
+          "Wireframing",
+          "UX Research"
+        ]
+      }
+    ],
+    "keyword": [
+      {
+        "id": "design-5",
+        "url": "https://alumnx.com/jobs/design-5?via=keyword",
+        "company": "Indigo Walk",
+        "title": "UI/UX Designer",
+        "location": "Bengaluru",
+        "mode": "hybrid",
+        "experience": "1+ yrs",
+        "skills": [
+          "Figma",
+          "Sketch"
+        ]
+      },
+      {
+        "id": "design-6",
+        "url": "https://alumnx.com/jobs/design-6?via=keyword",
+        "company": "Soft Grove",
+        "title": "UX Designer",
+        "location": "Bengaluru",
+        "mode": "hybrid",
+        "experience": "2+ yrs",
+        "skills": [
+          "Figma"
+        ]
+      },
+      {
+        "id": "design-4",
+        "url": "https://alumnx.com/jobs/design-4?via=keyword",
+        "company": "Transit Blue",
+        "title": "UX Designer",
+        "location": "Chennai",
+        "mode": "remote",
+        "experience": "6 months to 2 years",
+        "skills": [
+          "Figma",
+          "Adobe Illustrator"
+        ]
+      },
+      {
+        "id": "design-2",
+        "url": "https://alumnx.com/jobs/design-2?via=keyword",
+        "company": "Little Kettle",
+        "title": "UX Designer",
+        "location": "Bangalore",
+        "mode": "hybrid",
+        "experience": "1-2 yrs",
+        "skills": [
+          "Figma",
+          "Wireframing",
+          "UX Research"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "query": "Find hybrid UX Designer roles in Bengaluru",
+        "best": [
+          "2",
+          "5"
+        ],
+        "conflicts": [
+          "1",
+          "4",
+          "6"
+        ],
+        "unknown": [
+          "3",
+          "7"
+        ],
+        "irrelevant": [],
+        "notes": "Exact UX role ahead of UI/UX. City missing at 3 and learning After Effects is not proof at 7."
+      },
+      {
+        "query": "Find remote UX Designer jobs in Chennai",
+        "best": [
+          "4"
+        ],
+        "conflicts": [
+          "1",
+          "2",
+          "3",
+          "5",
+          "6",
+          "7"
+        ],
+        "unknown": [],
+        "irrelevant": [],
+        "notes": "Only one remote role in Chennai."
+      }
+    ]
+  },
+  {
+    "split": "development",
+    "name": "analytics",
+    "resume": "Fictional applicant C\nSkills: Excel, SQL, PowerBI, Tableau\nEducation: B.Sc in Mathematics\nExperience\nData Analyst Jan 2020 - Dec 2022\nAnalyst Jul 2022 - Dec 2023",
+    "byResume": [
+      {
+        "id": "analytics-1",
+        "url": "https://alumnx.com/jobs/analytics-1?via=resume",
+        "company": "Coal Kite",
+        "title": "Data Analyst",
+        "location": "Chennai",
+        "mode": "remote",
+        "experience": "0-2 yrs",
+        "skills": [
+          "Excel",
+          "SQL"
+        ],
+        "salary": "11 LPA"
+      },
+      {
+        "id": "analytics-4",
+        "url": "https://alumnx.com/jobs/analytics-4?via=resume",
+        "company": "Glass Petal",
+        "title": "Data Analyst",
+        "location": "India",
+        "mode": "remote",
+        "experience": "2-5 yrs",
+        "skills": [
+          "SQL",
+          "Excel"
+        ],
+        "salary": "7 LPA"
+      },
+      {
+        "id": "analytics-6",
+        "url": "https://alumnx.com/jobs/analytics-6?via=resume",
+        "company": "Byte Parcel",
+        "title": "Data Analyst",
+        "location": "Chennai",
+        "mode": "remote",
+        "experience": "2-6 yrs",
+        "skills": [
+          "SQL",
+          "Tableau",
+          "R"
+        ],
+        "salary": "8-11 LPA"
+      },
+      {
+        "id": "analytics-7",
+        "url": "https://alumnx.com/jobs/analytics-7?via=resume",
+        "company": "Bay Arcade",
+        "title": "Data Analyst",
+        "location": "Chennai",
+        "mode": "remote",
+        "experience": "2+ yrs",
+        "skills": [
+          "SQL",
+          "Excel"
+        ],
+        "salary": "10 LPA",
+        "requiredQualifications": [
+          "PhD"
+        ]
+      }
+    ],
+    "keyword": [
+      {
+        "id": "analytics-2",
+        "url": "https://alumnx.com/jobs/analytics-2?via=keyword",
+        "company": "Grey Palm",
+        "title": "Data Analyst",
+        "location": "Chennai",
+        "mode": "remote",
+        "experience": "3-5 yrs",
+        "skills": [
+          "SQL",
+          "Tableau",
+          "Excel"
+        ],
+        "salary": "₹11,00,000 per year"
+      },
+      {
+        "id": "analytics-3",
+        "url": "https://alumnx.com/jobs/analytics-3?via=keyword",
+        "company": "Sunbeam Meter",
+        "title": "Data Analyst",
+        "location": "Hyderabad",
+        "mode": "WFH",
+        "experience": "4+ years",
+        "skills": [
+          "Power BI",
+          "SQL",
+          "Python"
+        ],
+        "salary": "12 LPA"
+      },
+      {
+        "id": "analytics-5",
+        "url": "https://alumnx.com/jobs/analytics-5?via=keyword",
+        "company": "Two Marbles",
+        "title": "Data Analyst",
+        "location": "Hyderabad",
+        "mode": "office",
+        "experience": "3-6 yrs",
+        "skills": [
+          "Excel"
+        ],
+        "salary": "11 LPA"
+      },
+      {
+        "id": "analytics-6",
+        "url": "https://alumnx.com/jobs/analytics-6?via=keyword",
+        "company": "Byte Parcel",
+        "title": "Data Analyst",
+        "location": "Chennai",
+        "mode": "remote",
+        "experience": "2-6 yrs",
+        "skills": [
+          "SQL",
+          "Tableau",
+          "R"
+        ],
+        "salary": "8-11 LPA"
+      }
+    ],
+    "cases": [
+      {
+        "query": "Find Data Analyst jobs in Chennai, preferably remote",
+        "best": [
+          "2",
+          "6"
+        ],
+        "conflicts": [
+          "1",
+          "3",
+          "5"
+        ],
+        "unknown": [
+          "4",
+          "7"
+        ],
+        "irrelevant": [],
+        "notes": "48 distinct months. Stronger listed coverage at 2. PhD unverified at 7."
+      },
+      {
+        "query": "Find remote Data Analyst roles with a minimum salary of 9 LPA",
+        "best": [
+          "2",
+          "3"
+        ],
+        "conflicts": [
+          "1",
+          "4",
+          "5"
+        ],
+        "unknown": [
+          "6",
+          "7"
+        ],
+        "irrelevant": [],
+        "notes": "11 lakh per year qualifies. Range at 6 straddles the minimum and needs confirmation."
+      }
+    ]
+  },
+  {
+    "split": "development",
+    "name": "quality",
+    "resume": "Fictional applicant D\nTechnical Skills: Java, Selenium, Git, SQL\nEducation: B.Tech in Computer Science\nExperience: 3 years",
+    "byResume": [
+      {
+        "id": "quality-2",
+        "url": "https://alumnx.com/jobs/quality-2?via=resume",
+        "company": "Gentle Grid",
+        "title": "QA Engineer",
+        "location": "Pune",
+        "mode": "remote",
+        "experience": "2–5 yrs",
+        "skills": [
+          "Selenium",
+          "Java",
+          "Git"
+        ],
+        "requiredQualifications": [
+          "B.Tech"
+        ]
+      },
+      {
+        "id": "quality-4",
+        "url": "https://alumnx.com/jobs/quality-4?via=resume",
+        "company": "Bee Grove",
+        "title": "Technical Writer",
+        "location": "Pune",
+        "mode": "remote",
+        "experience": "1-5 yrs",
+        "skills": [
+          "Git",
+          "Java"
+        ]
+      },
+      {
+        "id": "quality-1",
+        "url": "https://alumnx.com/jobs/quality-1?via=resume",
+        "company": "Brass Pixel",
+        "title": "QA Engineer",
+        "location": "Pune",
+        "mode": "hybrid",
+        "experience": "2-4 yrs",
+        "skills": [
+          "Java",
+          "Selenium"
+        ]
+      },
+      {
+        "id": "quality-6",
+        "url": "https://alumnx.com/jobs/quality-6?via=resume",
+        "company": "Cloud Mosaic",
+        "title": "QA Engineer",
+        "location": "Pune",
+        "mode": "WFH",
+        "experience": "4-6 yrs",
+        "skills": [
+          "Java",
+          "SQL"
+        ]
+      }
+    ],
+    "keyword": [
+      {
+        "id": "quality-3",
+        "url": "https://alumnx.com/jobs/quality-3?via=keyword",
+        "company": "Tall Kite",
+        "title": "QA Engineer",
+        "location": "Pune",
+        "mode": "remote",
+        "experience": "3-4 yrs",
+        "skills": [
+          "Selenium",
+          "Java",
+          "SQL"
+        ]
+      },
+      {
+        "id": "quality-5",
+        "url": "https://alumnx.com/jobs/quality-5?via=keyword",
+        "company": "Circuit Weave",
+        "title": "QA Engineer",
+        "location": "Pune",
+        "mode": "remote",
+        "experience": "3+ years",
+        "skills": [
+          "Selenium",
+          "Playwright"
+        ]
+      },
+      {
+        "id": "quality-2",
+        "url": "https://alumnx.com/jobs/quality-2?via=keyword",
+        "company": "Gentle Grid",
+        "title": "QA Engineer",
+        "location": "Pune",
+        "mode": "remote",
+        "experience": "2–5 yrs",
+        "skills": [
+          "Selenium",
+          "Java",
+          "Git"
+        ],
+        "requiredQualifications": [
+          "M.Tech"
+        ]
+      },
+      {
+        "id": "quality-7",
+        "url": "https://alumnx.com/jobs/quality-7?via=keyword",
+        "company": "Ocean Hollow",
+        "title": "QA Engineer",
+        "location": "Noida",
+        "mode": "remote",
+        "experience": "2-3 yrs",
+        "skills": [
+          "Java",
+          "Selenium"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "query": "Find remote QA Engineer jobs in Pune",
+        "best": [
+          "3",
+          "5"
+        ],
+        "conflicts": [
+          "1",
+          "6",
+          "7"
+        ],
+        "unknown": [
+          "2"
+        ],
+        "irrelevant": [
+          "4"
+        ],
+        "notes": "Two sources disagree on the compulsory degree at 2. Technical writing is unrelated."
+      },
+      {
+        "query": "Find QA Engineer jobs in Pune",
+        "best": [
+          "3",
+          "1",
+          "5"
+        ],
+        "conflicts": [
+          "6",
+          "7"
+        ],
+        "unknown": [
+          "2"
+        ],
+        "irrelevant": [
+          "4"
+        ],
+        "notes": "Hybrid is now allowed. Fully supported tags at 3 and 1, then partial overlap at 5."
+      }
+    ]
+  },
+  {
+    "split": "heldOut",
+    "name": "cloud",
+    "resume": "Fictional applicant E\nSkills: AWS, Terraform, K8s, Linux, Docker, GitHub Actions\nWork Experience\nCloud Engineer Jan 2018 - Dec 2023",
+    "byResume": [
+      {
+        "id": "cloud-3",
+        "url": "https://alumnx.com/jobs/cloud-3?via=resume",
+        "company": "Windmill Layer",
+        "title": "Cloud Engineer",
+        "location": "Bengaluru",
+        "mode": "hybrid",
+        "experience": "3-5 yrs",
+        "skills": [
+          "AWS",
+          "Kubernetes"
+        ],
+        "salary": "23 LPA"
+      },
+      {
+        "id": "cloud-4",
+        "url": "https://alumnx.com/jobs/cloud-4?via=resume",
+        "company": "Glass Basket",
+        "title": "Cloud Engineer",
+        "location": "Bengaluru",
+        "mode": "hybrid",
+        "experience": "5+ yrs",
+        "skills": [
+          "Terraform",
+          "Linux"
+        ],
+        "salary": "20 LPA",
+        "requiredSkills": [
+          "Azure"
+        ]
+      },
+      {
+        "id": "cloud-2",
+        "url": "https://alumnx.com/jobs/cloud-2?via=resume",
+        "company": "Elm Tower",
+        "title": "Cloud Engineer",
+        "location": "India",
+        "mode": "remote",
+        "experience": "6-8 yrs",
+        "skills": [
+          "AWS",
+          "Terraform",
+          "Ansible"
+        ],
+        "salary": "22 LPA"
+      },
+      {
+        "id": "cloud-1",
+        "url": "https://alumnx.com/jobs/cloud-1?via=resume",
+        "company": "Terrain Signals",
+        "title": "Cloud Engineer",
+        "location": "Bangalore",
+        "mode": "hybrid",
+        "experience": "5-7 yrs",
+        "skills": [
+          "Amazon Web Services",
+          "Kubernetes",
+          "Terraform"
+        ],
+        "salary": "28 LPA"
+      }
+    ],
+    "keyword": [
+      {
+        "id": "cloud-5",
+        "url": "https://alumnx.com/jobs/cloud-5?via=keyword",
+        "company": "Terra Lily",
+        "title": "Cloud Engineer",
+        "location": "Hyderabad",
+        "mode": "remote",
+        "experience": "4-7 yrs",
+        "skills": [
+          "AWS",
+          "Kubernetes",
+          "Linux"
+        ],
+        "salary": "24 LPA"
+      },
+      {
+        "id": "cloud-7",
+        "url": "https://alumnx.com/jobs/cloud-7?via=keyword",
+        "company": "Teal Ribbon",
+        "title": "Cloud Engineer",
+        "location": "Pune",
+        "mode": "WFH",
+        "experience": "4+ years",
+        "skills": [
+          "AWS",
+          "Docker"
+        ],
+        "salary": null
+      },
+      {
+        "id": "cloud-6",
+        "url": "https://alumnx.com/jobs/cloud-6?via=keyword",
+        "company": "East Finch",
+        "title": "Cloud Engineer",
+        "location": "Bengaluru",
+        "mode": "hybrid",
+        "experience": "5+ years",
+        "skills": [
+          "Docker",
+          "AWS",
+          "Jenkins"
+        ],
+        "salary": "21 LPA"
+      },
+      {
+        "id": "cloud-1",
+        "url": "https://alumnx.com/jobs/cloud-1?via=keyword",
+        "company": "Terrain Signals",
+        "title": "Cloud Engineer",
+        "location": "Bangalore",
+        "mode": "hybrid",
+        "experience": "5-7 yrs",
+        "skills": [
+          "Amazon Web Services",
+          "Kubernetes",
+          "Terraform"
+        ],
+        "salary": "28 LPA"
+      }
+    ],
+    "cases": [
+      {
+        "query": "Show me hybrid Cloud Engineer jobs in Bengaluru",
+        "best": [
+          "1",
+          "6"
+        ],
+        "conflicts": [
+          "2",
+          "3",
+          "5",
+          "7"
+        ],
+        "unknown": [
+          "4"
+        ],
+        "irrelevant": [],
+        "notes": "Missing mandatory Azure holds 4. Fully matched tags at 1 ahead of partial at 6."
+      },
+      {
+        "query": "Find remote Cloud Engineer jobs paying at least ₹20 lakh per year",
+        "best": [
+          "5",
+          "2"
+        ],
+        "conflicts": [
+          "1",
+          "3",
+          "4",
+          "6"
+        ],
+        "unknown": [
+          "7"
+        ],
+        "irrelevant": [],
+        "notes": "Two remote roles above threshold. Salary missing at 7."
+      }
+    ]
+  },
+  {
+    "split": "heldOut",
+    "name": "marketing",
+    "resume": "Fictional applicant F\nSkills: SEO, Google Analytics, HubSpot, Content Marketing\nWork Experience: 2 years\nSkill gaps: Salesforce",
+    "byResume": [
+      {
+        "id": "marketing-3",
+        "url": "https://alumnx.com/jobs/marketing-3?via=resume",
+        "company": "Glass Clove",
+        "title": "Digital Marketing Specialist",
+        "location": "Ahmedabad",
+        "mode": "office",
+        "experience": "3+ years",
+        "skills": [
+          "SEO"
+        ]
+      },
+      {
+        "id": "marketing-6",
+        "url": "https://alumnx.com/jobs/marketing-6?via=resume",
+        "company": "Winter Pearl",
+        "title": "Sales Associate",
+        "location": "Ahmedabad",
+        "mode": "office",
+        "experience": "1-3 yrs",
+        "skills": [
+          "HubSpot",
+          "SEO"
+        ]
+      },
+      {
+        "id": "marketing-5",
+        "url": "https://alumnx.com/jobs/marketing-5?via=resume",
+        "company": "Stellar Turn",
+        "title": "Digital Marketing Specialist",
+        "location": "Ahmedabad",
+        "mode": "office",
+        "experience": "1-3 yrs",
+        "skills": [
+          "HubSpot"
+        ],
+        "requiredSkills": [
+          "Salesforce"
+        ]
+      },
+      {
+        "id": "marketing-2",
+        "url": "https://alumnx.com/jobs/marketing-2?via=resume",
+        "company": "Mint Ferry",
+        "title": "Digital Marketing Specialist",
+        "location": "Ahmedabad",
+        "mode": "remote",
+        "experience": "1-3 yrs",
+        "skills": [
+          "HubSpot",
+          "CRM",
+          "SEO"
+        ]
+      }
+    ],
+    "keyword": [
+      {
+        "id": "marketing-1",
+        "url": "https://alumnx.com/jobs/marketing-1?via=keyword",
+        "company": "Amber Rain",
+        "title": "Digital Marketing Specialist",
+        "location": "Ahmedabad",
+        "mode": "hybrid",
+        "experience": "1-3 yrs",
+        "skills": [
+          "SEO",
+          "HubSpot",
+          "Google Analytics"
+        ]
+      },
+      {
+        "id": "marketing-7",
+        "url": "https://alumnx.com/jobs/marketing-7?via=keyword",
+        "company": "Nutmeg Hill",
+        "title": "Digital Marketing Specialist",
+        "location": "India",
+        "mode": "office",
+        "experience": "1-3 yrs",
+        "skills": [
+          "SEO",
+          "HubSpot"
+        ]
+      },
+      {
+        "id": "marketing-4",
+        "url": "https://alumnx.com/jobs/marketing-4?via=keyword",
+        "company": "Rivulet Studio",
+        "title": "Digital Marketing Specialist",
+        "location": "Surat",
+        "mode": "remote",
+        "experience": "1-3 yrs",
+        "skills": [
+          "SEO",
+          "Content Marketing"
+        ]
+      },
+      {
+        "id": "marketing-2",
+        "url": "https://alumnx.com/jobs/marketing-2?via=keyword",
+        "company": "Mint Ferry",
+        "title": "Digital Marketing Specialist",
+        "location": "Ahmedabad",
+        "mode": "remote",
+        "experience": "1-3 yrs",
+        "skills": [
+          "HubSpot",
+          "CRM",
+          "SEO"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "query": "Find Digital Marketing Specialist roles in Ahmedabad",
+        "best": [
+          "1",
+          "2"
+        ],
+        "conflicts": [
+          "3",
+          "4"
+        ],
+        "unknown": [
+          "5",
+          "7"
+        ],
+        "irrelevant": [
+          "6"
+        ],
+        "notes": "1 has stronger overlap. Age of employment rules out 3. No verified Salesforce at 5."
+      },
+      {
+        "query": "Find onsite Digital Marketing Specialist jobs in Ahmedabad",
+        "best": [],
+        "conflicts": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "unknown": [
+          "5",
+          "7"
+        ],
+        "irrelevant": [
+          "6"
+        ],
+        "notes": "No supported office role. Unknown city and mandatory skill cannot be used as padding."
+      }
+    ]
+  },
+  {
+    "split": "heldOut",
+    "name": "finance",
+    "resume": "Fictional applicant G\nSkills: Financial Modeling, Excel, Power BI, SQL\nEducation: BBA\nMBA pending\nExperience: 3 years",
+    "byResume": [
+      {
+        "id": "finance-1",
+        "url": "https://alumnx.com/jobs/finance-1?via=resume",
+        "company": "Linen Trust",
+        "title": "Financial Analyst",
+        "location": "Mumbai",
+        "mode": "office",
+        "experience": "2-5 years",
+        "skills": [
+          "Excel",
+          "Financial Modeling"
+        ],
+        "requiredQualifications": [
+          "MBA"
+        ]
+      },
+      {
+        "id": "finance-7",
+        "url": "https://alumnx.com/jobs/finance-7?via=resume",
+        "company": "Ever Yard",
+        "title": "Financial Analyst",
+        "location": "Mumbai",
+        "mode": "office",
+        "experience": "5-8 years",
+        "skills": [
+          "Excel",
+          "SQL"
+        ]
+      },
+      {
+        "id": "finance-4",
+        "url": "https://alumnx.com/jobs/finance-4?via=resume",
+        "company": "Dawn Square",
+        "title": "Financial Analyst",
+        "location": "Mumbai",
+        "mode": "hybrid",
+        "experience": "2+ years",
+        "skills": [
+          "Excel",
+          "Power BI",
+          "Python"
+        ]
+      },
+      {
+        "id": "finance-2",
+        "url": "https://alumnx.com/jobs/finance-2?via=resume",
+        "company": "Maple Curve",
+        "title": "Financial Analyst",
+        "location": "Mumbai",
+        "mode": "office",
+        "experience": "2-5 yrs",
+        "skills": [
+          "Excel",
+          "Financial Modeling",
+          "SQL"
+        ],
+        "requiredQualifications": [
+          "BBA"
+        ]
+      }
+    ],
+    "keyword": [
+      {
+        "id": "finance-5",
+        "url": "https://alumnx.com/jobs/finance-5?via=keyword",
+        "company": "Indigo Route",
+        "title": "Financial Analyst",
+        "location": "Mumbai",
+        "mode": "office",
+        "experience": "2-4 yrs",
+        "skills": [
+          "Excel",
+          "Financial Modeling",
+          "Power BI"
+        ]
+      },
+      {
+        "id": "finance-3",
+        "url": "https://alumnx.com/jobs/finance-3?via=keyword",
+        "company": "Palm Fund",
+        "title": "Financial Analyst",
+        "location": "Delhi",
+        "mode": "office",
+        "experience": "3+ years",
+        "skills": [
+          "Excel",
+          "Financial Modeling"
+        ]
+      },
+      {
+        "id": "finance-6",
+        "url": "https://alumnx.com/jobs/finance-6?via=keyword",
+        "company": "Copper Loop",
+        "title": "Financial Analyst",
+        "location": "Delhi",
+        "mode": "office",
+        "experience": "3+ years",
+        "skills": [
+          "Excel",
+          "SQL"
+        ],
+        "requiredQualifications": [
+          "Master of Commerce"
+        ]
+      },
+      {
+        "id": "finance-2",
+        "url": "https://alumnx.com/jobs/finance-2?via=keyword",
+        "company": "Maple Curve",
+        "title": "Financial Analyst",
+        "location": "Mumbai",
+        "mode": "office",
+        "experience": "2-5 yrs",
+        "skills": [
+          "Excel",
+          "Financial Modeling",
+          "SQL"
+        ],
+        "requiredQualifications": [
+          "BBA"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "query": "Find Financial Analyst jobs in Mumbai, preferably hybrid",
+        "best": [
+          "5",
+          "2",
+          "4"
+        ],
+        "conflicts": [
+          "3",
+          "6",
+          "7"
+        ],
+        "unknown": [
+          "1"
+        ],
+        "irrelevant": [],
+        "notes": "Two fully matched office jobs rank above partial hybrid. A pending MBA cannot satisfy 1."
+      },
+      {
+        "query": "Find office Financial Analyst jobs in Delhi",
+        "best": [
+          "3"
+        ],
+        "conflicts": [
+          "1",
+          "2",
+          "4",
+          "5",
+          "7"
+        ],
+        "unknown": [
+          "6"
+        ],
+        "irrelevant": [],
+        "notes": "3 meets lower boundary. A BBA is not proof of a master’s at 6."
+      }
+    ]
+  },
+  {
+    "split": "heldOut",
+    "name": "frontend",
+    "resume": "Fictional applicant H\nSkills: TypeScript, React.js, NextJS\nExperience: 9 months",
+    "byResume": [
+      {
+        "id": "frontend-1",
+        "url": "https://alumnx.com/jobs/frontend-1?via=resume",
+        "company": "Candle Lake",
+        "title": "Frontend Developer",
+        "location": "Mumbai",
+        "mode": "WFO",
+        "experience": "1-3 years",
+        "skills": [
+          "React",
+          "TypeScript"
+        ]
+      },
+      {
+        "id": "frontend-4",
+        "url": "https://alumnx.com/jobs/frontend-4?via=resume",
+        "company": "Grain Bay",
+        "title": "Frontend Developer",
+        "location": "Mumbai",
+        "mode": "office",
+        "experience": "Fresher",
+        "skills": [
+          "React",
+          "TypeScript"
+        ]
+      },
+      {
+        "id": "frontend-7",
+        "url": "https://alumnx.com/jobs/frontend-7?via=resume",
+        "company": "Brook Lens",
+        "title": "Backend Developer",
+        "location": "Mumbai",
+        "mode": "remote",
+        "experience": "0-2 yrs",
+        "skills": [
+          "TypeScript"
+        ]
+      },
+      {
+        "id": "frontend-5",
+        "url": "https://alumnx.com/jobs/frontend-5?via=resume",
+        "company": "Juniper Lime",
+        "title": "Frontend Engineer",
+        "location": "India",
+        "mode": "remote",
+        "experience": "0-2 yrs",
+        "skills": [
+          "TypeScript",
+          "React",
+          "Redux"
+        ]
+      }
+    ],
+    "keyword": [
+      {
+        "id": "frontend-3",
+        "url": "https://alumnx.com/jobs/frontend-3?via=keyword",
+        "company": "Warm Birch",
+        "title": "Frontend Developer",
+        "location": "India",
+        "mode": "remote",
+        "experience": "6-12 months",
+        "skills": [
+          "React",
+          "Next.js",
+          "TypeScript"
+        ]
+      },
+      {
+        "id": "frontend-6",
+        "url": "https://alumnx.com/jobs/frontend-6?via=keyword",
+        "company": "Birdline",
+        "title": "Frontend Developer",
+        "location": "Mumbai",
+        "mode": "office",
+        "experience": "0-1 yr",
+        "skills": [
+          "React"
+        ],
+        "requiredQualifications": [
+          "Bachelor's degree"
+        ]
+      },
+      {
+        "id": "frontend-2",
+        "url": "https://alumnx.com/jobs/frontend-2?via=keyword",
+        "company": "Orchid Pixel",
+        "title": "Frontend Developer",
+        "location": "Mumbai",
+        "mode": "office",
+        "experience": "0-1 yr",
+        "skills": [
+          "ReactJS",
+          "TypeScript"
+        ]
+      },
+      {
+        "id": "frontend-5",
+        "url": "https://alumnx.com/jobs/frontend-5?via=keyword",
+        "company": "Juniper Lime",
+        "title": "Frontend Engineer",
+        "location": "India",
+        "mode": "remote",
+        "experience": "0-2 yrs",
+        "skills": [
+          "TypeScript",
+          "React",
+          "Redux"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "query": "Find remote front-end developer jobs",
+        "best": [
+          "3",
+          "5"
+        ],
+        "conflicts": [
+          "1",
+          "2",
+          "4",
+          "6"
+        ],
+        "unknown": [],
+        "irrelevant": [
+          "7"
+        ],
+        "notes": "Exact front-end title and full overlap at 3. Backend with TypeScript alone is unrelated."
+      },
+      {
+        "query": "Find onsite Frontend Developer roles in Mumbai",
+        "best": [
+          "2"
+        ],
+        "conflicts": [
+          "1",
+          "3",
+          "5",
+          "7"
+        ],
+        "unknown": [
+          "4",
+          "6"
+        ],
+        "irrelevant": [],
+        "notes": "No verified degree at 6. Fresher label does not define a numeric limit."
+      }
+    ]
+  }
+]
