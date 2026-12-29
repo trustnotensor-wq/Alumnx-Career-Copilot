@@ -2,6 +2,8 @@
 
 **[Open the live chat](https://alumnx-career-copilot.vercel.app/)** · [Download a fictional résumé](https://raw.githubusercontent.com/trustnotensor-wq/Alumnx-Career-Copilot/main/tests/fixtures/resume/candidate.pdf) · [Reviewer sign-in](https://alumnx-career-copilot.vercel.app/dashboard)
 
+**[Download the 2½-minute demo](https://raw.githubusercontent.com/trustnotensor-wq/Alumnx-Career-Copilot/main/demo/Alumnx-Career-Copilot.mp4)** · [Chapters and source files](demo/README.md) · [Voiceover script](demo/voiceover.md) · [English captions](demo/english.srt)
+
 A candidate can ask about Alumnx programs, attach a résumé and compare jobs in one WhatsApp-style conversation. Each recommendation connects a job requirement to résumé evidence, flags uncertainty and keeps the original portal link. If a candidate asks what to learn, the answer links back to the selected jobs and the reviewed curriculum.
 
 ## Try one conversation

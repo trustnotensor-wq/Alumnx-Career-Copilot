@@ -1,0 +1,20 @@
+{
+  "name": "career-copilot-film",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#film/*": "./*.ts"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "@fontsource/instrument-serif": "6.0.0",
+    "@napi-rs/canvas": "1.2.1",
+    "@types/qrcode": "1.5.6",
+    "gsap": "3.15.1",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "jsqr": "1.4.0"
+  }
+}

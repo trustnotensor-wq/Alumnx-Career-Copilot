@@ -1,0 +1,247 @@
+1
+00:00:00,320 --> 00:00:03,340
+Nine listings. Zero recommendations.
+
+2
+00:00:03,360 --> 00:00:06,140
+Why would a career assistant
+turn down all nine?
+
+3
+00:00:06,447 --> 00:00:08,657
+I’m using Alumnx Career Copilot
+
+4
+00:00:08,677 --> 00:00:11,147
+to find Python jobs in Bengaluru.
+
+5
+00:00:11,580 --> 00:00:14,350
+I consent to uploading a fictional résumé.
+
+6
+00:00:14,370 --> 00:00:17,720
+Tapping Python reveals the
+exact line that supports it.
+
+7
+00:00:18,147 --> 00:00:20,447
+These jobs overlap by six months.
+
+8
+00:00:20,467 --> 00:00:23,527
+Counting each month once gives
+me three years of experience,
+
+9
+00:00:23,547 --> 00:00:25,167
+instead of three and a half.
+
+10
+00:00:25,613 --> 00:00:27,573
+Two searches run in parallel.
+
+11
+00:00:27,593 --> 00:00:30,793
+One uses keywords, the
+other a redacted résumé.
+
+12
+00:00:30,813 --> 00:00:33,673
+If one fails, the other
+can still return jobs.
+
+13
+00:00:34,113 --> 00:00:36,873
+We merge duplicates by job identifier.
+
+14
+00:00:36,893 --> 00:00:38,803
+Hard constraints come first.
+
+15
+00:00:38,823 --> 00:00:40,893
+Only eligible jobs get ranked.
+
+16
+00:00:41,313 --> 00:00:44,133
+This role needs seven years. I have three.
+
+17
+00:00:44,153 --> 00:00:45,773
+Moving won’t change that.
+
+18
+00:00:46,213 --> 00:00:47,763
+Seven jobs conflict.
+
+19
+00:00:47,783 --> 00:00:49,393
+Two need confirmation.
+
+20
+00:00:49,813 --> 00:00:51,773
+What if I include Hyderabad?
+
+21
+00:00:51,793 --> 00:00:53,833
+Two of those nine now qualify.
+
+22
+00:00:53,853 --> 00:00:55,873
+My saved city hasn’t changed.
+
+23
+00:00:56,313 --> 00:00:58,513
+I say, apply that change.
+
+24
+00:00:58,533 --> 00:01:01,093
+Let’s look at the second result, DataBeat.
+
+25
+00:01:01,513 --> 00:01:04,213
+The listing mentions Python and SQL.
+
+26
+00:01:04,233 --> 00:01:05,963
+My résumé supports both.
+
+27
+00:01:05,983 --> 00:01:08,693
+My three years fall within
+the advertised range.
+
+28
+00:01:09,113 --> 00:01:12,153
+Here’s the catch.
+DataBeat lists LangGraph.
+
+29
+00:01:12,173 --> 00:01:14,293
+My résumé leaves that unverified.
+
+30
+00:01:14,313 --> 00:01:16,213
+I can check the original posting.
+
+31
+00:01:16,647 --> 00:01:18,277
+What should I learn first?
+
+32
+00:01:18,297 --> 00:01:20,727
+Five skills tie at one mention each.
+
+33
+00:01:20,747 --> 00:01:23,107
+For DataBeat, I’d pick LangGraph.
+
+34
+00:01:23,547 --> 00:01:25,597
+Where does Alumnx teach it?
+
+35
+00:01:25,617 --> 00:01:27,647
+The curriculum points to week two.
+
+36
+00:01:27,667 --> 00:01:30,007
+And MCP? Week six.
+
+37
+00:01:30,447 --> 00:01:32,297
+When Gemini selects a source,
+
+38
+00:01:32,317 --> 00:01:35,787
+the server checks its identifier
+and shows the original text.
+
+39
+00:01:36,213 --> 00:01:37,813
+What about pytest?
+
+40
+00:01:37,833 --> 00:01:40,593
+The assistant can’t verify
+a lesson and says so.
+
+41
+00:01:41,013 --> 00:01:42,943
+Undo restores Bengaluru,
+
+42
+00:01:42,963 --> 00:01:45,013
+even after I reopen the chat.
+
+43
+00:01:45,033 --> 00:01:47,453
+Eight follow-ups, with no new searches
+
+44
+00:01:47,473 --> 00:01:49,233
+or model calls to write replies.
+
+45
+00:01:49,680 --> 00:01:52,340
+My Happy vote appears on
+the reviewer dashboard.
+
+46
+00:01:52,360 --> 00:01:55,050
+Sixteen neutral ratings came from AI.
+
+47
+00:01:55,070 --> 00:01:56,940
+Human votes take priority.
+
+48
+00:01:57,380 --> 00:02:00,580
+Postgres reserves budget
+before each Gemini call.
+
+49
+00:02:00,600 --> 00:02:02,880
+Estimated cost for this whole chat?
+
+50
+00:02:02,900 --> 00:02:04,720
+Just over a tenth of a cent.
+
+51
+00:02:05,147 --> 00:02:07,497
+Gemini helps interpret requests.
+
+52
+00:02:07,517 --> 00:02:10,247
+The server decides
+eligibility using rules.
+
+53
+00:02:10,267 --> 00:02:13,687
+Postgres saves the evidence so
+I can revisit each decision.
+
+54
+00:02:14,113 --> 00:02:16,403
+Across sixteen simulated searches,
+
+55
+00:02:16,423 --> 00:02:19,253
+all thirty-one recommendations
+matched our labels.
+
+56
+00:02:19,273 --> 00:02:22,013
+The three-card limit left
+one suitable job out.
+
+57
+00:02:22,447 --> 00:02:24,187
+Try the sample résumé.
+
+58
+00:02:24,207 --> 00:02:27,787
+Change one constraint and see
+exactly why the shortlist changes.
