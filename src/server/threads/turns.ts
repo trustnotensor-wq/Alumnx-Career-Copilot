@@ -1,3 +1,6 @@
+import { parseResume } from "@/server/profile/parser"
+import { revise } from "@/server/profile/revision"
+import type { Attachment } from "@/server/profile/upload"
 import type { RoleQuery } from "@/server/jobs/query"
 import { searchJobs, type JobsClient } from "@/server/jobs/search"
 import { createKnowledge } from "@/server/knowledge"
@@ -19,11 +22,12 @@ export const submission = z.strictObject({
     .max(4000)
     .refine((value) => !!value.trim() && !value.includes("\0")),
 })
-type Input = z.infer<typeof submission>
+type Input = z.infer<typeof submission> & { attachment?: Attachment }
 type Reservation = Input & {
   id: string
   threadId: string
   version: number
+  nextRevision: number
   recent: string[]
   cards: string[]
   awaitingRole: boolean
@@ -36,7 +40,7 @@ export type Coordinator = (
     knowledge: ReturnType<typeof createKnowledge>
     record: ReturnType<typeof recordAttempt>
   },
-) => Promise<string | Decision>
+) => Promise<string | Decision | Awaited<ReturnType<typeof revise>>>
 
 export const createCoordinator = (
   adapter: Adapter,
@@ -54,10 +58,15 @@ export const createCoordinator = (
     awaitingRole,
     lastSearch,
     knowledge,
-  }) =>
-    routeTurn(
+    attachment,
+    nextRevision,
+  }) => {
+    const invoke = gateway({ turnId: id, deadline, record })
+    if (attachment)
+      return revise(await parseResume(attachment.file), nextRevision, invoke)
+    return routeTurn(
       { text, recent, cards, awaitingRole },
-      gateway({ turnId: id, deadline, record }),
+      invoke,
       tools ?? {
         ...developmentTools,
         program: await knowledge(recent),
@@ -66,6 +75,7 @@ export const createCoordinator = (
           : developmentTools.search,
       },
     )
+  }
 }
 
 const catalogs = new WeakMap<Pool, ReturnType<typeof createKnowledge>>()
@@ -81,15 +91,18 @@ const receipt = `(COALESCE(decision,'{}'::jsonb) || jsonb_build_object('id',id,'
   'status',CASE WHEN status='pending' AND deadline<=clock_timestamp() THEN 'expired' ELSE status END,
   'reply',reply,'createdAt',created_at) || ${attemptList})`
 
-export const history = async (db: Pool, owner: string, id: string) =>
-  (
+export const history = async (db: Pool, owner: string, id: string) => {
+  const thread = (
     await db.query(
-      `SELECT id,version, ARRAY(
+      `SELECT id,version, (SELECT decision->'profile' FROM turns WHERE thread_id=threads.id AND status='completed' AND decision ? 'profile' ORDER BY seq DESC LIMIT 1) AS profile, ARRAY(
     SELECT ${receipt} FROM turns WHERE thread_id=threads.id ORDER BY seq
   ) AS turns FROM threads WHERE owner_id=$1 AND id=$2`,
       [owner, id],
     )
   ).rows[0]
+  if (thread?.profile === null) delete thread.profile
+  return thread
+}
 
 const transaction = async <T>(
   db: Pool,
@@ -137,13 +150,14 @@ const reserve = (
     )
     const prior = (
       await client.query(
-        `SELECT ${receipt} AS turn FROM turns WHERE thread_id=$1 AND request_id=$2`,
+        `SELECT attachment_digest, ${receipt} AS turn FROM turns WHERE thread_id=$1 AND request_id=$2`,
         [threadId, input.requestId],
       )
-    ).rows[0]?.turn
+    ).rows[0]
     if (prior)
-      return prior.text === input.text
-        ? { status: 200, data: prior }
+      return prior.turn.text === input.text &&
+        prior.attachment_digest === (input.attachment?.digest ?? null)
+        ? { status: 200, data: prior.turn }
         : { status: 409, data: { error: "Request ID already used" } }
     // Serialize only the count-and-reserve step, across pool connections.
     await client.query("SELECT pg_advisory_xact_lock(73003)")
@@ -156,10 +170,17 @@ const reserve = (
     if (capacity.rows[0].full)
       return { status: 429, data: { error: "Chat busy. Try again shortly." } }
     const inserted = await client.query(
-      `INSERT INTO turns(thread_id,request_id,text,base_version,deadline)
-      VALUES($1,$2,$3,$4,clock_timestamp()+$5 * interval '1 millisecond')
+      `INSERT INTO turns(thread_id,request_id,text,base_version,deadline,attachment_digest)
+      VALUES($1,$2,$3,$4,clock_timestamp()+$5 * interval '1 millisecond',$6)
       ON CONFLICT (thread_id) WHERE status='pending' DO NOTHING RETURNING id,deadline`,
-      [threadId, input.requestId, input.text, thread.version, leaseMs],
+      [
+        threadId,
+        input.requestId,
+        input.text,
+        thread.version,
+        leaseMs,
+        input.attachment?.digest,
+      ],
     )
     if (!inserted.rowCount)
       return {
@@ -167,32 +188,43 @@ const reserve = (
         data: { error: "Conversation busy. Try again shortly." },
       }
     const context = await client.query<{
+      revision: number | null
       recent: string[]
       cards: string[] | null
       awaiting: boolean | null
       query: RoleQuery | null
     }>(
-      `SELECT ARRAY(
-         SELECT text FROM turns WHERE thread_id=$1 AND status='completed'
+      `WITH latest AS (
+         SELECT seq, (decision#>>'{profile,revision}')::int AS revision FROM turns
+         WHERE thread_id=$1 AND status='completed' AND decision ? 'profile'
+         ORDER BY seq DESC LIMIT 1
+       ), active AS NOT MATERIALIZED (
+         SELECT seq, text, decision FROM turns
+         WHERE thread_id=$1 AND status='completed'
+         AND seq > COALESCE((SELECT seq FROM latest), 0)
+       )
+       SELECT (SELECT revision FROM latest) AS revision, ARRAY(
+         SELECT text FROM active
          ORDER BY seq DESC LIMIT 3
        ) AS recent, (
-         SELECT decision->'cards' FROM turns WHERE thread_id=$1 AND status='completed'
-         AND decision->>'intent' IN ('search','refine')
+         SELECT decision->'cards' FROM active
+         WHERE decision->>'intent' IN ('search','refine')
          AND decision->>'clarification' IS NULL
          AND COALESCE(decision#>>'{jobSearch,status}','found') IN ('found','empty','filtered')
          ORDER BY seq DESC LIMIT 1
        ) AS cards, (
          SELECT decision->>'intent'='search' AND decision->>'clarification' IS NOT NULL
-         FROM turns WHERE thread_id=$1 AND status='completed' ORDER BY seq DESC LIMIT 1
+         FROM active ORDER BY seq DESC LIMIT 1
        ) AS awaiting, (
-         SELECT decision#>'{jobSearch,query}' FROM turns WHERE thread_id=$1 AND status='completed'
-         AND decision ? 'jobSearch' ORDER BY seq DESC LIMIT 1
+         SELECT decision#>'{jobSearch,query}' FROM active
+         WHERE decision ? 'jobSearch' ORDER BY seq DESC LIMIT 1
        ) AS query`,
       [threadId],
     )
     const { recent, cards } = context.rows[0]
     return {
       ...input,
+      nextRevision: (context.rows[0].revision ?? 0) + 1,
       recent: recent.reverse(),
       cards: cards ?? [],
       awaitingRole: context.rows[0].awaiting ?? false,
@@ -220,7 +252,9 @@ export const submit = async (
     record: recordAttempt(db, turn.id),
   }).catch(() => null)
   const { reply, ...decision } =
-    typeof outcome === "string" || !outcome ? { reply: outcome } : outcome
+    typeof outcome === "string" || !outcome
+      ? { reply: outcome, ...(input.attachment && { intent: "profile" }) }
+      : outcome
   return transaction(db, async (client) => {
     const current = await lock(client, owner, threadId)
     if (!current) return unavailable

@@ -1,3 +1,5 @@
+import { useResume } from "@/features/chat/use-resume"
+import { ResumeUpload } from "@/features/chat/ResumeUpload"
 import { useComposer } from "@/features/chat/use-composer"
 
 export const Composer = ({
@@ -7,12 +9,17 @@ export const Composer = ({
   id: string
   disabled: boolean
 }) => {
-  const { field, submit, sending, error } = useComposer(id)
+  const resume = useResume(id)
+  const { field, submit, sending, error } = useComposer(
+    id,
+    disabled || resume.uploading,
+  )
   return (
     <form
       className="border-t border-stone-200 bg-white p-4 sm:px-6"
       onSubmit={submit}
     >
+      <ResumeUpload resume={resume} disabled={disabled || sending} />
       {error && (
         <p role="alert" className="mb-2 text-sm text-red-800">
           {error}
@@ -24,14 +31,14 @@ export const Composer = ({
           aria-label="Message"
           placeholder="Type a message…"
           autoComplete="off"
-          readOnly={sending}
+          readOnly={sending || resume.uploading}
           disabled={disabled}
           maxLength={4000}
           className="min-w-0 flex-1 rounded-full border border-stone-200 bg-stone-50 px-5 py-3"
         />
         <button
           aria-label="Send"
-          disabled={sending || disabled}
+          disabled={sending || disabled || resume.uploading}
           className="rounded-full bg-teal-800 p-3 text-white hover:bg-teal-900"
         >
           <svg

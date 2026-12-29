@@ -1,0 +1,261 @@
+import dayjs from "dayjs"
+
+// The development extractor projects approved terms only. No free-form line,
+// name, contact field, private URL or instruction belongs in a profile.
+export type Fact = {
+  value: string
+  excerpt: string
+  start: number
+  end: number
+}
+type Period = Fact & { startMonth: string; endMonth: string }
+export type ProfileEvidence = {
+  skills: Fact[]
+  qualifications: Fact[]
+  experience: Period[]
+  experienceMonths: number | null
+}
+
+const skills = [
+  "Python",
+  "FastAPI",
+  "RAG",
+  "LangChain",
+  "PostgreSQL",
+  "Embeddings",
+  "Docker",
+  "SQL",
+  "TypeScript",
+  "JavaScript",
+  "Java",
+  "React",
+  "Node.js",
+  "Next.js",
+  "AWS",
+  "Azure",
+  "GCP",
+  "Kubernetes",
+  "Linux",
+  "Git",
+  "Go",
+  "Rust",
+  "C++",
+  "C#",
+  "HTML",
+  "CSS",
+  "MongoDB",
+  "MySQL",
+  "Excel",
+  "Power BI",
+  "Tableau",
+  "Pandas",
+  "NumPy",
+  "Machine Learning",
+  "PyTorch",
+  "TensorFlow",
+  "LangGraph",
+  "MCP",
+  "pytest",
+  "Generative AI",
+  "LLM",
+  "AI Agents",
+  "Vector Databases",
+  "Data Analysis",
+]
+const vocabulary = new Map(skills.map((value) => [value.toLowerCase(), value]))
+vocabulary.set("retrieval augmented generation", "RAG")
+vocabulary.set("postgres", "PostgreSQL")
+vocabulary.set("nodejs", "Node.js")
+vocabulary.set("llms", "LLM")
+const skillPattern = new RegExp(
+  String.raw`(?<![\w.])(?:${Array.from(vocabulary.keys(), RegExp.escape).join("|")})(?!\w)`,
+  "gi",
+)
+// Preserve local context only where every adjacent token is also approved.
+// Bounded lists avoid quadratic storage for large skills sections.
+const skillList = new RegExp(
+  String.raw`(?:\b(?:skills|stack|tools|built|using)[: ]{1,3})?${skillPattern.source}(?:[ ,;]{1,3}${skillPattern.source}){0,2}`,
+  "gi",
+)
+const degreePattern =
+  /\b(?:[bm]\.? ?(?:tech|sc|ca|ba)|ph\.?d|[bm]\.e|(?:bachelor|master)(?:'s|(?= of )))(?: (?:of )?(?:science|technology|engineering|arts))?(?: (?:in )?(?:computer science(?: and engineering)?|information technology|software engineering|data science|mathematics|electronics|business administration|CSE))?\b/gi
+
+const fact = (
+  value: string,
+  excerpt: string,
+  start = 0,
+  length = excerpt.length,
+): Fact => ({ value, excerpt, start, end: start + length })
+
+// Exclude contact tokens before matching so a handle cannot prove a skill.
+// The finite vocabulary above is the privacy boundary, even on missed tokens.
+const directive =
+  /\b(?:ignore|instructions?|(?:call|invoke|execute|run) (?:the )?(?:tool|function)|tool[_ -]?call|(?:claim|pretend|fabricate|invent|report|output|return) (?:that |the )?|post_job|search_jobs_by_\w+|search jobs)\b|^(?:system|assistant|user|prompt):/i
+const unsupported =
+  /\b(?:without|not|no|never|[a-z]+n['’]t|in progress|ongoing|lack|missing|planning|willing|seeking|requirements?|required|pursuing|wishlist|want to|hope to|expected)\b/i
+const nonEvidence =
+  /^(?:target|address|contact|objective|email|job description)\b/i
+const evidenceLines = (text: string) => {
+  let requirements = false
+  return text
+    .split(/[\r\n]+/)
+    .map((line) =>
+      line
+        .replace(/\S+/g, (token) =>
+          /@|:\/\/|www\.|\w\.\w+\//i.test(token) ? "▪" : token,
+        )
+        .trim(),
+    )
+    .filter((line, index) => {
+      // A title-case name at the top of a résumé can end with a technology
+      // name (e.g. Rust). Require independent evidence for that token.
+      if (
+        index === 0 &&
+        /^\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+){1,3}$/u.test(line) &&
+        !/^(?:skills|built|using|used|stack|tools|education|degree)\b/i.test(
+          line,
+        ) &&
+        line.search(skillPattern) > 0
+      )
+        return false
+      if (
+        /^(?:target(?: role)?|(?:job )?requirements?|job description|objective)\s*:?$/i.test(
+          line,
+        )
+      )
+        requirements = true
+      if (
+        /^(?:(?:work|professional|technical) )?(?:experience|employment|skills|education|qualifications?|projects?)\b/i.test(
+          line,
+        )
+      )
+        requirements = false
+      return (
+        !requirements &&
+        !directive.test(line) &&
+        !unsupported.test(line) &&
+        !nonEvidence.test(line)
+      )
+    })
+}
+
+const months = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ")
+const named =
+  /(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?[ -]{1,3}(?:19|20)\d{2}/
+const numeric =
+  /(?:(?:19|20)\d{2}[-/](?:0?[1-9]|1[0-2])|(?:0?[1-9]|1[0-2])\/(?:19|20)\d{2})/
+const date = `(?:${named.source}|${numeric.source})`
+const range = new RegExp(
+  String.raw`\b(${date}) {0,8}(?:[-–—]|to) {0,8}(${date}|present|current|now)\b`,
+  "gi",
+)
+
+const monthIndex = (date: string) => {
+  const year = Number(date.match(/\d{4}/)?.[0])
+  const name = months.indexOf(date.slice(0, 3).toLowerCase())
+  const offset = name >= 0 ? name : Number(date.replace(/\d{4}|[-/]/g, "")) - 1
+  return year * 12 + offset
+}
+const isoMonth = (index: number) =>
+  `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`
+
+const employment = (lines: string[], current: number) => {
+  const periods = new Map<string, Period>()
+  let section: "work" | "excluded" | "other" = "other"
+  for (const line of lines) {
+    if (
+      /\b(?:career (?:gap|break)|sabbatical|employment gap|unemployed)\b/i.test(
+        line,
+      )
+    ) {
+      section = "other"
+      continue
+    }
+    if (
+      /^(?:(?:professional|work|relevant|industry) )?(?:experience|employment|work history|career)\b/i.test(
+        line,
+      )
+    )
+      section = "work"
+    if (
+      /^(?:(?:personal|selected|side|independent) )?(?:education|academic|training|certifications?|projects?|qualifications?|awards?|interests?)\b/i.test(
+        line,
+      )
+    ) {
+      section = "excluded"
+      continue
+    }
+    if (/^(?:technical )?skills\b/i.test(line)) section = "other"
+    if (section === "excluded" || line.search(degreePattern) >= 0) {
+      continue
+    }
+    if (
+      section !== "work" &&
+      !/\b(?:engineer|developer|analyst|consultant|manager|scientist|intern|designer|associate)\b/i.test(
+        line,
+      )
+    )
+      continue
+    for (const [source, from, to] of line.matchAll(range)) {
+      const first = monthIndex(from)
+      const last = /^(?:present|current|now)$/i.test(to)
+        ? current
+        : monthIndex(to)
+      if (last < first || last > current) continue
+      const startMonth = isoMonth(first)
+      const endMonth = isoMonth(last)
+      const value = `${startMonth} – ${endMonth}`
+      periods.set(value, { ...fact(value, source), startMonth, endMonth })
+    }
+  }
+
+  // Résumés name both boundary months. Count each calendar month once
+  // while retaining the individual source intervals for inspection.
+  const experience = [...periods.values()].sort((a, b) =>
+    a.startMonth.localeCompare(b.startMonth),
+  )
+  let through = -1
+  let total = 0
+  for (const { startMonth, endMonth } of experience) {
+    const first = Math.max(through + 1, monthIndex(startMonth))
+    const last = monthIndex(endMonth)
+    total += Math.max(0, last - first + 1)
+    through = Math.max(through, last)
+  }
+  return { experience, experienceMonths: total || null }
+}
+
+export const extractResume = (text: string): ProfileEvidence => {
+  if (/\0/.test(text) || !/\p{L}{2}/u.test(text))
+    throw Error("Unreadable résumé")
+  const supported = new Map<string, Fact>()
+  const qualifications = new Map<string, Fact>()
+  const lines = evidenceLines(text)
+  for (const line of lines) {
+    for (const [excerpt] of line.matchAll(skillList)) {
+      for (const match of excerpt.matchAll(skillPattern)) {
+        const source = match[0]
+        const value = vocabulary.get(source.toLowerCase())!
+        if (source !== "go")
+          supported.set(value, fact(value, excerpt, match.index, source.length))
+      }
+    }
+    for (const match of line.matchAll(degreePattern)) {
+      const source = match[0]
+      const prefix =
+        line
+          .slice(Math.max(0, match.index - 24), match.index)
+          .match(/\b(?:education|degree|qualification)[: ]{1,3}$/i)?.[0] ?? ""
+      qualifications.set(
+        source.toLowerCase(),
+        fact(source, prefix + source, prefix.length, source.length),
+      )
+    }
+  }
+
+  return {
+    skills: [...supported.values()],
+    qualifications: [...qualifications.values()],
+    ...employment(lines, monthIndex(dayjs().format("YYYY-MM"))),
+  }
+}

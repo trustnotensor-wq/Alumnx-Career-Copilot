@@ -1,3 +1,4 @@
+import type { ProfileEvidence } from "@/server/profile/extract"
 import type { Listing } from "@/server/jobs/search"
 import type { Citation, KnowledgeAnswer } from "@/server/knowledge"
 import type { Attempt } from "@/server/model"
@@ -18,6 +19,7 @@ export type Turn = {
   status: "pending" | "completed" | "failed" | "expired"
   reply: string | null
   intent?: string
+  profile?: ProfileEvidence & { revision: number }
   citations?: Citation[]
   jobs?: Listing[]
   examined?: KnowledgeAnswer["examined"]

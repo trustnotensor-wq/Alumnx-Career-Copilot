@@ -20,3 +20,9 @@ private/
 *.bkp
 *.pdf
 !specs/**/*.pdf
+
+# Ticket 06 fictional samples only
+!tests/fixtures/resume/candidate.pdf
+!tests/fixtures/resume/candidate.doc
+!tests/fixtures/resume/candidate.docx
+!tests/fixtures/resume/excess-pages.docx

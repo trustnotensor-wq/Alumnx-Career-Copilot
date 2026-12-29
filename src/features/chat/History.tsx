@@ -1,3 +1,5 @@
+import { unreadableResume } from "@/features/chat/use-resume"
+import { ProfileEvidenceCard } from "@/features/chat/ProfileEvidenceCard"
 import { JobResults } from "@/features/job-card/JobResults"
 import { Citation } from "@/features/chat/Citation"
 import { Usage } from "@/features/usage/Usage"
@@ -33,7 +35,13 @@ export const History = ({ turns }: { turns: Turn[] }) => (
             <p className="mb-1 text-xs font-semibold text-teal-800">
               Career Copilot
             </p>
-            <p>{turn.reply || outcomes[turn.status]}</p>
+            <p>
+              {turn.reply ||
+                (turn.intent === "profile" && turn.status === "failed"
+                  ? unreadableResume
+                  : outcomes[turn.status])}
+            </p>
+            {turn.profile && <ProfileEvidenceCard profile={turn.profile} />}
             {turn.jobs && <JobResults jobs={turn.jobs} />}
             {turn.examined && (
               <p className="mt-2 text-xs text-stone-600">

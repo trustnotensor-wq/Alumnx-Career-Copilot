@@ -49,10 +49,17 @@ export const developmentAdapter: Adapter = {
   source: "simulated",
   price: developmentPrice,
   generate: async ({ stage, context }) =>
-    stage === "intake"
+    stage === "extraction"
       ? {
-          value: { tool: classify(JSON.parse(context)) },
+          value: JSON.parse(context).map(
+            ({ value }: { value: string }) => value,
+          ),
           usage: { inputTokens: 1400, outputTokens: 210 },
         }
-      : { failure: "permanent" },
+      : stage === "intake"
+        ? {
+            value: { tool: classify(JSON.parse(context)) },
+            usage: { inputTokens: 1400, outputTokens: 210 },
+          }
+        : { failure: "permanent" },
 }

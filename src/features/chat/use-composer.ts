@@ -10,7 +10,7 @@ const schema = z.object({
 })
 type Message = z.infer<typeof schema> & { requestId: string }
 
-export const useComposer = (id: string) => {
+export const useComposer = (id: string, disabled = false) => {
   const form = useForm({
     defaultValues: { text: "" },
     resolver: zodResolver(schema),
@@ -27,7 +27,7 @@ export const useComposer = (id: string) => {
     onSettled: () => client.invalidateQueries({ queryKey: ["threads"] }),
   })
   const submit = form.handleSubmit(({ text }) => {
-    if (send.isPending) return
+    if (disabled || send.isPending) return
     const previous = client.getQueryData<Message>(key)
     const message =
       previous?.text === text

@@ -531,3 +531,198 @@ test("job snapshots separate missing fields and unconfirmed preferences from por
   expect(text).toContain("Not listed · company, work mode, experience, skills")
   expect(text).not.toContain("null")
 })
+
+test("résumé disclosure gates file selection without blocking keyword chat", async () => {
+  const { Composer } = await import("@/features/chat/Composer")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const view = render(<Composer id="abc" disabled={false} />, { wrapper })
+  const toggle = view.getByRole("button", { name: "Attach résumé" })
+  fireEvent.click(toggle)
+  expect(view.getByText(/Gemini.*Alumnx Jobs/)).toBeTruthy()
+  expect(view.queryByLabelText("Choose résumé")).toBeNull()
+  expect((view.getByRole("textbox") as HTMLInputElement).disabled).toBe(false)
+  fireEvent.click(view.getByRole("checkbox"))
+  expect(view.getByLabelText("Choose résumé").getAttribute("accept")).toBe(
+    ".pdf,.doc,.docx",
+  )
+  fireEvent.click(toggle)
+  fireEvent.click(toggle)
+  expect(view.queryByLabelText("Choose résumé")).toBeNull()
+})
+
+test("closing the attachment panel withdraws consent", async () => {
+  const { useResume } = await import("@/features/chat/use-resume")
+  const { result } = renderHook(() => useResume("abc"), { wrapper })
+  act(() => result.current.toggle())
+  act(() => result.current.agree())
+  expect(result.current.consented).toBe(true)
+  act(() => result.current.toggle())
+  expect(result.current.consented).toBe(false)
+})
+
+test("one consent uploads one binary turn without filename or draft and clears file input", async () => {
+  const { Composer } = await import("@/features/chat/Composer")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const file = new File(["fictional"], "private.DOCX")
+  const requests: import("axios").InternalAxiosRequestConfig[] = []
+  axios.defaults.adapter = async (config) => {
+    requests.push(config)
+    return { config, status: 200, statusText: "OK", headers: {}, data: turn }
+  }
+  const view = render(<Composer id="abc" disabled={false} />, { wrapper })
+  const draft = view.getByRole("textbox") as HTMLInputElement
+  fireEvent.change(draft, { target: { value: "Python jobs" } })
+  fireEvent.click(view.getByRole("button", { name: "Attach résumé" }))
+  fireEvent.click(view.getByRole("checkbox"))
+  fireEvent.change(view.getByLabelText("Choose résumé"), {
+    target: { files: [file] },
+  })
+  await waitFor(() => expect(requests).toHaveLength(1))
+  const [request] = requests
+  expect(request.url).toBe("/api/threads/abc/turns")
+  expect(request.data).toBe(file)
+  expect(request.headers.get("X-Resume-Consent")).toBe("true")
+  expect(request.headers.get("X-Resume-Type")).toBe("docx")
+  expect(request.headers.get("X-Request-Id")).toBeTruthy()
+  expect(request.headers.get("Content-Type")).toBe("application/octet-stream")
+  expect(JSON.stringify(request.headers)).not.toContain("private")
+  await waitFor(() => expect(view.queryByLabelText("Choose résumé")).toBeNull())
+  expect(draft.value).toBe("Python jobs")
+})
+
+test("rejects oversized and unsupported files locally, resets consent after failed extraction", async () => {
+  const { Composer } = await import("@/features/chat/Composer")
+  const { render, fireEvent } = await import("@testing-library/react")
+  let requests = 0
+  axios.defaults.adapter = async (config) => {
+    requests++
+    return {
+      config,
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      data: { ...turn, status: "failed" },
+    }
+  }
+  const view = render(<Composer id="abc" disabled={false} />, { wrapper })
+  fireEvent.click(view.getByRole("button", { name: "Attach résumé" }))
+  const pick = (file: File) => {
+    fireEvent.click(view.getByRole("checkbox"))
+    fireEvent.change(view.getByLabelText("Choose résumé"), {
+      target: { files: [file] },
+    })
+  }
+  pick(new File([new Uint8Array(5242881)], "large.pdf"))
+  expect((await view.findByRole("alert")).textContent).toMatch(/5 MiB/)
+  pick(new File(["fake"], "fake.docm"))
+  expect((await view.findByRole("alert")).textContent).toMatch(/PDF/)
+  expect(requests).toBe(0)
+  pick(new File(["corrupt"], "corrupt.pdf"))
+  expect((await view.findByRole("alert")).textContent).toMatch(/unlocked/)
+  expect(requests).toBe(1)
+  expect(view.queryByLabelText("Choose résumé")).toBeNull()
+})
+
+test("restored profile highlights only the focused or tapped source and shows unknown facts", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const profile = {
+    revision: 2,
+    skills: [
+      { value: "Python", excerpt: "Built with Python", start: 11, end: 17 },
+    ],
+    qualifications: [],
+    experienceMonths: 18,
+    experience: [
+      {
+        value: "2023-01 – 2024-06",
+        excerpt: "Jan 2023 to Jun 2024",
+        start: 0,
+        end: 20,
+        startMonth: "2023-01",
+        endMonth: "2024-06",
+      },
+    ],
+  }
+  const view = render(
+    <History turns={[{ ...routed, intent: "profile", profile }]} />,
+  )
+  expect(view.getByText(/revision 2/i)).toBeTruthy()
+  expect(view.getByText(/18 months/)).toBeTruthy()
+  expect(view.getByText(/Unknown/)).toBeTruthy()
+  fireEvent.focus(view.getByRole("button", { name: "Python" }))
+  expect(view.container.querySelector("mark")?.textContent).toBe("Python")
+  expect(view.getByRole("log").textContent).toContain("Built with Python")
+  fireEvent.click(view.getByRole("button", { name: "2023-01 – 2024-06" }))
+  expect(view.container.querySelectorAll("mark")).toHaveLength(1)
+  expect(view.container.querySelector("mark")?.textContent).toBe(
+    "Jan 2023 to Jun 2024",
+  )
+})
+
+test("absent experience stays unknown even with supported skills", async () => {
+  const { useEvidence } = await import("@/features/chat/use-evidence")
+  const { result } = renderHook(() =>
+    useEvidence({
+      skills: [{ value: "SQL", excerpt: "SQL", start: 0, end: 3 }],
+      qualifications: [],
+      experience: [],
+      experienceMonths: null,
+    }),
+  )
+  expect(result.current.groups[2]).toEqual({ title: "Experience", facts: [] })
+})
+
+test("failed upload receipts offer a file-specific recovery after reopening", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const view = render(
+    <History
+      turns={[
+        {
+          ...routed,
+          text: "Résumé upload",
+          intent: "profile",
+          status: "failed",
+          reply: null,
+        },
+      ]}
+    />,
+  )
+  expect(view.getByRole("log").textContent).toContain("Choose an unlocked")
+})
+
+test("in-flight upload shows progress and blocks message dispatch until the reader responds", async () => {
+  const { Composer } = await import("@/features/chat/Composer")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const release = Promise.withResolvers<void>()
+  let requests = 0
+  axios.defaults.adapter = async (config) => {
+    requests++
+    await release.promise
+    throw new axios.AxiosError("Busy", "429", config, null, {
+      config,
+      status: 429,
+      statusText: "Busy",
+      data: {},
+      headers: {},
+    })
+  }
+  const view = render(<Composer id="abc" disabled={false} />, { wrapper })
+  fireEvent.change(view.getByRole("textbox"), {
+    target: { value: "Find Python jobs" },
+  })
+  fireEvent.click(view.getByRole("button", { name: "Attach résumé" }))
+  fireEvent.click(view.getByRole("checkbox"))
+  fireEvent.change(view.getByLabelText("Choose résumé"), {
+    target: { files: [new File(["demo"], "test.doc")] },
+  })
+  expect(view.getByRole("status").textContent).toMatch(/Reading/)
+  fireEvent.submit(view.container.querySelector("form")!)
+  await act(async () => release.resolve())
+  expect((await view.findByRole("alert")).textContent).toMatch(/busy/)
+  expect(requests).toBe(1)
+  expect(
+    (view.getByRole("button", { name: "Send" }) as HTMLButtonElement).disabled,
+  ).toBe(false)
+})

@@ -1,3 +1,4 @@
+import { withUpload } from "@/server/profile/upload"
 import { createHash, randomBytes } from "node:crypto"
 import type { Pool } from "pg"
 import {
@@ -17,8 +18,9 @@ const json = (data: unknown, status = 200, headers = {}) =>
 const missing = () => json({ error: "Conversation unavailable" }, 404)
 
 export const createThreadsApi =
-  (db: Pool, coordinate = developmentReply, leaseMs = 12000) =>
+  (db: Pool, coordinate = developmentReply, leaseMs?: number) =>
   async (request: Request): Promise<Response> => {
+    const started = Date.now()
     const { method } = request
     const url = new URL(request.url)
     const path = url.pathname.slice("/api/threads".length)
@@ -76,20 +78,42 @@ export const createThreadsApi =
       const [, id, action, ...rest] = path.split("/")
       if (!z.uuid().safeParse(id).success || rest.length) return missing()
       if (action === "turns" && method === "POST") {
+        const dispatch = async (input: Parameters<typeof submit>[3]) => {
+          const timeout = input.attachment
+            ? (leaseMs ?? 25000) - (Date.now() - started)
+            : (leaseMs ?? 12000)
+          if (timeout <= 0)
+            return json({ error: "Upload expired. Try again." }, 408)
+          const { data, status } = await submit(
+            db,
+            owner,
+            id,
+            input,
+            coordinate,
+            timeout,
+          )
+          return json(
+            data,
+            status,
+            status === 429 ? { "Retry-After": "1" } : {},
+          )
+        }
+        if (
+          request.headers.has("x-resume-type") ||
+          request.headers.has("x-resume-consent") ||
+          /^(application\/(?:octet-stream|pdf|msword|vnd\.)|multipart\/)/i.test(
+            request.headers.get("content-type") ?? "",
+          )
+        )
+          return await withUpload(request, (requestId, attachment) =>
+            dispatch({ requestId, text: "Résumé upload", attachment }),
+          )
         const input = submission.safeParse(
           await request.json().catch(() => null),
         )
         if (!input.success)
           return json({ error: "Invalid message or request ID" }, 400)
-        const { data, status } = await submit(
-          db,
-          owner,
-          id,
-          input.data,
-          coordinate,
-          leaseMs,
-        )
-        return json(data, status, status === 429 ? { "Retry-After": "1" } : {})
+        return await dispatch(input.data)
       }
       if (action) return missing()
       if (method === "DELETE") {
