@@ -381,12 +381,24 @@ const reserve = (
     // Serialize only the count-and-reserve step, across pool connections.
     await limitWait(client, reserveBy)
     await client.query("SELECT pg_advisory_xact_lock(73003)")
+    // Read at most the latest 24 reservations per owned thread through
+    // ordered_turns. Include uploads, failures and pending work, never replays.
     const capacity = await client.query(
-      `SELECT count(*) >= 8 OR count(*) FILTER (WHERE owner_id=$1) >= 2 AS full
+      `SELECT count(*) >= 8 OR count(*) FILTER (WHERE owner_id=$1) >= 2 AS full,
+       $2::boolean AND EXISTS (
+         SELECT 1 FROM threads h
+         CROSS JOIN LATERAL (
+           SELECT created_at FROM turns WHERE thread_id=h.id ORDER BY seq DESC LIMIT 24
+         ) recent
+         WHERE h.owner_id=$1 AND recent.created_at > now()-interval '1 minute'
+         OFFSET 23
+       ) AS throttled
        FROM turns JOIN threads ON threads.id=turns.thread_id
        WHERE status='pending' AND deadline>clock_timestamp()`,
-      [owner],
+      [owner, process.env.NODE_ENV === "production" || process.env.VERCEL === "1"],
     )
+    if (capacity.rows[0].throttled)
+      return { status: 429, data: { error: "Too many recent requests. Try again in a minute." } }
     if (capacity.rows[0].full)
       return { status: 429, data: { error: "Chat busy. Try again shortly." } }
     await limitWait(client, reserveBy)

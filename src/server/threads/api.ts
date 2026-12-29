@@ -101,36 +101,39 @@ export const createThreadsApi =
         )
         return json({ threads: list.rows }, 200, uploadLimit())
       }
-      if (path === "/current" && method === "POST")
+      if ((!path || path === "/current") && method === "POST")
         return await transaction(db, async (client) => {
-          // Concurrent tabs may both have observed an empty history.
+          // Serialize opens and creations for this guest across instances.
+          await client.query("SET LOCAL statement_timeout = '500ms'")
           const session = await client.query(
             "SELECT id FROM guest_sessions WHERE id=$1 AND expires_at>now() FOR UPDATE",
             [owner],
           )
           if (!session.rowCount)
             return json({ error: "Session expired. Reload to start again." }, 401)
-          const latest = await client.query(
-            'SELECT id,title,updated_at AS "updatedAt" FROM threads WHERE owner_id=$1 ORDER BY updated_at DESC,id DESC LIMIT 1',
-            [owner],
-          )
-          if (latest.rowCount) return json(latest.rows[0])
-          const created = await client.query(
-            'INSERT INTO threads(owner_id) VALUES($1) RETURNING id,title,updated_at AS "updatedAt"',
-            [owner],
-          )
-          return json(created.rows[0], 201)
-        })
-      if (!path && method === "POST")
-        return json(
-          (
-            await db.query(
-              "INSERT INTO threads(owner_id) VALUES($1) RETURNING id",
+          if (path === "/current") {
+            const latest = await client.query(
+              'SELECT id,title,updated_at AS "updatedAt" FROM threads WHERE owner_id=$1 ORDER BY updated_at DESC,id DESC LIMIT 1',
               [owner],
             )
-          ).rows[0],
-          201,
-        )
+            if (latest.rowCount) return json(latest.rows[0])
+          }
+          // owner_history indexes recent activity, including new empty chats.
+          const created = await client.query(
+            `INSERT INTO threads(owner_id)
+             SELECT $1::uuid WHERE NOT $2::boolean OR NOT EXISTS (
+               SELECT 1 FROM threads WHERE owner_id=$1
+               AND updated_at>now()-interval '1 minute' OFFSET 5
+             ) RETURNING id,title,updated_at AS "updatedAt"`,
+            [owner, process.env.NODE_ENV === "production" || process.env.VERCEL === "1"],
+          )
+          if (!created.rowCount)
+            return json({ error: "Too many recent chats. Try again in a minute." }, 429, {
+              "Retry-After": "60",
+            })
+          const thread = created.rows[0]
+          return json(path ? thread : { id: thread.id }, 201)
+        })
       const [, id, action, ...rest] = path.split("/")
       if (!z.uuid().safeParse(id).success || rest.length) return missing()
       if (action === "feedback" && method === "POST") {

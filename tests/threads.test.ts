@@ -94,6 +94,39 @@ const message = (text = "Which Python roles are in Bengaluru?") => ({
   requestId: crypto.randomUUID(),
   text,
 })
+
+const acrossHostedInstances = async (check: (other: Pool) => Promise<void>) => {
+  const original = process.env.VERCEL
+  const other = new Pool({ connectionString, options: "-c search_path=" + schema, max: 2 })
+  try {
+    process.env.VERCEL = "1"
+    await check(other)
+  } finally {
+    if (original === undefined) delete process.env.VERCEL
+    else process.env.VERCEL = original
+    await other.end()
+  }
+}
+
+test("hosted thread creation limits each owner's recent chats across instances without blocking reopen", () =>
+  acrossHostedInstances(async (other) => {
+    const cookie = await guest()
+    const create = (handle = api) => call(cookie, "", "POST", {}, handle)
+    const remote = createThreadsApi(other)
+    expect((await call(cookie, "/current", "POST", {})).status).toBe(201)
+    const batch = await Promise.all(Array.from({ length: 8 }, (_, i) => create(i % 2 ? api : remote)))
+    expect(batch.filter(r => r.status === 201)).toHaveLength(5)
+    expect(batch.filter(r => r.status === 429 && r.headers.has("retry-after"))).toHaveLength(3)
+    const list = (await (await call(cookie)).json()).threads
+    expect(list).toHaveLength(6)
+    const reopened = await call(cookie, "/current", "POST", {}, remote)
+    expect(reopened.status).toBe(200)
+    expect((await reopened.json()).id).toBe(list[0].id)
+    expect((await call(await guest(), "", "POST", {})).status).toBe(201)
+    await pool.query("UPDATE threads SET updated_at=now()-interval '61 seconds' WHERE id=$1", [list[0].id])
+    expect((await create(remote)).status).toBe(201)
+  }))
+
 test("large history streams ordered receipts in bounded chunks without splitting Unicode", async () => {
   const { cookie, path } = await start()
   const reply = "Résumé 📄".repeat(160_000)
@@ -689,6 +722,39 @@ const upload = async (
       body,
     }),
   )
+
+test("hosted turn admission spans chats, files and instances but never charges a replay", () =>
+  acrossHostedInstances(async (other) => {
+    const first = await start()
+    const { cookie, path } = first
+    const second = "/" + (await (await call(cookie, "", "POST", {})).json()).id
+    let calls = 0
+    const respond = async () => {
+      calls++
+      return "Confirmed"
+    }
+    const local = createThreadsApi(pool, respond)
+    const remote = createThreadsApi(other, respond)
+    const send = (thread: string, handle: typeof api, input = message()) =>
+      call(cookie, thread + "/turns", "POST", input, handle)
+    const id = crypto.randomUUID()
+    const saved = await (await upload(first, "pdf", id, undefined, local)).json()
+    for (let i = 0; i < 22; i++)
+      expect((await send(i % 2 ? path : second, local)).status).toBe(200)
+    const race = await Promise.all([send(path, local), send(second, remote)])
+    expect(race.map(r => r.status).sort()).toEqual([200, 429])
+    expect(race.find(r => r.status === 429)?.headers.has("retry-after")).toBe(true)
+    expect((await upload(first, "pdf", undefined, undefined, remote)).status).toBe(429)
+    expect(await (await upload(first, "pdf", id, undefined, remote)).json()).toEqual(saved)
+    expect((await upload(first, "pdf", id, "changed", remote)).status).toBe(409)
+    expect((await send(second, remote)).status).toBe(429)
+    expect((await call(cookie, path)).status).toBe(200)
+    expect(calls).toBe(24)
+    const separate = await start()
+    expect((await call(separate.cookie, separate.path + "/turns", "POST", message(), remote)).status).toBe(200)
+    await pool.query("UPDATE turns SET created_at=now()-interval '61 seconds' WHERE request_id=$1", [id])
+    expect((await send(second, remote)).status).toBe(200)
+  }))
 
 test("owned uploads replay by content without persisting the attachment or calling chat tools", async () => {
   const thread = await start()
