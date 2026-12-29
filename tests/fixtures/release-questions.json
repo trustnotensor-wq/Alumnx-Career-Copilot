@@ -1,0 +1,195 @@
+[
+  {
+    "ask": "Our team wants to practise on the tools we already use at work. Can Alumnx tailor a corporate workshop for us?",
+    "lines": [
+      55
+    ],
+    "facts": [
+      "custom workshops",
+      "own tools and use cases"
+    ]
+  },
+  {
+    "ask": "Where did Vijender work in enterprise consulting before moving into product companies?",
+    "lines": [
+      77
+    ],
+    "facts": [
+      "enterprise consulting",
+      "Deloitte"
+    ]
+  },
+  {
+    "prior": [
+      "When are the Accelerator live classes?"
+    ],
+    "ask": "And if I get stuck debugging, what times can I reach a TA?",
+    "lines": [
+      124
+    ],
+    "facts": [
+      "Mon to Fri",
+      "11 AM to 1 PM",
+      "5 to 7 PM IST"
+    ]
+  },
+  {
+    "ask": "I know basic retrieval already. Which week of the Accelerator gets into hybrid and graph RAG?",
+    "lines": [
+      137
+    ],
+    "facts": [
+      "Week 5",
+      "Hybrid RAG",
+      "Graph RAG"
+    ]
+  },
+  {
+    "ask": "What tools does the AI FDE Accelerator list for observing and evaluating agents?",
+    "lines": [
+      146
+    ],
+    "facts": [
+      "LangSmith",
+      "Ragas"
+    ]
+  },
+  {
+    "ask": "If I stick with Standard and finish in the top ten, can I still get a personal referral from Vijender?",
+    "lines": [
+      166,
+      216
+    ],
+    "facts": [
+      "top 10 graduates",
+      "personal referral"
+    ]
+  },
+  {
+    "prior": [
+      "What does the senior leadership mentorship include?"
+    ],
+    "ask": "How long can I get priority support and which channels can I use?",
+    "lines": [
+      175,
+      186
+    ],
+    "facts": [
+      "6 months",
+      "WhatsApp",
+      "email"
+    ]
+  },
+  {
+    "ask": "What counts as a deserving candidate for Alumnx placement support?",
+    "lines": [
+      220
+    ],
+    "facts": [
+      "complete the projects",
+      "explain what they built"
+    ]
+  },
+  {
+    "ask": "I’m a software engineer hoping to become an FDE. Which role does Alumnx suggest targeting first?",
+    "lines": [
+      237
+    ],
+    "facts": [
+      "AI engineer",
+      "from there into FDE"
+    ]
+  },
+  {
+    "ask": "What should I cover in the README for each project in my AI portfolio?",
+    "lines": [
+      269
+    ],
+    "facts": [
+      "problem",
+      "design",
+      "trade-offs"
+    ]
+  },
+  {
+    "ask": "In an FDE interview, how important is being able to talk to non-engineers compared with coding?",
+    "lines": [
+      307
+    ],
+    "facts": [
+      "non-engineers",
+      "as much as the code"
+    ]
+  },
+  {
+    "ask": "I’m still a student. How many deployed projects should I aim for, and does open-source work count?",
+    "lines": [
+      327
+    ],
+    "facts": [
+      "one or two deployed projects",
+      "open-source count"
+    ]
+  },
+  {
+    "ask": "How does the Alumnx capacitor project catch wrongly labelled parts on the factory line?",
+    "lines": [
+      344,
+      384,
+      388
+    ],
+    "facts": [
+      "cameras",
+      "verify the label"
+    ]
+  },
+  {
+    "ask": "What did Vishal Pund say convinced Pi-Labs to hire him?",
+    "lines": [
+      430,
+      432
+    ],
+    "facts": [
+      "ship from Day 1"
+    ]
+  },
+  {
+    "prior": [
+      "What do I have to submit for the FDE Talent Hunt?"
+    ],
+    "ask": "What if I want to keep my GitHub repo private?",
+    "lines": [
+      469,
+      478
+    ],
+    "facts": [
+      "collaborator",
+      "private"
+    ]
+  },
+  {
+    "ask": "Where will I receive the review feedback on my FDE Talent Hunt submission?",
+    "lines": [
+      470
+    ],
+    "facts": [
+      "feedback",
+      "email"
+    ]
+  },
+  {
+    "ask": "What’s the minimum team size for booking an Alumnx corporate workshop?"
+  },
+  {
+    "prior": [
+      "How does the AI FDE Accelerator work?"
+    ],
+    "ask": "What laptop specs do you recommend for doing the projects?"
+  },
+  {
+    "ask": "How many one-on-one calls with Vijender are included in the Personalised AI Mentorship fee?"
+  },
+  {
+    "ask": "How much is the monthly stipend for the FDE Talent Hunt internship?"
+  }
+]
