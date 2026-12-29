@@ -1,0 +1,114 @@
+import { createHash, randomBytes } from "node:crypto"
+import type { Pool } from "pg"
+import {
+  developmentReply,
+  history,
+  submission,
+  submit,
+} from "@/server/threads/turns"
+import { z } from "zod"
+
+const hash = (token: string) => createHash("sha256").update(token).digest("hex")
+const json = (data: unknown, status = 200, headers = {}) =>
+  Response.json(data, {
+    status,
+    headers: { "Cache-Control": "private, no-store", ...headers },
+  })
+const missing = () => json({ error: "Conversation unavailable" }, 404)
+
+export const createThreadsApi =
+  (db: Pool, coordinate = developmentReply, leaseMs = 12000) =>
+  async (request: Request): Promise<Response> => {
+    const { method } = request
+    const url = new URL(request.url)
+    const path = url.pathname.slice("/api/threads".length)
+    const origin = request.headers.get("origin")
+    if (
+      request.headers.get("sec-fetch-site") === "cross-site" ||
+      (origin &&
+        origin !==
+          url.protocol + "//" + (request.headers.get("host") ?? url.host))
+    )
+      return json({ error: "Invalid origin" }, 403)
+    try {
+      const token = request.headers
+        .get("cookie")
+        ?.match(/(?:^|;\s*)career_guest=([\w-]{43})(?:;|$)/)?.[1]
+      const owner =
+        token &&
+        (
+          await db.query(
+            "SELECT id FROM guest_sessions WHERE token_hash=$1 AND expires_at>now()",
+            [hash(token)],
+          )
+        ).rows[0]?.id
+      if (!owner) {
+        if (path || method !== "GET")
+          return json({ error: "Session expired. Reload to start again." }, 401)
+        const secret = randomBytes(32).toString("base64url")
+        await db.query(
+          "INSERT INTO guest_sessions(token_hash, expires_at) VALUES($1,now()+interval '30 days')",
+          [hash(secret)],
+        )
+        const secure =
+          process.env.NODE_ENV === "production" || url.protocol === "https:"
+        return json({ threads: [] }, 200, {
+          "Set-Cookie": `career_guest=${secret}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secure ? "; Secure" : ""}`,
+        })
+      }
+      if (!path && method === "GET") {
+        const list = await db.query(
+          'SELECT id,title,updated_at AS "updatedAt" FROM threads WHERE owner_id=$1 ORDER BY updated_at DESC',
+          [owner],
+        )
+        return json({ threads: list.rows })
+      }
+      if (!path && method === "POST")
+        return json(
+          (
+            await db.query(
+              "INSERT INTO threads(owner_id) VALUES($1) RETURNING id",
+              [owner],
+            )
+          ).rows[0],
+          201,
+        )
+      const [, id, action, ...rest] = path.split("/")
+      if (!z.uuid().safeParse(id).success || rest.length) return missing()
+      if (action === "turns" && method === "POST") {
+        const input = submission.safeParse(
+          await request.json().catch(() => null),
+        )
+        if (!input.success)
+          return json({ error: "Invalid message or request ID" }, 400)
+        const { data, status } = await submit(
+          db,
+          owner,
+          id,
+          input.data,
+          coordinate,
+          leaseMs,
+        )
+        return json(data, status, status === 429 ? { "Retry-After": "1" } : {})
+      }
+      if (action) return missing()
+      if (method === "DELETE") {
+        const deleted = await db.query(
+          "DELETE FROM threads WHERE id=$1 AND owner_id=$2",
+          [id, owner],
+        )
+        return deleted.rowCount
+          ? new Response(null, { status: 204 })
+          : missing()
+      }
+      if (method === "GET") {
+        const result = await history(db, owner, id)
+        return result ? json(result) : missing()
+      }
+      return missing()
+    } catch {
+      return json({ error: "Chat unavailable. Try again shortly." }, 503, {
+        "Retry-After": "1",
+      })
+    }
+  }

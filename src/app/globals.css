@@ -1,0 +1,19 @@
+@import "tailwindcss" source("../");
+
+@layer base {
+  body {
+    background: linear-gradient(#075e54 0 18%, #e0e4df 18%);
+    font-family: system-ui, sans-serif;
+  }
+
+  button:enabled {
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.55;
+  }
+  :focus-visible {
+    outline: 3px solid #0ea5e9;
+    outline-offset: 2px;
+  }
+}

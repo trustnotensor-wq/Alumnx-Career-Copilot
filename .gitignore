@@ -1,0 +1,22 @@
+# pixel index sidecar
+.pixel/
+
+.env*
+!.env.example
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+*.log
+uploads/
+private/
+.local/
+.DS_Store
+.gitnexus/
+*.pdf.tmp
+*.docx
+*.doc
+*.bkp
+*.pdf
+!specs/**/*.pdf
