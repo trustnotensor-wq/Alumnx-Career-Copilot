@@ -382,3 +382,47 @@ test("a learner's previous job and a program follow-up stay in the knowledge too
   expect([biography.intent, followup.intent]).toEqual(["program", "program"])
   expect(invoke).not.toHaveBeenCalled()
 })
+
+test("career questions and conversational training details do not trigger job searches or unnecessary intake", async () => {
+  const { tools, invoke } = fixture()
+  const program = [
+    [
+      "",
+      "As a developer, which role does Alumnx recommend targeting before becoming an FDE?",
+    ],
+    ["", "How much does communication matter in FDE interviews?"],
+    ["", "I'm a student. What should I put in my project portfolio?"],
+    ["When is the course?", "What equipment should I bring for the projects?"],
+    [
+      "What does the mentorship cover?",
+      "How long is support and can I reach someone by email?",
+    ],
+    [
+      "What are the live class timings for the Accelerator?",
+      "And if I need debugging help, what times can I ask a TA?",
+    ],
+    ["How do I join the Talent Hunt?", "What if my repository is private?"],
+  ]
+  for (const [prior, text] of program) {
+    const a = await routeTurn(
+      { text, recent: prior ? [prior] : [] },
+      invoke,
+      tools,
+    )
+    expect(a.intent, text).toBe("program")
+  }
+  expect(invoke).not.toHaveBeenCalled()
+  for (const text of [
+    "Find remote developer jobs",
+    "Find RAG roles",
+    "Search for a project manager in Mumbai",
+    "Python developer",
+  ]) {
+    const a = await routeTurn(
+      { text, recent: ["How do I join the Talent Hunt?"] },
+      invoke,
+      tools,
+    )
+    expect(a.intent, text).toBe("search")
+  }
+})

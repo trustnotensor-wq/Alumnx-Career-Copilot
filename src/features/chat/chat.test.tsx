@@ -1335,6 +1335,7 @@ test("draft suggestions never overwrite a message and follow the latest cited pr
   expect(result.current.suggestions).toEqual([
     "What is an FDE?",
     "What programs do you offer?",
+    "Find Python jobs",
   ])
   rerender({ latest: programTurn("Our AI FDE Accelerator has two plans.") })
   expect(result.current.suggestions).toEqual([
@@ -1352,6 +1353,81 @@ test("draft suggestions never overwrite a message and follow the latest cited pr
   expect(result.current.suggestions).toEqual([])
   rerender({ latest: { ...programTurn("Week 2 | LangGraph"), citations: [] } })
   expect(result.current.suggestions).toEqual([])
+})
+
+test("completed receipts suggest only supported next steps in the current chat", async () => {
+  const { useComposer } = await import("@/features/chat/use-composer")
+  const { result, rerender } = renderHook(
+    (latest: import("@/features/chat/use-chat").Turn) => useComposer("abc", false, latest),
+    { wrapper, initialProps: routed as import("@/features/chat/use-chat").Turn },
+  )
+  const profile = {
+    revision: 1, experienceMonths: null, experience: [], qualifications: [],
+    skills: [{ value: "Java", excerpt: "Built Java", start: 6, end: 10 }],
+  }
+  const upload = { ...routed, intent: "profile", profile }
+  rerender(upload)
+  expect(result.current.suggestions).toEqual(["Find Java jobs"])
+  rerender({ ...upload, status: "failed" })
+  expect(result.current.suggestions).toEqual([])
+  const snapshot = {
+    revision: 1, retrievedAt: listing.retrievedAt, coverage: "Both",
+    excluded: [], remaining: [], uncertain: [],
+  }
+  rerender({ ...routed, jobs: [listing] })
+  expect(result.current.suggestions).toEqual([])
+  rerender({ ...routed, snapshot, jobs: [gapJob] })
+  expect(result.current.suggestions).toEqual(["What skills am I missing?"])
+  rerender({ ...routed, snapshot, jobs: [] })
+  expect(result.current.suggestions).toEqual(["Refresh jobs"])
+  const gapReport = {
+    revision: 1, jobs: [gapJob], matched: [], unknown: [],
+    gaps: [{ skill: "pytest", required: [], mentioned: [gapJob.id] }],
+  }
+  const learning = { ...routed, intent: "learning", gapReport }
+  rerender(learning)
+  expect(result.current.suggestions).toEqual(["Does Alumnx teach them?"])
+  const missing = { ...learning, knowledgeStatus: "missing" }
+  rerender(missing)
+  expect(result.current.suggestions).toEqual([])
+  rerender({ ...learning, gapReport: { ...gapReport, gaps: [] } })
+  expect(result.current.suggestions).toEqual([])
+})
+
+test("preview and undo suggestions are editable drafts, never automatic preference changes", async () => {
+  const { Composer } = await import("@/features/chat/Composer")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const sent: string[] = []
+  mockApi((_, url, body) => {
+    sent.push(body.text)
+    return turn
+  })
+  const comparison = {
+    before: "Python · Bengaluru", after: "Python · Bengaluru or Hyderabad",
+    added: [], removed: [], blocked: [], unresolved: [],
+  }
+  const confirmed = { keyword: "Python", city: "Bengaluru", mode: null }
+  const proposed = { ...confirmed, city: "Bengaluru or Hyderabad" }
+  const preferences = { selectedId: listing.id, snapshotId: "saved", revision: 1, confirmed }
+  const receipt = { ...routed, intent: "refine", comparison, jobs: [gapJob] }
+  const preview = { ...receipt, preferences: { ...preferences, proposed } }
+  const applied = { ...receipt, preferences: { ...preferences, confirmed: proposed, undo: confirmed } }
+  const view = render(<Composer id="abc" disabled={false} latest={preview} />, { wrapper })
+  const field = view.getByRole("textbox") as HTMLInputElement
+  await act(async () => {
+    fireEvent.click(view.getByRole("button", { name: "Apply that change" }))
+  })
+  expect(field.value).toBe("Apply that change")
+  fireEvent.change(field, { target: { value: "Show me what changed" } })
+  view.rerender(<Composer id="abc" disabled={false} latest={applied} />)
+  expect(field.value).toBe("Show me what changed")
+  expect(view.queryByRole("group", { name: "Suggested questions" })).toBeNull()
+  fireEvent.change(field, { target: { value: "" } })
+  await act(async () => {
+    fireEvent.click(view.getByRole("button", { name: "Undo that change" }))
+  })
+  expect(field.value).toBe("Undo that change")
+  expect(sent).toEqual([])
 })
 
 test("the first suggested question is a focused editable draft with no network side effect", async () => {

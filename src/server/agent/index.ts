@@ -103,6 +103,49 @@ const direct = (text: string, hasShortlist: boolean, previous: string) => {
     return "program"
   if (jobs && searching) return "search"
   if (roleDefinition(text)) return "program"
+  // A question about a career path is different from an instruction to
+  // look up listings. Keep bare role titles and filter commands actionable.
+  const question =
+    /\b(?:where|which|who|why|how|what|when|can|could|will|do|does|is|should|would|are)\b/i.test(
+      text,
+    )
+  const guidance =
+    /\b(?:career|roadmap|advise|advice|suggest\w*|recommend\w*|target\w*|bec[oa]m\w*|portfolio|interviews?|open[- ]source)\b/i.test(
+      text,
+    )
+  const activeProgram =
+    /\b(?:alumnx|accelerator|program|course|mentorship|talent hunt|workshop|curriculum)\b/i.test(
+      previous,
+    )
+  if (
+    question &&
+    !searching &&
+    !/\b(?:this|that|these|those|first|second|third) (?:one|role|job|listing)s?\b/i.test(
+      text,
+    )
+  ) {
+    if (
+      guidance &&
+      /\b(?:fde|alumnx|graduates?|student|engineer|portfolio|career)\b/i.test(
+        text,
+      ) &&
+      !/\b(?:openings?|vacancies|jobs|roles|hiring)\b/i.test(text)
+    )
+      return "program"
+    if (
+      activeProgram &&
+      !hasShortlist &&
+      !jobs &&
+      !filter &&
+      !/\b(?:resume|résumé|cv|salary|hiring|openings?|remote|office|hybrid|developer jobs|employer)\b/i.test(
+        text,
+      ) &&
+      /\b(?:hours?|times?|debug\w*|help|sessions?|support|channels?|mentors?|mentoring|projects?|study|equipment|schedule|repository|repo|github|participat\w*|eligib\w*|registration|submit\w*|apply|fees?|cost|prices?|tuition|placements?|videos?)\b/i.test(
+        text,
+      )
+    )
+      return "program"
+  }
   if (!hasShortlist && lessonFollowUp(text, previous)) return "program"
   if (
     /\b(?:vijender|pochampally|founder|alumnus|alumni|learner|graduate|student)\b/i.test(

@@ -12,13 +12,39 @@ const schema = z.object({
 type Message = z.infer<typeof schema> & { requestId: string }
 
 const promptsFor = (latest?: Turn) => {
-  if (!latest) return ["What is an FDE?", "What programs do you offer?"]
+  if (!latest)
+    return [
+      "What is an FDE?",
+      "What programs do you offer?",
+      "Find Python jobs",
+    ]
+  if (latest.status !== "completed") return []
+  const {
+    intent,
+    profile,
+    jobs,
+    snapshot,
+    comparison,
+    preferences,
+    gapReport,
+  } = latest
+  if (intent === "profile" && profile?.skills.length)
+    return [`Find ${profile.skills[0].value} jobs`]
+  const refinement = intent === "refine" && comparison && preferences
+  if (refinement) {
+    if ("proposed" in preferences && preferences.proposed)
+      return ["Apply that change"]
+    if ("undo" in preferences && preferences.undo) return ["Undo that change"]
+  }
+  if (jobs && ((intent === "search" && snapshot) || refinement))
+    return [jobs.length ? "What skills am I missing?" : "Refresh jobs"]
   if (
-    latest.intent !== "program" ||
-    latest.status !== "completed" ||
-    !latest.citations?.length
+    intent === "learning" &&
+    gapReport?.gaps.length &&
+    !("knowledgeStatus" in latest)
   )
-    return []
+    return ["Does Alumnx teach them?"]
+  if (intent !== "program" || !latest.citations?.length) return []
   const evidence = latest.citations
     .map((citation) => citation.excerpt)
     .join("\n")
