@@ -56,6 +56,8 @@ rtk proxy env JOBS_EVAL_REPORT=1 bun test tests/jobs-benchmark.test.ts
 rtk proxy node --test tests/profile/upload-runtime.ts
 rtk bun tests/eval/capacity.ts --quota-probe
 rtk bun tests/eval/capacity.ts --bursts
+rtk bun tests/eval/ceilings.ts
+rtk bun tests/eval/recovery.ts
 rtk bun tests/eval/capacity.ts --hour
 ```
 
@@ -73,6 +75,18 @@ Two overlapping runs used separate processes and disposable schemas. Each schedu
 On the second run, the oldest pending assessment was 36 seconds old. Two of seven were eligible. The worker averaged 9.9 assessments per minute during traffic. After the last voting window closed, two remained. One 15-second polling interval later all 600 were evaluated, with zero pending, running or unknown. The fictional cost was $0.324.
 
 In the second run, synchronized bursts of 30 and 50 admitted eight each. The other 22 and 42 received HTTP 429 and retry guidance within 44 ms and 23 ms respectively. Holding all eight database connections produced HTTP 503 in 502 ms without dispatch. Another owner received 404 and the legitimate owner recovered. Separate integration tests exercise row lock timeout and deadline fencing. A host must also enforce transport timeouts for stalled body uploads. These local timings exclude external provider latency and public network overhead.
+
+## Resource limits and fault recovery
+
+The [overlapping limits probe](../tests/eval/ceilings.ts) holds eight real SQL connections, four simulated MCP transports and six simulated model calls including one background assessment while starting two isolated PDF readers. The next model request, second simultaneous sentiment request, fifth portal search and third PDF reader were rejected. Both admitted readers extracted Python. The extra SQL checkout timed out. A separate handler run with all eight clients held returned 503 in 502 ms, with retry guidance and zero dispatches.
+
+A simulated portal 429 with a one-second retry interval blocked a second client before dispatch. A request at 1,052 ms succeeded. With just the résumé search stalled, the application aborted it after 5,003 ms and preserved the keyword result and a partial-coverage warning. The model transport tests also exercise a simulated 429 and 503, including cooldown and prevention of duplicate spend.
+
+The [real-time recovery probe](../tests/eval/recovery.ts) takes about a minute. Deliberately stalled coordinators returned HTTP 409 after 12,002 ms for chat and 25,002 ms for a PDF. Their late replies did not advance either conversation. These are application handler measurements with normal timer jitter.
+
+Six unvoted replies aged through the 30-second voting window. A child worker exited after durably reserving its first model call and before returning a receipt. At restart, the oldest pending item was 30.22 seconds old. A fresh process waited for the 30-second lease to expire. By its second scheduled poll, it had classified all five remaining replies. The parent observed completion in 30.149 seconds including process startup and sampling, or 9.95 evaluations per minute including the lease wait. The unfinished call stayed unknown and was never replayed. Six distinct turns produced six attempts. The five known simulated charges totaled $0.000460. No amount is assumed for the lost receipt.
+
+These probes use a dedicated test database, simulated services and real local file workers. They establish behavior for one process and a replacement worker. Public host limits, sustained provider throughput and cross-replica budgets require separate validation.
 
 ## Questions for Alumnx
 

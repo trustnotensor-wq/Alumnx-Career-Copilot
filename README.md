@@ -81,6 +81,12 @@ rtk bun tests/eval/capacity.ts --bursts
 
 For the separate one-hour exercise use `rtk bun tests/eval/capacity.ts --hour` with a disposable test database. The capacity runner simulates external services. A compressed run cannot establish live provider capacity.
 
+## Partner API and reviews
+
+[Messaging integration](docs/whatsapp-api.md) · [OpenAPI](docs/openapi.yaml) · [Accessibility](docs/accessibility.md) · [Security](docs/security.md)
+
+The optional integration uses a separate server-only `COPILOT_API_KEY`. Without it, partner requests are denied. The chat and reviewer dashboard do not need this key.
+
 ## Design notes
 
 - [Retrieval and evidence](docs/adr/0001-retrieval-and-evidence.md) explains chunk boundaries, revision-pinned citations and abstention.

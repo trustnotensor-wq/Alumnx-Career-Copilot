@@ -31,8 +31,8 @@ export const Conversations = ({data}:{data:Report}) => (
     <h2 className="py-5 text-xl font-semibold">Conversations · {data.conversations.length}</h2>
     {!data.count && <p className="pb-6">No turns recorded yet.</p>}
     {data.conversations.map(chat=>(
-      <details key={chat.code} className="border-t border-stone-200 py-4">
-        <summary className="cursor-pointer">
+      <details key={chat.code} className="border-t border-stone-200 py-1">
+        <summary className="min-h-11 cursor-pointer py-3">
           <span className="float-right text-xs text-slate-600">{chat.turns.length} turns</span>
           <span className="font-mono text-sm text-teal-800">{chat.code}</span>
           <span className="ml-3 text-sm">Latest · {chat.turns[0].category}</span>

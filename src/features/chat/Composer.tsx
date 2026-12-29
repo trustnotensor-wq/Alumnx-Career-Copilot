@@ -10,17 +10,17 @@ export const Composer = ({
   disabled: boolean
 }) => {
   const resume = useResume(id)
-  const { field, submit, sending, error } = useComposer(
+  const { field, invalid, submit, sending, error } = useComposer(
     id,
     disabled || resume.uploading,
   )
   return (
     <form
-      className="relative mx-auto w-full max-w-4xl px-2 pb-3 pt-2 sm:px-6"
+      className="relative mx-auto w-full max-w-4xl px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-6"
       onSubmit={submit}
     >
       {error && (
-        <p role="alert" className="mb-2 text-sm text-red-800">
+        <p id="message-error" role="alert" className="mb-2 text-sm text-red-800">
           {error}
         </p>
       )}
@@ -29,7 +29,11 @@ export const Composer = ({
           <ResumeUpload resume={resume} disabled={disabled || sending} />
         <input
           {...field}
+          id="chat-message"
           aria-label="Message"
+          aria-invalid={invalid}
+          aria-describedby={error ? "message-error" : undefined}
+          enterKeyHint="send"
           placeholder="Message"
           onFocus={resume.dismiss}
           autoComplete="off"

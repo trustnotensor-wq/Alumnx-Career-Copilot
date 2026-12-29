@@ -15,7 +15,7 @@ GEMINI_CACHED_USD_PER_MILLION=0.03
 GEMINI_DAILY_USD=2
 ```
 
-Confirm project quotas before enabling live mode. The rolling 24-hour limit applies to one running process. With this budget, background assessments stop when their next reservation would take combined spend above $1.60. Restarting the process clears its counters.
+Recheck project quotas when changing the project, tier or model. The rolling 24-hour limit applies to one running process. With this budget, background assessments stop when their next reservation would take combined spend above $1.60. Restarting the process clears its counters.
 
 ## Server configuration
 
@@ -66,4 +66,16 @@ The running application reported measured mode. Google returned the configured m
 
 Two other replies received human votes. Neither was inferred. A second session used the fictional résumé with both live job searches. Keyword and résumé tool calls took 628 and 651 ms. The agent showed one supported AI Engineer fit with an HTTPS link, held seven listings for confirmation and excluded two. Portal results change. The authenticated report contained measured activity and tool names. Neither secret, the raw query nor the tested identifiers appeared in the response. Temporary threads were deleted after verification.
 
-The local daily cap is $2. Actual account quotas and credit balance cannot be inferred from successful responses. The local limit is per process. Avoid multiple replicas without shared enforcement.
+The local daily cap is $2. Credit balance is separate from request limits. The local limit is per process. Avoid multiple replicas without shared enforcement.
+
+## Account quota verification · 30 December 2026
+
+Google AI Studio showed the alumnx project on Tier 1. The displayed masked key suffix matched the configured server key. The Gemini 3.5 Flash Lite text-output row matched all three environment limits.
+
+| Limit | Project | Configured |
+| --- | ---: | ---: |
+| Requests per minute | 4,000 | 4,000 |
+| Tokens per minute | 4,000,000 | 4,000,000 |
+| Requests per day | 150,000 | 150,000 |
+
+These limits are shared with any other consumers of the project. The $2 rolling daily cap is enforced by this app process. This check did not measure available credits, change limits or load-test Google.

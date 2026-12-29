@@ -16,7 +16,13 @@ const keyword = z.strictObject({
   topN,
 })
 const resume = z.strictObject({
-  resumeText: z.string().trim().min(1).max(64000),
+  // The shortlist sends a comma-separated projection. Canonical employment
+  // periods and degree abbreviations resemble numbers and private domains.
+  resumeText: z.string().trim().min(1).max(64000).refine((text) =>
+    text.split(",").every((part) => !containsPrivateContact(part.trim()
+      .replace(/^(?:19|20)\d\d-(?:0[1-9]|1[0-2]) – (?:19|20)\d\d-(?:0[1-9]|1[0-2])$/, "")
+      .replace(/^(?:[bm]\.(?:tech|sc|ca|ba)|ph\.d)(?= |$)/i, ""))),
+  ),
   topN,
 })
 
@@ -97,6 +103,14 @@ const search = async (
   args: unknown,
   signal: AbortSignal,
 ) => {
+  // Check each response even when the portal echoes just a credential
+  // fragment in an otherwise valid listing. Never return such a listing.
+  const target = new URL(endpoint)
+  const privateValues = new Set([
+    endpoint,
+    ...target.pathname.split("/").filter((part) => part.length >= 16),
+    ...Array.from(target.searchParams.values()).filter((part) => part.length >= 8),
+  ])
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",
@@ -132,7 +146,10 @@ const search = async (
       return
     }
     const session = response.headers.get("mcp-session-id")
-    if (session) headers["Mcp-Session-Id"] = session
+    if (session) {
+      headers["Mcp-Session-Id"] = session
+      if (session.length >= 8) privateValues.add(session)
+    }
     const payload = await readRpc(response)
     if (payload?.id !== id || payload.jsonrpc !== "2.0")
       throw new JobsError("malformed")
@@ -140,11 +157,12 @@ const search = async (
       throw new JobsError("unavailable")
     if (!payload.result) throw new JobsError("malformed")
     const body = JSON.stringify(payload.result).toLowerCase()
-    if (
-      body.includes(endpoint.toLowerCase()) ||
-      body.includes(encodeURIComponent(endpoint).toLowerCase())
-    )
-      throw new JobsError("malformed")
+    for (const secret of privateValues) {
+      if (
+        body.includes(secret.toLowerCase()) ||
+        body.includes(encodeURIComponent(secret).toLowerCase())
+      ) throw new JobsError("malformed")
+    }
     return payload.result
   }
   const hello = await post(

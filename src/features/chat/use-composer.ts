@@ -40,6 +40,7 @@ export const useComposer = (id: string, disabled = false) => {
     axios.isAxiosError(send.error) && send.error.response?.data?.error
   return {
     field: form.register("text"),
+    invalid: !!form.formState.errors.text,
     submit,
     sending: send.isPending,
     error:

@@ -5,19 +5,22 @@ import { pool } from "@/server/runtime"
 import { Overview } from "@/features/review/Overview"
 import { Conversations } from "@/features/review/Conversations"
 
+export const metadata = { title: "Reviewer dashboard · Alumnx Career Copilot" }
+
 const Dashboard = async ({
   searchParams,
 }: {
   searchParams: Promise<{ denied?: string }>
 }) => {
   const allowed = authorized((await cookies()).get(reviewerCookie)?.value)
+  const denied = !allowed && !!(await searchParams).denied
   if (!allowed)
     return (
       <main className="grid min-h-dvh place-items-center bg-[#edf3ef] px-5 text-[#153f3a]">
         <form
           method="post"
           action="/api/review"
-          className="w-full max-w-sm rounded-2xl border border-teal-900/10 bg-white p-8 shadow-sm"
+          className="min-w-0 w-full max-w-sm rounded-2xl border border-teal-900/10 bg-white p-5 shadow-sm sm:p-8"
         >
           <p className="text-sm font-medium text-teal-700">
             Alumnx Career Copilot
@@ -32,11 +35,13 @@ const Dashboard = async ({
               required
               type="password"
               autoComplete="current-password"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2"
+              aria-invalid={denied}
+              aria-describedby={denied ? "reviewer-error" : undefined}
+              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-500 px-3 py-2 text-base"
             />
           </label>
-          {(await searchParams).denied && (
-            <p role="alert" className="mt-2 text-sm text-red-700">
+          {denied && (
+            <p id="reviewer-error" role="alert" className="mt-2 text-sm text-red-700">
               Sign-in failed. Check your reviewer key.
             </p>
           )}
@@ -48,15 +53,15 @@ const Dashboard = async ({
     )
   const data = await report(pool)
   return (
-    <main className="min-h-dvh bg-[#f5f6f1] text-[#173d38]">
+    <main className="min-h-dvh [overflow-wrap:anywhere] bg-[#f5f6f1] text-[#173d38]">
       <header className="bg-[#074f46] text-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-4">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4">
           <span className="font-medium">Alumnx Career Copilot</span>
           <form action="/api/review" method="post">
             <button
               name="action"
               value="logout"
-              className="rounded-lg border border-white/50 px-3 py-2 text-sm"
+              className="min-h-11 rounded-lg border border-white/50 px-3 py-2 text-sm"
             >
               Sign out
             </button>

@@ -233,3 +233,29 @@ test("accept the Alumnx negotiated version and reject unknown protocols before t
     }
   }
 })
+
+test("contact fields cannot reach résumé transport, while canonical dates and degrees remain searchable", async () => {
+  const server = mockServer()
+  const call = createJobsClient(endpoint, server)
+  for (const value of ["555 123 4567", "github.com/personal", "user@example.org"]) {
+    await expect(call("search_jobs_by_resume", {
+      resumeText: "Python, B.Tech, " + value,
+    }, deadline())).rejects.toMatchObject({ code: "denied" })
+  }
+  expect(server).not.toHaveBeenCalled()
+  await expect(call("search_jobs_by_resume", {
+    resumeText: "Node.js, B.Tech in Computer Science, Ph.D, 2021-01 – 2023-02",
+  }, deadline())).resolves.toEqual(result)
+})
+
+test("job responses cannot expose a standalone personal endpoint token or MCP session ID", async () => {
+  for (const token of ["personal-test-secret", "test-session", "private-query-value"]) {
+    const echo = mockServer((id) => Response.json({
+      jsonrpc: "2.0", id,
+      result: { jobs: [{title: "Engineer", url: "https://alumnx.com/jobs/1234?ref=" + token}] },
+    }))
+    await expect(createJobsClient(endpoint+"?key=private-query-value", echo)(
+      keyword, query, deadline(),
+    )).rejects.toMatchObject({ code: "malformed" })
+  }
+})

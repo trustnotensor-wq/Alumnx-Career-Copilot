@@ -1,3 +1,4 @@
+import { readBody } from "@/server/threads/json"
 import { createHmac, timingSafeEqual } from "node:crypto"
 
 export const reviewerCookie = "career_reviewer"
@@ -33,33 +34,16 @@ export const reviewSession = async (request: Request) => {
   const origin = request.headers.get("origin")
   if (
     !origin ||
+    request.headers.get("sec-fetch-site") === "cross-site" ||
     origin !==
       url.protocol + "//" + (request.headers.get("host") ?? url.host) ||
-    !request.headers
-      .get("content-type")
-      ?.startsWith("application/x-www-form-urlencoded")
+    request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !==
+      "application/x-www-form-urlencoded"
   )
     return new Response(null, { status: 403, headers })
-  const limit = 2048
-  const reader = request.body?.getReader()
-  if (!reader) return new Response(null, { status: 400, headers })
-  const chunks: Uint8Array[] = []
-  let size = 0
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      size += value.byteLength
-      if (size > limit) {
-        void reader.cancel().catch(() => {})
-        return new Response(null, { status: 413, headers })
-      }
-      chunks.push(value)
-    }
-  } catch {
-    return new Response(null, { status: 400, headers })
-  }
-  const form = new URLSearchParams(Buffer.concat(chunks).toString("utf8"))
+  const body = await readBody(request, 2048)
+  if (!body.ok) return new Response(null, { status: body.status, headers })
+  const form = new URLSearchParams(body.value)
   const logout = form?.get("action") === "logout"
   const supplied = form?.get("key")
   const valid =

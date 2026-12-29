@@ -44,3 +44,29 @@ test("review access rejects bad origins, oversized requests, absent keys and for
     else process.env.REVIEWER_KEY = original
   }
 })
+
+test("reviewer authentication rejects malformed media types and cross-site browser requests", async () => {
+  for (const headers of [
+    { "content-type": "application/x-www-form-urlencoded-other", "sec-fetch-site": "same-origin" },
+    { "content-type": "application/x-www-form-urlencoded", "sec-fetch-site": "cross-site" },
+  ] as const) {
+    const response = await reviewSession(new Request(origin + "/api/review", {
+      method: "POST",
+      headers: { origin, ...headers },
+      body: "action=logout",
+    }))
+    expect(response.status).toBe(403)
+    expect(response.headers.has("set-cookie")).toBeFalse()
+  }
+})
+
+test("dashboard form navigation preserves same-origin POST identity and hides external referrers", async () => {
+  const { default: config } = await import("../next.config")
+  const rules = await config.headers!()
+  const policy = rules
+    .filter(rule => ["/:path*", "/dashboard"].includes(rule.source))
+    .flatMap(rule => rule.headers)
+    .findLast(header => header.key.toLowerCase() === "referrer-policy")
+  expect(policy?.value).toBe("same-origin")
+  expect((await submit({key:"invalid"},"null")).status).toBe(403)
+})

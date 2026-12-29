@@ -51,16 +51,18 @@ const SavedTime = ({
 export const History = ({ turns, threadId }: { turns: (Turn & { rating?: Rating })[]; threadId?: string }) => (
   <div
     role="log"
+    tabIndex={0}
     aria-label="Chat history"
     className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto"
   >
     <div className="mx-auto w-full max-w-4xl shrink-0 space-y-4 p-5 text-[15px] sm:p-8">
-      {turns.map((turn) => (
+      {turns.map((turn, index) => (
         <article
           key={turn.id}
           className="flex flex-col gap-3 whitespace-pre-wrap [overflow-wrap:anywhere]"
         >
           <div className="outgoing max-w-[90%] self-end rounded-lg rounded-tr-none bg-[#d9fdd3] px-3 py-2 shadow-sm sm:max-w-[74%]">
+            <h2 className="sr-only">Your message {index + 1}</h2>
             <p>{turn.text}</p>
             <time className="mt-1 block text-right text-xs text-teal-950/65">
               {dayjs(turn.createdAt).format("D MMM · h:mm A")}
@@ -114,7 +116,7 @@ export const History = ({ turns, threadId }: { turns: (Turn & { rating?: Rating 
           </div>
         </article>
       ))}
-      <div aria-label="Conversation estimates" role="group" className="mx-auto w-fit max-w-full rounded-lg bg-white/90 px-3 pb-2 shadow-sm">
+      <div aria-label="Conversation estimates" role="group" className="mx-auto w-fit max-w-full rounded-lg [overflow-wrap:anywhere] bg-white/90 px-3 pb-2 shadow-sm">
         <Usage
           direct={turns.every(
             (turn) => turn.status === "completed" && !!turn.intent,

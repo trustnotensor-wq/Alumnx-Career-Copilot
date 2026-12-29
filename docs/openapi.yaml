@@ -1,0 +1,172 @@
+openapi: 3.0.3
+info:
+  title: Alumnx Career Copilot partner API
+  version: 1.0.0
+  description: One trusted server-side connector. Use HTTPS outside local development.
+servers:
+  - url: /api/v1
+security:
+  - bridge: []
+paths:
+  /messages:
+    post:
+      operationId: sendMessage
+      summary: Submit one text turn or replay it with the original request ID
+      parameters:
+        - $ref: '#/components/parameters/customer'
+        - $ref: '#/components/parameters/request'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [text]
+              properties:
+                text: {type: string, minLength: 1, maxLength: 4000, example: Where do you teach LangGraph?}
+      responses:
+        '200': {$ref: '#/components/responses/completed'}
+        '202': {$ref: '#/components/responses/pending'}
+        default: {$ref: '#/components/responses/error'}
+  /attachments:
+    post:
+      operationId: uploadResume
+      summary: Submit a consented PDF or Word résumé up to 5 MiB
+      parameters:
+        - $ref: '#/components/parameters/customer'
+        - $ref: '#/components/parameters/request'
+        - name: X-Resume-Type
+          in: header
+          required: true
+          schema: {type: string, enum: [pdf, doc, docx]}
+        - name: X-Resume-Consent
+          in: header
+          required: true
+          schema: {type: string, enum: ['true']}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+          application/pdf:
+            schema: {type: string, format: binary}
+          application/msword:
+            schema: {type: string, format: binary}
+          application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+            schema: {type: string, format: binary}
+      responses:
+        '200': {$ref: '#/components/responses/completed'}
+        '202': {$ref: '#/components/responses/pending'}
+        default: {$ref: '#/components/responses/error'}
+  /feedback:
+    put:
+      operationId: rateReply
+      summary: Set or replace a rating on a completed reply
+      parameters:
+        - $ref: '#/components/parameters/customer'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Vote'}
+      responses:
+        '200':
+          description: Stored rating
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Vote'}
+        default: {$ref: '#/components/responses/error'}
+  /conversation:
+    delete:
+      operationId: eraseConversation
+      summary: Erase only the identified customer's matching conversation
+      parameters:
+        - $ref: '#/components/parameters/customer'
+        - name: X-Conversation-Id
+          in: header
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '204': {description: Removed or already absent for that customer}
+        default: {$ref: '#/components/responses/error'}
+components:
+  securitySchemes:
+    bridge: {type: http, scheme: bearer}
+  parameters:
+    customer:
+      name: X-Customer-Id
+      in: header
+      required: true
+      description: Opaque UUIDv4 assigned to the verified sender
+      schema: {type: string, format: uuid}
+    request:
+      name: X-Request-Id
+      in: header
+      required: true
+      description: Persist one UUID per inbound event and reuse it for retries
+      schema: {type: string, format: uuid}
+  schemas:
+    Vote:
+      type: object
+      additionalProperties: false
+      required: [turnId, rating]
+      properties:
+        turnId: {type: string, format: uuid}
+        rating: {type: string, enum: [happy, neutral, unhappy]}
+    Reply:
+      type: object
+      required: [conversationId, turnId, status, reply, jobs, citations]
+      properties:
+        conversationId: {type: string, format: uuid}
+        turnId: {type: string, format: uuid}
+        status: {type: string, enum: [completed]}
+        reply: {type: string}
+        resumeAccepted: {type: boolean}
+        jobs:
+          type: array
+          items:
+            type: object
+            required: [title, url]
+            properties:
+              title: {type: string}
+              url: {type: string, format: uri}
+        citations:
+          type: array
+          items:
+            type: object
+            required: [id, source, revision]
+            properties:
+              id: {type: string}
+              source: {type: string, format: uri}
+              revision: {type: string}
+  responses:
+    completed:
+      description: Reply available
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Reply'}
+    pending:
+      description: Retry the same event after the specified delay
+      headers:
+        Retry-After: {schema: {type: integer}}
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status, turnId, conversationId]
+            properties:
+              status: {type: string, enum: [pending]}
+              turnId: {type: string, format: uuid}
+              conversationId: {type: string, format: uuid}
+    error:
+      description: Request rejected or unavailable. See integration guide for retry semantics.
+      headers:
+        Retry-After: {schema: {type: integer}}
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: {type: string}

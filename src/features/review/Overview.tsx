@@ -7,7 +7,7 @@ export const Costs = ({groups}:{groups:Report["usage"]}) => (
     {!groups.length && "No recorded model attempts"}
     {groups.map(group=>(
       <details key={group.label+group.total+group.tokens}>
-        <summary className="cursor-pointer">
+        <summary className="min-h-6 cursor-pointer">
           {group.label} · {group.total} · {group.tokens}
         </summary>
         {group.stages.map(s=><p className="pl-3" key={s.stage}>{s.stage} · {s.total} · {s.tokens}</p>)}
@@ -18,7 +18,7 @@ export const Costs = ({groups}:{groups:Report["usage"]}) => (
 
 const Feedback = ({title,votes}:{title:string;votes:Report["human"]}) => (
   <section className="min-w-0">
-    <h3 className="flex justify-between font-semibold">{title}<span>{votes.total}</span></h3>
+    <h3 className="flex flex-wrap justify-between gap-x-2 font-semibold">{title}<span>{votes.total}</span></h3>
     <div className="my-3 flex h-3 overflow-hidden rounded-sm bg-stone-100" aria-hidden>
       {[votes.happy,votes.neutral,votes.unhappy].map((n,i)=>(
         <span key={i} className={["bg-teal-700","bg-slate-400","bg-orange-600"][i]}
@@ -35,7 +35,7 @@ const Feedback = ({title,votes}:{title:string;votes:Report["human"]}) => (
 
 export const Overview = ({data}:{data:Report}) => (
   <>
-    <dl className="grid grid-cols-2 gap-5 border-y border-teal-900/20 py-6 sm:grid-cols-4">
+    <dl className="grid grid-cols-1 min-[22rem]:grid-cols-2 gap-5 border-y border-teal-900/20 py-6 sm:grid-cols-4">
       {[
         ["Completed replies",data.completed+" / "+data.count],
         ["Vote coverage",percent(data.human.total,data.completed)],
@@ -61,7 +61,7 @@ export const Overview = ({data}:{data:Report}) => (
         <h2 className="mb-3 text-xl font-semibold">Question types</h2>
         {data.categories.map(c=>(
           <details className="border-b border-stone-200 py-2" key={c.name}>
-            <summary className="cursor-pointer text-sm capitalize">
+            <summary className="min-h-8 cursor-pointer text-sm capitalize">
               <span className="float-right font-semibold tabular-nums">{c.count}</span>{c.name}
               <span className="mt-1 block h-1 bg-teal-600" style={{width:percent(c.count,data.count)}}/>
             </summary>

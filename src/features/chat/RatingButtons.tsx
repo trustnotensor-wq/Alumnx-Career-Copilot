@@ -15,16 +15,17 @@ export const RatingButtons = ({
       <div
         role="group"
         aria-label="Rate this reply"
+        aria-busy={isPending}
         className="flex flex-wrap gap-1"
       >
         {(Object.keys(labels) as Rating[]).map((value) => (
           <button
             type="button"
             key={value}
-            disabled={isPending}
+            aria-disabled={isPending}
             aria-pressed={rating === value}
-            onClick={() => mutate(value)}
-            className="rounded-full border border-stone-200 px-2.5 py-2 text-teal-900 hover:bg-teal-50 aria-pressed:border-teal-800 aria-pressed:bg-teal-800 aria-pressed:text-white"
+            onClick={isPending ? undefined : () => mutate(value)}
+            className="min-h-11 rounded-full border border-stone-400 px-2 py-2 aria-pressed:underline aria-pressed:underline-offset-2 text-teal-900 hover:bg-teal-50 aria-pressed:border-teal-800 aria-pressed:bg-teal-800 aria-pressed:text-white"
           >
             {labels[value]}
           </button>

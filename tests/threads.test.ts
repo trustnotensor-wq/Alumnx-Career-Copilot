@@ -1345,13 +1345,15 @@ test("chat intake time is deducted before dispatch", async () => {
     return "Late"
   }, 60)
   const request = new Request("http://localhost/api/threads" + path + "/turns", {
-    method: "POST", headers: { cookie }, body: JSON.stringify(message()),
+    method: "POST", headers: { cookie },
+    body: new ReadableStream({
+      async pull(controller) {
+        await Bun.sleep(90)
+        controller.enqueue(new TextEncoder().encode(JSON.stringify(message())))
+        controller.close()
+      },
+    }),
   })
-  const read = request.json.bind(request)
-  request.json = async () => {
-    await Bun.sleep(90)
-    return read()
-  }
   expect((await handler(request)).status).toBe(408)
   expect(calls).toBe(0)
 })
@@ -1367,4 +1369,39 @@ test("a stalled coordinator releases the response at the deadline and cannot com
   const history = await (await call(work.cookie, work.path)).json()
   expect(history.version).toBe(0)
   expect(history.turns[0]).toMatchObject({ status: "expired", reply: null })
+})
+
+test("JSON limits reject oversized messages and feedback before dispatch", async () => {
+  const { cookie, path } = await start()
+  for (const [action, length] of [["turns", 32768], ["feedback", 2048]] as const) {
+    const vote = { turnId: crypto.randomUUID(), rating: "happy" }
+    const res = await api(new Request("http://localhost/api/threads"+path+"/"+action, {
+      method: "POST",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify(action === "turns" ? message() : vote) + " ".repeat(length),
+    }))
+    expect(res.status).toBe(413)
+    expect(res.headers.get("cache-control")).toContain("no-store")
+  }
+  expect((await (await call(cookie,path)).json()).turns).toHaveLength(0)
+  expect((await call(cookie,path+"/turns","POST",message("Who founded Alumnx?"))).status).toBe(200)
+})
+
+test("bounded JSON reader cancels stalled and overlong streams, validates UTF-8", async () => {
+  const { readJson } = await import("@/server/threads/json")
+  for (const status of [408, 413] as const) {
+    let canceled = false
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('{"a":'))
+        if (status === 413) controller.enqueue(new TextEncoder().encode('"value"}'))
+      },
+      cancel() { canceled = true },
+    })
+    const req = new Request("http://localhost", { method:"POST", body })
+    expect(await readJson(req, 10, 20)).toEqual({ ok: false, status })
+    expect(canceled).toBeTrue()
+  }
+  const bad = new Request("http://localhost", { method:"POST", body:new Uint8Array([34,255,34]) })
+  expect(await readJson(bad)).toEqual({ ok:false, status:400 })
 })

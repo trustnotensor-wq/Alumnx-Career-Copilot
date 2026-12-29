@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react"
+import { useState, type ChangeEvent, type KeyboardEvent, type FocusEvent } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import type { Turn } from "@/features/chat/use-chat"
@@ -24,6 +24,23 @@ export const useResume = (id: string) => {
     setOpen(!open)
     setConsented(false)
     setError("")
+  }
+
+  const close = () => {
+    setOpen(false)
+    setConsented(false)
+    setError("")
+  }
+  const onKeyDown = (event: KeyboardEvent<HTMLFieldSetElement>) => {
+    if (event.key !== "Escape" || (!open && !error)) return
+    event.preventDefault()
+    event.currentTarget.querySelector("button")?.focus()
+    close()
+  }
+  const onBlur = ({ currentTarget, relatedTarget }: FocusEvent<HTMLFieldSetElement>) => {
+    // Native file pickers can temporarily move focus out of the document.
+    if (open && relatedTarget instanceof Node && !currentTarget.contains(relatedTarget))
+      close()
   }
 
   // Keep the file and Axios request (including any error config) out of Query caches.
@@ -73,6 +90,8 @@ export const useResume = (id: string) => {
   }
   return {
     open,
+    onKeyDown,
+    onBlur,
     toggle,
     consented,
     agree: () => setConsented(!consented),

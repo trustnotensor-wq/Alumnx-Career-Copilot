@@ -8,6 +8,9 @@ export const ResumeUpload = ({
   disabled: boolean
 }) => (
   <fieldset
+    onKeyDown={resume.onKeyDown}
+    onBlur={resume.onBlur}
+    aria-label="Résumé attachment"
     disabled={disabled || resume.uploading}
     className="min-w-0 shrink-0 text-sm"
   >
@@ -53,7 +56,7 @@ export const ResumeUpload = ({
             type="checkbox"
             checked={resume.consented}
             onChange={resume.agree}
-            className="size-4 shrink-0 accent-teal-800"
+            className="size-5 shrink-0 accent-teal-800"
           />
           I agree to this processing for one résumé and future matches.
         </label>
@@ -62,7 +65,7 @@ export const ResumeUpload = ({
             type="file"
             onChange={resume.choose}
             aria-label="Choose résumé"
-            className="block w-full file:mr-3 file:cursor-pointer file:rounded-full file:bg-[#008069] file:px-4 file:py-2 file:text-white"
+            className="block min-h-11 w-full file:min-h-11 file:mr-3 file:cursor-pointer file:rounded-full file:bg-[#008069] file:px-4 file:py-2 file:text-white"
           />
         )}
       </div>
@@ -79,7 +82,7 @@ export const ResumeUpload = ({
           type="button"
           aria-label="Dismiss attachment message"
           onClick={resume.dismiss}
-          className="grid size-8 place-items-center rounded-full text-xl text-[#54656f] hover:bg-black/5"
+          className="grid size-11 place-items-center rounded-full text-xl text-[#54656f] hover:bg-black/5"
         >
           ×
         </button>

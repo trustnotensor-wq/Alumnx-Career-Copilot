@@ -1,3 +1,4 @@
+import { readJson } from "@/server/threads/json"
 import { withUpload } from "@/server/profile/upload"
 import { createHash, randomBytes } from "node:crypto"
 import type { Pool } from "pg"
@@ -99,10 +100,12 @@ export const createThreadsApi =
       const [, id, action, ...rest] = path.split("/")
       if (!z.uuid().safeParse(id).success || rest.length) return missing()
       if (action === "feedback" && method === "POST") {
+        const body = await readJson(request, 2048)
+        if (!body.ok) return json({ error: "Invalid feedback" }, body.status)
         const vote = z.strictObject({
           turnId: z.uuid(),
           rating: z.enum(["happy", "neutral", "unhappy"]),
-        }).safeParse(await request.json().catch(() => null))
+        }).safeParse(body.value)
         if (!vote.success) return json({ error: "Invalid feedback" }, 400)
         const saved = await db.query(
           `INSERT INTO feedback(turn_id, rating)
@@ -143,9 +146,9 @@ export const createThreadsApi =
           return await withUpload(request, (requestId, attachment) =>
             dispatch({ requestId, text: "Résumé upload", attachment }),
           )
-        const input = submission.safeParse(
-          await request.json().catch(() => null),
-        )
+        const body = await readJson(request)
+        if (!body.ok) return json({ error: "Invalid message or request ID" }, body.status)
+        const input = submission.safeParse(body.value)
         if (!input.success)
           return json({ error: "Invalid message or request ID" }, 400)
         return await dispatch(input.data)
