@@ -1,15 +1,71 @@
+import type { Snapshot } from "@db/jobs/snapshot"
+import type { RankedJob } from "@/server/jobs/rank"
+import { MatchEvidence } from "@/features/job-card/MatchEvidence"
 import { isPortalLink } from "@/server/jobs/portal-link"
 import type { Listing } from "@/server/jobs/search"
 import dayjs from "dayjs"
 
-export const JobResults = ({ jobs }: { jobs: Listing[] }) => (
-  <PortalList
-    jobs={jobs.filter((job) => isPortalLink(job.url)).map(listingFacts)}
-  />
+export const JobResults = ({
+  jobs,
+  snapshot,
+}: {
+  jobs: Listing[]
+  snapshot?: Snapshot
+}) => (
+  <>
+    {snapshot && (
+      <p className="mt-2 text-xs text-stone-600">
+        Profile revision {snapshot.revision} · Snapshot{" "}
+        {dayjs(snapshot.retrievedAt).format("D MMM YYYY, h:mm A")}
+      </p>
+    )}
+    <PortalList
+      jobs={jobs.filter((job) => isPortalLink(job.url)).map(listingFacts)}
+    />
+    {snapshot &&
+      !!(
+        snapshot.uncertain.length +
+        snapshot.excluded.length +
+        snapshot.remaining.length
+      ) && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer font-semibold text-teal-900">
+            Why were others left out?
+          </summary>
+          <Omitted label="Needs confirmation" jobs={snapshot.uncertain} />
+          <Omitted label="Excluded" jobs={snapshot.excluded} />
+          {!!snapshot.remaining.length && (
+            <p>Only the three highest-ranked fits are shown.</p>
+          )}
+        </details>
+      )}
+  </>
 )
+
+const Omitted = ({ label, jobs }: { label: string; jobs: RankedJob[] }) =>
+  !jobs.length ? null : (
+    <section className="mt-3">
+      <h4 className="font-semibold">
+        {label} · {jobs.length}
+      </h4>
+      {jobs.map((job) => (
+        <div key={job.id} className="border-b border-stone-200 py-2">
+          <p className="font-medium">
+            {job.title} {job.company && "· " + job.company}
+          </p>
+          {job.concerns.map((note, i) => (
+            <p key={i} className="text-stone-600">
+              {note}
+            </p>
+          ))}
+        </div>
+      ))}
+    </section>
+  )
 
 const listingFacts = (job: Listing) => ({
   ...job,
+  ranked: "reasons" in job ? (job as RankedJob) : undefined,
   details: [job.location, job.mode, job.experience].filter(Boolean).join(" · "),
   missing: Object.entries({
     company: job.company,
@@ -39,6 +95,7 @@ const PortalList = ({ jobs }: { jobs: ReturnType<typeof listingFacts>[] }) =>
           {!!job.skills?.length && (
             <p className="mt-1">{job.skills.join(", ")}</p>
           )}
+          {job.ranked && <MatchEvidence job={job.ranked} />}
           {job.missing && (
             <p className="mt-1 text-xs text-stone-600">
               Not listed · {job.missing}

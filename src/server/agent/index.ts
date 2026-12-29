@@ -92,7 +92,7 @@ const direct = (text: string, hasShortlist: boolean) => {
     return "explain"
   if (
     searching ||
-    /^(?:[\w.+#-]+ ){0,4}(?:developer|engineer|analyst|designer|manager|scientist|architect|intern)s?[.!]?$/i.test(
+    /^(?:[\w.+#-]+ ){0,4}(?:developer|engineer|analyst|designer|manager|scientist|architect|intern)s?(?: in [\p{L} -]{2,48})?[.!]?$/iu.test(
       text.trim(),
     )
   )

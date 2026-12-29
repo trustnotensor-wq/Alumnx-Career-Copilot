@@ -171,3 +171,19 @@ test("candidate names cannot supply skills while listed Rust remains supported",
   expect(profile.skills.map((fact) => fact.value)).toEqual(["Python"])
   expect(extractResume("Skills: Rust").skills[0].value).toBe("Rust")
 })
+
+test("two cities retains stated experience without inventing dates", () => {
+  const profile = extractResume(scenario.candidate.resumeText)
+  expect(profile.experienceMonths).toBe(24)
+  expect(profile.experience).toMatchObject([
+    { excerpt: "2 years experience", startMonth: null, endMonth: null },
+  ])
+  for (const text of [
+    "Target: 5 years experience",
+    "2 years experience in Go and 3 years experience in Python",
+    "1.5 years experience",
+    "Minimum 4 years experience",
+    "2 years experience. 5 years experience.",
+  ])
+    expect(extractResume(text).experienceMonths).toBeNull()
+})

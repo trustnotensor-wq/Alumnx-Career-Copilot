@@ -1,3 +1,4 @@
+import type { Snapshot } from "@db/jobs/snapshot"
 import type { ProfileEvidence } from "@/server/profile/extract"
 import type { Listing } from "@/server/jobs/search"
 import type { Citation, KnowledgeAnswer } from "@/server/knowledge"
@@ -22,6 +23,7 @@ export type Turn = {
   profile?: ProfileEvidence & { revision: number }
   citations?: Citation[]
   jobs?: Listing[]
+  snapshot?: Snapshot
   examined?: KnowledgeAnswer["examined"]
   attempts?: Attempt[]
   createdAt: string

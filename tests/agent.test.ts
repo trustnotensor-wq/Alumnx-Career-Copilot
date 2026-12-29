@@ -198,3 +198,14 @@ test("explicit career actions take precedence over program keywords", async () =
   expect((await ask("Does Alumnx guarantee a job?")).intent).toBe("program")
   expect(invoke).not.toHaveBeenCalled()
 })
+
+test("a bare role with a city is a search, a city alone stays a filter", async () => {
+  const { invoke, tools } = fixture()
+  const search = await routeTurn(
+    { text: "AI Engineer in Bengaluru only", recent: [] },
+    invoke,
+    tools,
+  )
+  expect(search.intent).toBe("search")
+  expect(invoke).not.toHaveBeenCalled()
+})

@@ -1,4 +1,6 @@
 export type RoleQuery = {
+  preferredCity?: string
+  preferredMode?: string
   keyword: string
   city: string | null
   mode: "remote" | "office" | "hybrid" | null
@@ -15,6 +17,25 @@ export const roleQuery = (text: string): RoleQuery | null => {
     )
   )
     return null
+  const [target, preference, extra] = text.split(/,?\s+preferably\s+/i)
+  if (
+    extra !== undefined ||
+    /\b(and|prefer|preferred|preferably|must|minimum|above|below|within|excluding)\b/i.test(
+      target,
+    )
+  )
+    return null
+  if (preference !== undefined) {
+    const query = roleQuery(target)
+    if (!query) return null
+    const place = preference.match(/^in ([\p{L} -]{2,48})[.!?]?$/iu)
+    if (place && !query.city && !workMode.test(place[1]))
+      return { ...query, preferredCity: place[1] }
+    const mode = preference.match(/^(remote|hybrid|office)[.!?]?$/i)
+    return mode && !query.mode
+      ? { ...query, preferredMode: mode[1].toLowerCase() }
+      : null
+  }
   const requested = text.match(workMode)?.[1].toLowerCase()
   const mode = !requested
     ? null
@@ -57,4 +78,16 @@ export const roleQuery = (text: string): RoleQuery | null => {
   )
     return null
   return { keyword, city, mode }
+}
+
+export const resolveQuery = (text: string, previous: RoleQuery | null) => {
+  if (/^refresh(?: (?:my )?(?:jobs|search|results))?[.!]?$/i.test(text.trim()))
+    return previous
+  const query = roleQuery(text)
+  if (!query) return null
+  return {
+    ...query,
+    city: query.city ?? previous?.city ?? null,
+    mode: query.mode ?? previous?.mode ?? null,
+  }
 }

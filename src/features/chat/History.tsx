@@ -42,7 +42,7 @@ export const History = ({ turns }: { turns: Turn[] }) => (
                   : outcomes[turn.status])}
             </p>
             {turn.profile && <ProfileEvidenceCard profile={turn.profile} />}
-            {turn.jobs && <JobResults jobs={turn.jobs} />}
+            {turn.jobs && <JobResults jobs={turn.jobs} snapshot={turn.snapshot} />}
             {turn.examined && (
               <p className="mt-2 text-xs text-stone-600">
                 Checked {turn.examined.reviewed} revision ·{" "}

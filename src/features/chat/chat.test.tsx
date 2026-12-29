@@ -726,3 +726,46 @@ test("in-flight upload shows progress and blocks message dispatch until the read
     (view.getByRole("button", { name: "Send" }) as HTMLButtonElement).disabled,
   ).toBe(false)
 })
+
+test("shortlist opens exact résumé evidence and keeps near misses out of job links", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const job = {
+    ...listing,
+    checks: ["Pass · Bengaluru"],
+    concerns: ["Unverified · pytest"],
+    reasons: [
+      {
+        field: "skills" as const,
+        value: "Python",
+        fact: { value: "Python", excerpt: "Built Python", start: 6, end: 12 },
+      },
+    ],
+  }
+  const snapshot = {
+    revision: 2,
+    retrievedAt: listing.retrievedAt,
+    coverage: "Both",
+    remaining: [],
+    uncertain: [
+      { ...job, id: "other", title: "AI Engineer", concerns: ["Confirm city"] },
+    ],
+    excluded: [],
+  }
+  const view = render(
+    <History turns={[{ ...routed, jobs: [job], snapshot }]} />,
+  )
+  expect(view.getByText("Why it fits")).toBeTruthy()
+  expect(view.getByText("The catch")).toBeTruthy()
+  expect(view.getAllByRole("link")).toHaveLength(1)
+  const button = view.getByRole("button", { name: /Python/ })
+  fireEvent.focus(button)
+  expect(view.getByRole("status").textContent).toContain("Built Python")
+  expect(view.getByRole("status").querySelector("mark")?.textContent).toBe(
+    "Python",
+  )
+  expect(
+    view.getByText("Why were others left out?").closest("details")?.open,
+  ).toBe(false)
+  expect(view.getByText(/Confirm city/)).toBeTruthy()
+})

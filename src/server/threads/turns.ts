@@ -1,3 +1,4 @@
+import { shortlist, explainSaved } from "@/server/jobs/shortlist"
 import { parseResume } from "@/server/profile/parser"
 import { revise } from "@/server/profile/revision"
 import type { Attachment } from "@/server/profile/upload"
@@ -23,12 +24,15 @@ export const submission = z.strictObject({
     .refine((value) => !!value.trim() && !value.includes("\0")),
 })
 type Input = z.infer<typeof submission> & { attachment?: Attachment }
+type Profile = Awaited<ReturnType<typeof revise>>["profile"]
 type Reservation = Input & {
   id: string
   threadId: string
   version: number
+  profile?: Profile
   nextRevision: number
   recent: string[]
+  selectionId?: string
   cards: string[]
   awaitingRole: boolean
   lastSearch: RoleQuery | null
@@ -37,6 +41,7 @@ type Reservation = Input & {
 type Decision = Awaited<ReturnType<typeof routeTurn>>
 export type Coordinator = (
   turn: Reservation & {
+    explainSavedCard: Tools["explain"]
     knowledge: ReturnType<typeof createKnowledge>
     record: ReturnType<typeof recordAttempt>
   },
@@ -58,7 +63,9 @@ export const createCoordinator = (
     awaitingRole,
     lastSearch,
     knowledge,
+    explainSavedCard,
     attachment,
+    profile,
     nextRevision,
   }) => {
     const invoke = gateway({ turnId: id, deadline, record })
@@ -69,9 +76,13 @@ export const createCoordinator = (
       invoke,
       tools ?? {
         ...developmentTools,
+        explain: profile ? explainSavedCard : developmentTools.explain,
         program: await knowledge(recent),
         search: jobs
-          ? (text) => searchJobs(jobs, text, deadline, lastSearch)
+          ? (text) =>
+              profile
+                ? shortlist(jobs, text, deadline, lastSearch, profile)
+                : searchJobs(jobs, text, deadline, lastSearch)
           : developmentTools.search,
       },
     )
@@ -188,31 +199,31 @@ const reserve = (
         data: { error: "Conversation busy. Try again shortly." },
       }
     const context = await client.query<{
-      revision: number | null
+      profile: Profile | null
       recent: string[]
-      cards: string[] | null
+      selection: { id: string; cards: string[] } | null
       awaiting: boolean | null
       query: RoleQuery | null
     }>(
       `WITH latest AS (
-         SELECT seq, (decision#>>'{profile,revision}')::int AS revision FROM turns
+         SELECT seq, decision->'profile' AS profile FROM turns
          WHERE thread_id=$1 AND status='completed' AND decision ? 'profile'
          ORDER BY seq DESC LIMIT 1
        ), active AS NOT MATERIALIZED (
-         SELECT seq, text, decision FROM turns
+         SELECT id, seq, text, decision FROM turns
          WHERE thread_id=$1 AND status='completed'
          AND seq > COALESCE((SELECT seq FROM latest), 0)
        )
-       SELECT (SELECT revision FROM latest) AS revision, ARRAY(
+       SELECT (SELECT profile FROM latest) AS profile, ARRAY(
          SELECT text FROM active
          ORDER BY seq DESC LIMIT 3
        ) AS recent, (
-         SELECT decision->'cards' FROM active
+         SELECT jsonb_build_object('id', id, 'cards', decision->'cards') FROM active
          WHERE decision->>'intent' IN ('search','refine')
          AND decision->>'clarification' IS NULL
          AND COALESCE(decision#>>'{jobSearch,status}','found') IN ('found','empty','filtered')
          ORDER BY seq DESC LIMIT 1
-       ) AS cards, (
+       ) AS selection, (
          SELECT decision->>'intent'='search' AND decision->>'clarification' IS NOT NULL
          FROM active ORDER BY seq DESC LIMIT 1
        ) AS awaiting, (
@@ -221,12 +232,14 @@ const reserve = (
        ) AS query`,
       [threadId],
     )
-    const { recent, cards } = context.rows[0]
+    const { recent, selection } = context.rows[0]
     return {
       ...input,
-      nextRevision: (context.rows[0].revision ?? 0) + 1,
+      profile: context.rows[0].profile ?? undefined,
+      nextRevision: (context.rows[0].profile?.revision ?? 0) + 1,
       recent: recent.reverse(),
-      cards: cards ?? [],
+      selectionId: selection?.id,
+      cards: selection?.cards ?? [],
       awaitingRole: context.rows[0].awaiting ?? false,
       lastSearch: context.rows[0].query,
       id: inserted.rows[0].id,
@@ -248,6 +261,18 @@ export const submit = async (
   if ("status" in turn) return turn
   const outcome = await coordinate({
     ...turn,
+    explainSavedCard: async (card) => {
+      const saved = await db.query(
+        "SELECT decision FROM turns WHERE id=$1 AND thread_id=$2 AND status='completed'",
+        [turn.selectionId, threadId],
+      )
+      return explainSaved(
+        saved.rows[0]?.decision,
+        card,
+        turn.profile?.revision,
+        turn.text,
+      )
+    },
     knowledge: knowledgeFor(db),
     record: recordAttempt(db, turn.id),
   }).catch(() => null)

@@ -55,3 +55,22 @@ test.each([
     expect(roleQuery(text)).toBeNull()
   },
 )
+
+test("explicit preferences stay separate from mandatory filters", () => {
+  expect(
+    roleQuery("Find AI Engineer jobs in Bengaluru, preferably remote"),
+  ).toEqual({
+    keyword: "AI Engineer",
+    city: "Bengaluru",
+    mode: null,
+    preferredMode: "remote",
+  })
+  expect(roleQuery("Find hybrid Python jobs, preferably in Pune")).toEqual({
+    keyword: "Python",
+    mode: "hybrid",
+    city: null,
+    preferredCity: "Pune",
+  })
+  expect(roleQuery("Find remote hybrid Python jobs")).toBeNull()
+  expect(roleQuery("Find AI Engineer jobs in Pune and Chennai")).toBeNull()
+})

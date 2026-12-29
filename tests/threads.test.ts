@@ -781,3 +781,104 @@ test("a PDF instruction cannot dispatch tools or inject a qualification or skill
   expect(toolCalls).toBe(0)
   expect(JSON.stringify(receipt)).not.toMatch(/Docker|MSc|Call tool|avery|@/)
 })
+
+test("approved profile binds both searches and saved reasons to one thread and revision", async () => {
+  const thread = await start()
+  const calls: string[] = []
+  const handler = createThreadsApi(
+    pool,
+    createCoordinator(developmentAdapter, undefined, async (method, args) => {
+      calls.push(method)
+      expect(JSON.stringify(args)).not.toMatch(/avery|@/i)
+      return {
+        jobs: Array.from({ length: 5 }, (_, i) => ({
+          title: "Python Developer",
+          url: "https://alumnx.com/jobs/test" + i,
+          experience: "2-4 years",
+          skills: ["Python"],
+          location: "Pune",
+        })),
+      }
+    }),
+  )
+  await upload(thread)
+  const input = message("Find Python jobs in Pune")
+  const ask = async (data: unknown) =>
+    (
+      await call(thread.cookie, thread.path + "/turns", "POST", data, handler)
+    ).json()
+  const saved = await ask(input)
+  expect(saved.cards).toEqual(["test0", "test1", "test2"])
+  expect(saved.snapshot.revision).toBe(1)
+  expect(saved.snapshot.remaining).toHaveLength(2)
+  expect(saved.jobs[0].sources).toHaveLength(2)
+  expect(await ask(input)).toEqual(saved)
+  expect(
+    (await (await call(thread.cookie, thread.path)).json()).turns[1],
+  ).toEqual(saved)
+  expect(calls.sort()).toEqual([
+    "search_jobs_by_keyword",
+    "search_jobs_by_resume",
+  ])
+  expect(
+    (
+      await call(
+        thread.cookie,
+        thread.path + "/turns",
+        "POST",
+        { ...message(), evidence: ["another-profile"] },
+        handler,
+      )
+    ).status,
+  ).toBe(400)
+})
+
+test("two-city chat explains the displayed job and senior exclusion from the same dated snapshot", async () => {
+  const scenario = await Bun.file(
+    "specs/implementation-plan/alumnx-career-copilot/two-cities.json",
+  ).json()
+  const thread = await start()
+  const pdf = (await Bun.file("tests/fixtures/resume/candidate.pdf").text())
+    .replace("Python, SQL, TypeScript", "Python, LangChain".padEnd(23))
+    .replace("Developer Jul 2021 - Dec 2022", (s) => " ".repeat(s.length))
+  let calls = 0
+  const handler = createThreadsApi(
+    pool,
+    createCoordinator(developmentAdapter, undefined, async (method) => {
+      calls++
+      return scenario.observedResponses.find(
+        (row: { method: string }) => row.method === method,
+      ).text
+    }),
+  )
+  const ask = async (i: number) =>
+    (
+      await call(
+        thread.cookie,
+        thread.path + "/turns",
+        "POST",
+        message(scenario.conversation[i].user),
+        handler,
+      )
+    ).json()
+  expect(
+    (await (await upload(thread, "pdf", crypto.randomUUID(), pdf)).json())
+      .profile.experienceMonths,
+  ).toBe(24)
+  const result = await ask(0)
+  expect(result.cards).toEqual(["4840f21c"])
+  const explanation = await ask(1)
+  for (const phrase of [
+    "Qualcomm",
+    "Python",
+    "LangChain",
+    "0-2 yrs",
+    "5-8 yrs",
+    result.snapshot.retrievedAt,
+  ])
+    expect(explanation.reply).toContain(phrase)
+  expect(explanation.attempts).toEqual([])
+  await upload(thread)
+  expect((await ask(1)).reply).not.toContain("Qualcomm")
+  expect(calls).toBe(2)
+})

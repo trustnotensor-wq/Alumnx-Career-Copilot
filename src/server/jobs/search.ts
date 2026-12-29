@@ -1,5 +1,5 @@
 import { applyConstraints } from "@/server/jobs/constraints"
-import { roleQuery, type RoleQuery } from "@/server/jobs/query"
+import { resolveQuery, type RoleQuery } from "@/server/jobs/query"
 import { normalizeJobs, type Job } from "@/server/jobs/normalize"
 import { JobsError, type createJobsClient } from "@/server/jobs/mcp"
 
@@ -31,11 +31,7 @@ export const searchJobs = async (
   deadline: number,
   lastSearch: RoleQuery | null = null,
 ): Promise<SearchResult> => {
-  const query = /^refresh(?: (?:my )?(?:jobs|search|results))?[.!]?$/i.test(
-    text.trim(),
-  )
-    ? lastSearch
-    : roleQuery(text)
+  const query = resolveQuery(text, lastSearch)
   if (!query) {
     const reply =
       "Which role or skill should I look for? Try “AI Engineer” or “Python”."

@@ -12,7 +12,7 @@ type Period = Fact & { startMonth: string; endMonth: string }
 export type ProfileEvidence = {
   skills: Fact[]
   qualifications: Fact[]
-  experience: Period[]
+  experience: (Period | (Fact & { startMonth: null; endMonth: null }))[]
   experienceMonths: number | null
 }
 
@@ -67,6 +67,11 @@ vocabulary.set("retrieval augmented generation", "RAG")
 vocabulary.set("postgres", "PostgreSQL")
 vocabulary.set("nodejs", "Node.js")
 vocabulary.set("llms", "LLM")
+export const skillKey = (text: string) => {
+  const key = text.trim().toLowerCase()
+  return vocabulary.get(key)?.toLowerCase() ?? key
+}
+
 const skillPattern = new RegExp(
   String.raw`(?<![\w.])(?:${Array.from(vocabulary.keys(), RegExp.escape).join("|")})(?!\w)`,
   "gi",
@@ -221,6 +226,29 @@ const employment = (lines: string[], current: number) => {
     const last = monthIndex(endMonth)
     total += Math.max(0, last - first + 1)
     through = Math.max(through, last)
+  }
+  if (!experience.length) {
+    // Only accept a single standalone total. Never add it to dated periods.
+    const stated = lines.flatMap((line) =>
+      line
+        .split(/[|]|[.]\s+/)
+        .map((part) => part.trim())
+        .filter((part) =>
+          /^(?:total )?\d{1,2} years? (?:of )?experience\b/i.test(part),
+        ),
+    )
+    const match =
+      stated.length === 1 &&
+      stated[0].match(
+        /^((?:total )?(\d{1,2}) years? (?:of )?experience)(?: as (?:an? )?[a-z ]+)?[.]?$/i,
+      )
+    if (match && Number(match[2]) > 0)
+      return {
+        experience: [
+          { ...fact(match[1], match[1]), startMonth: null, endMonth: null },
+        ],
+        experienceMonths: Number(match[2]) * 12,
+      }
   }
   return { experience, experienceMonths: total || null }
 }
