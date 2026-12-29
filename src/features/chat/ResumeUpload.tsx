@@ -39,7 +39,7 @@ export const ResumeUpload = ({
       <div className="absolute inset-x-3 bottom-full z-20 mb-2 max-h-[55dvh] max-w-sm space-y-3 overflow-y-auto rounded-2xl rounded-bl-sm bg-white p-4 text-[#3b4a54] shadow-lg">
         <p className="font-semibold text-[#111b21]">Attach a file</p>
         <p>
-          Choose a fictional résumé in PDF, DOC or DOCX format up to 5 MiB.
+          Choose a fictional résumé in PDF, DOC or DOCX format up to {resume.limitMiB} MiB.
           Selecting a supported file uploads it immediately. Other files stop here.
           We keep only profile facts and short supporting
           excerpts in this chat. We discard the file, full text and contact

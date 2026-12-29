@@ -54,6 +54,25 @@ const start = async () => {
   return { cookie, path: "/" + (await response.json()).id }
 }
 
+test("new and returning guests see the deployment's résumé upload limit", async () => {
+  const original = process.env.VERCEL
+  try {
+    for (const [hosted, bytes] of [
+      ["1", "4194304"],
+      ["0", "5242880"],
+    ]) {
+      process.env.VERCEL = hosted
+      const first = await call()
+      const cookie = first.headers.get("set-cookie")!.split(";")[0]
+      expect(first.headers.get("x-resume-max-bytes")).toBe(bytes)
+      expect((await call(cookie)).headers.get("x-resume-max-bytes")).toBe(bytes)
+    }
+  } finally {
+    if (original === undefined) delete process.env.VERCEL
+    else process.env.VERCEL = original
+  }
+})
+
 test("valid guest cookie restores only owned conversations across handlers", async () => {
   const { cookie, path } = await start()
   const other = await guest()
@@ -75,6 +94,41 @@ const message = (text = "Which Python roles are in Bengaluru?") => ({
   requestId: crypto.randomUUID(),
   text,
 })
+test("large history streams ordered receipts in bounded chunks without splitting Unicode", async () => {
+  const { cookie, path } = await start()
+  const reply = "Résumé 📄".repeat(160_000)
+  const handle = createThreadsApi(pool, async () => reply)
+  const turns = []
+  for (const text of ["Python", "Java", "Go"]) {
+    const result = await call(
+      cookie,
+      path + "/turns",
+      "POST",
+      message(text),
+      handle,
+    )
+    turns.push(await result.json())
+  }
+  expect((await call(await guest(), path)).status).toBe(404)
+  const response = await call(cookie, path)
+  expect(response.headers.get("cache-control")).toBe("private, no-store")
+  expect(response.headers.get("content-type")).toContain("application/json")
+  expect(response.headers.has("content-length")).toBe(false)
+  const reader = response.body!.getReader()
+  const decoder = new TextDecoder("utf-8", { fatal: true })
+  let body = ""
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    expect(value.byteLength).toBeLessThanOrEqual(64 * 1024)
+    size += value.byteLength
+    body += decoder.decode(value)
+  }
+  expect(size).toBeGreaterThan(5 * 1024 * 1024)
+  expect(JSON.parse(body)).toEqual({ id: path.slice(1), version: 3, turns })
+})
+
 test("retries replay one development receipt and ordered history survives reconnect", async () => {
   const { cookie, path } = await start()
   const input = message()
@@ -1224,20 +1278,32 @@ test("switching chats and revising a résumé cannot transfer a selected job or 
 })
 
 test("feedback is editable, bound to the owner and does not mutate the search", async () => {
-  const {cookie,path}=await start()
-  const initial=await (await call(cookie,path+"/turns","POST",message("Who founded Alumnx?"))).json()
-  const vote=(sender:string,rating:string)=>call(sender,path+"/feedback","POST",{turnId:initial.id,rating})
-  expect((await vote(await guest(),"happy")).status).toBe(404)
-  expect((await vote(cookie,"other")).status).toBe(400)
-  for(const rating of ["happy","neutral","unhappy"]) {
-    expect((await vote(cookie,rating)).status).toBe(200)
-    const history=await (await call(cookie,path)).json()
+  const { cookie, path } = await start()
+  const initial = await (
+    await call(cookie, path + "/turns", "POST", message("Who founded Alumnx?"))
+  ).json()
+  const vote = (sender: string, rating: string) =>
+    call(sender, path + "/feedback", "POST", { turnId: initial.id, rating })
+  expect((await vote(await guest(), "happy")).status).toBe(404)
+  expect((await vote(cookie, "other")).status).toBe(400)
+  for (const rating of ["happy", "neutral", "unhappy"]) {
+    expect((await vote(cookie, rating)).status).toBe(200)
+    const history = await (await call(cookie, path)).json()
     expect(history.version).toBe(1)
-    expect(history.turns).toEqual([{...initial,rating}])
+    expect(history.turns).toEqual([{ ...initial, rating }])
   }
-  expect((await pool.query("SELECT status FROM sentiment WHERE turn_id=$1",[initial.id])).rows).toEqual([{status:"voted"}])
-  await call(cookie,path,"DELETE")
-  expect((await pool.query("SELECT * FROM feedback WHERE turn_id=$1",[initial.id])).rowCount).toBe(0)
+  expect(
+    (
+      await pool.query("SELECT status FROM sentiment WHERE turn_id=$1", [
+        initial.id,
+      ])
+    ).rows,
+  ).toEqual([{ status: "voted" }])
+  await call(cookie, path, "DELETE")
+  expect(
+    (await pool.query("SELECT * FROM feedback WHERE turn_id=$1", [initial.id]))
+      .rowCount,
+  ).toBe(0)
 })
 
 test("model quota failure keeps the prior profile and a safe, replayable failed receipt", async () => {
@@ -1248,7 +1314,9 @@ test("model quota failure keeps the prior profile and a safe, replayable failed 
     pool,
     createCoordinator(developmentAdapter, undefined, undefined, gateway),
   )
-  const first = await (await upload(thread, "docx", crypto.randomUUID(), undefined, handler)).json()
+  const first = await (
+    await upload(thread, "docx", crypto.randomUUID(), undefined, handler)
+  ).json()
   expect(first.profile.revision).toBe(1)
   const id = crypto.randomUUID()
   const send = () => upload(thread, "docx", id, undefined, handler)
@@ -1269,19 +1337,33 @@ test("model quota failure keeps the prior profile and a safe, replayable failed 
   expect(history.turns).toEqual([first, failure])
 })
 
-test("provider selection is metered and cannot replace the verified answer with an invented section",async()=>{
-  const thread=await start()
-  const handler=createThreadsApi(pool,createCoordinator({
-    ...developmentAdapter, source:"measured",
-    generate: async ({stage})=>({
-      value:stage==="answering"?["unrelated"]:null,
-      usage:{inputTokens:10, outputTokens:2},
-    })
-  }))
-  const reply=await (await call(thread.cookie,thread.path+"/turns","POST",message("Who founded Alumnx?"),handler)).json()
+test("provider selection is metered and cannot replace the verified answer with an invented section", async () => {
+  const thread = await start()
+  const handler = createThreadsApi(
+    pool,
+    createCoordinator({
+      ...developmentAdapter,
+      source: "measured",
+      generate: async ({ stage }) => ({
+        value: stage === "answering" ? ["unrelated"] : null,
+        usage: { inputTokens: 10, outputTokens: 2 },
+      }),
+    }),
+  )
+  const reply = await (
+    await call(
+      thread.cookie,
+      thread.path + "/turns",
+      "POST",
+      message("Who founded Alumnx?"),
+      handler,
+    )
+  ).json()
   expect(reply.reply).toContain("Vijender")
   expect(reply.reply).toBe(reply.citations[0].excerpt)
-  expect(reply.attempts).toMatchObject([{stage:"answering",inputTokens:10,outputTokens:2}])
+  expect(reply.attempts).toMatchObject([
+    { stage: "answering", inputTokens: 10, outputTokens: 2 },
+  ])
 })
 
 test("a locked thread releases admission in 500ms without spending or leaving a reservation", async () => {
@@ -1296,9 +1378,14 @@ test("a locked thread releases admission in 500ms without spending or leaving a 
   const holder = await pool.connect()
   try {
     await holder.query("BEGIN")
-    await holder.query("SELECT id FROM threads WHERE id=$1 FOR UPDATE", [path.slice(1)])
+    await holder.query("SELECT id FROM threads WHERE id=$1 FOR UPDATE", [
+      path.slice(1),
+    ])
     const started = Date.now()
-    const result = await Promise.race([send(), Bun.sleep(1000).then(() => null)])
+    const result = await Promise.race([
+      send(),
+      Bun.sleep(1000).then(() => null),
+    ])
     const elapsed = Date.now() - started
     expect(result?.status).toBe(503)
     expect(result?.headers.get("retry-after")).toBe("1")
@@ -1320,11 +1407,17 @@ test("waiting for the thread lock consumes the original turn deadline", async ()
   let budget = 0
   try {
     await holder.query("BEGIN")
-    await holder.query("SELECT id FROM threads WHERE id=$1 FOR UPDATE", [path.slice(1)])
-    const handler = createThreadsApi(pool, async ({ deadline }) => {
-      budget = deadline - Date.now()
-      return "OK"
-    }, 1000)
+    await holder.query("SELECT id FROM threads WHERE id=$1 FOR UPDATE", [
+      path.slice(1),
+    ])
+    const handler = createThreadsApi(
+      pool,
+      async ({ deadline }) => {
+        budget = deadline - Date.now()
+        return "OK"
+      },
+      1000,
+    )
     const request = call(cookie, path + "/turns", "POST", message(), handler)
     await Bun.sleep(120)
     await holder.query("ROLLBACK")
@@ -1340,20 +1433,30 @@ test("waiting for the thread lock consumes the original turn deadline", async ()
 test("chat intake time is deducted before dispatch", async () => {
   const { cookie, path } = await start()
   let calls = 0
-  const handler = createThreadsApi(pool, async () => {
-    calls++
-    return "Late"
-  }, 60)
-  const request = new Request("http://localhost/api/threads" + path + "/turns", {
-    method: "POST", headers: { cookie },
-    body: new ReadableStream({
-      async pull(controller) {
-        await Bun.sleep(90)
-        controller.enqueue(new TextEncoder().encode(JSON.stringify(message())))
-        controller.close()
-      },
-    }),
-  })
+  const handler = createThreadsApi(
+    pool,
+    async () => {
+      calls++
+      return "Late"
+    },
+    60,
+  )
+  const request = new Request(
+    "http://localhost/api/threads" + path + "/turns",
+    {
+      method: "POST",
+      headers: { cookie },
+      body: new ReadableStream({
+        async pull(controller) {
+          await Bun.sleep(90)
+          controller.enqueue(
+            new TextEncoder().encode(JSON.stringify(message())),
+          )
+          controller.close()
+        },
+      }),
+    },
+  )
   expect((await handler(request)).status).toBe(408)
   expect(calls).toBe(0)
 })
@@ -1361,7 +1464,10 @@ test("chat intake time is deducted before dispatch", async () => {
 test("a stalled coordinator releases the response at the deadline and cannot commit late", async () => {
   const work = await pauseReply(70)
   try {
-    const result = await Promise.race([work.pending, Bun.sleep(400).then(() => null)])
+    const result = await Promise.race([
+      work.pending,
+      Bun.sleep(400).then(() => null),
+    ])
     expect(result?.status).toBe(409)
   } finally {
     work.release()
@@ -1373,18 +1479,34 @@ test("a stalled coordinator releases the response at the deadline and cannot com
 
 test("JSON limits reject oversized messages and feedback before dispatch", async () => {
   const { cookie, path } = await start()
-  for (const [action, length] of [["turns", 32768], ["feedback", 2048]] as const) {
+  for (const [action, length] of [
+    ["turns", 32768],
+    ["feedback", 2048],
+  ] as const) {
     const vote = { turnId: crypto.randomUUID(), rating: "happy" }
-    const res = await api(new Request("http://localhost/api/threads"+path+"/"+action, {
-      method: "POST",
-      headers: { cookie, "content-type": "application/json" },
-      body: JSON.stringify(action === "turns" ? message() : vote) + " ".repeat(length),
-    }))
+    const res = await api(
+      new Request("http://localhost/api/threads" + path + "/" + action, {
+        method: "POST",
+        headers: { cookie, "content-type": "application/json" },
+        body:
+          JSON.stringify(action === "turns" ? message() : vote) +
+          " ".repeat(length),
+      }),
+    )
     expect(res.status).toBe(413)
     expect(res.headers.get("cache-control")).toContain("no-store")
   }
-  expect((await (await call(cookie,path)).json()).turns).toHaveLength(0)
-  expect((await call(cookie,path+"/turns","POST",message("Who founded Alumnx?"))).status).toBe(200)
+  expect((await (await call(cookie, path)).json()).turns).toHaveLength(0)
+  expect(
+    (
+      await call(
+        cookie,
+        path + "/turns",
+        "POST",
+        message("Who founded Alumnx?"),
+      )
+    ).status,
+  ).toBe(200)
 })
 
 test("bounded JSON reader cancels stalled and overlong streams, validates UTF-8", async () => {
@@ -1394,14 +1516,133 @@ test("bounded JSON reader cancels stalled and overlong streams, validates UTF-8"
     const body = new ReadableStream({
       start(controller) {
         controller.enqueue(new TextEncoder().encode('{"a":'))
-        if (status === 413) controller.enqueue(new TextEncoder().encode('"value"}'))
+        if (status === 413)
+          controller.enqueue(new TextEncoder().encode('"value"}'))
       },
-      cancel() { canceled = true },
+      cancel() {
+        canceled = true
+      },
     })
-    const req = new Request("http://localhost", { method:"POST", body })
+    const req = new Request("http://localhost", { method: "POST", body })
     expect(await readJson(req, 10, 20)).toEqual({ ok: false, status })
     expect(canceled).toBeTrue()
   }
-  const bad = new Request("http://localhost", { method:"POST", body:new Uint8Array([34,255,34]) })
-  expect(await readJson(bad)).toEqual({ ok:false, status:400 })
+  const bad = new Request("http://localhost", {
+    method: "POST",
+    body: new Uint8Array([34, 255, 34]),
+  })
+  expect(await readJson(bad)).toEqual({ ok: false, status: 400 })
+})
+
+const salaryChat = async (withProfile: boolean) => {
+  const thread = await start()
+  if (withProfile) expect((await upload(thread)).status).toBe(200)
+  const calls: unknown[] = []
+  const listings = ["10-15 LPA", "10 LPA", "12 LPA", null, "16 LPA"].map(
+    (salary, index) => ({
+      id: "pay" + index,
+      title: "Data Analyst",
+      url: "https://alumnx.com/jobs/pay" + index,
+      experience: "1+ years",
+      mode: "remote",
+      skills: ["SQL"],
+      location: "Pune",
+      salary,
+    }),
+  )
+  const ask = async (text: string) => {
+    const handler = createThreadsApi(
+      pool,
+      createCoordinator(developmentAdapter, undefined, async (_, args) => {
+        calls.push(args)
+        return listings
+      }),
+    )
+    const response = await call(
+      thread.cookie,
+      thread.path + "/turns",
+      "POST",
+      message(text),
+      handler,
+    )
+    expect(response.status).toBe(200)
+    return response.json()
+  }
+  const search = await ask(
+    "Find remote Data Analyst jobs paying at least 12 LPA",
+  )
+  return { thread, ask, calls, search }
+}
+
+test("salary preview reranks the full dated pool locally across reopen, apply and undo", async () => {
+  const { thread, search, ask, calls } = await salaryChat(true)
+  expect(search.cards).toEqual(["pay2", "pay4"])
+  const preview = await ask("What if I lower the salary floor to 10 LPA?")
+  expect(preview.preferences.confirmed.salary).toBe(1200000)
+  expect(preview.preferences.proposed.salary).toBe(1000000)
+  expect(preview.cards).toEqual(["pay0", "pay1", "pay2"])
+  expect(preview.comparison.added[0]).toContain("Salary · 10-15 LPA")
+  expect(preview.comparison.unresolved[0]).toContain("Salary · unknown")
+  const loaded = await (await call(thread.cookie, thread.path)).json()
+  expect(loaded.turns.at(-1)).toEqual(preview)
+  expect((await ask("Apply the city change")).intent).toBe("clarify")
+  const applied = await ask("Apply the salary change")
+  expect(applied.preferences.confirmed.salary).toBe(1000000)
+  expect(applied.cards).toEqual(preview.cards)
+  const restored = await ask("Undo salary change")
+  expect(restored.cards).toEqual(search.cards)
+  expect(restored.preferences.confirmed.salary).toBe(1200000)
+  for (const turn of [preview, applied, restored]) {
+    expect(turn.retrievedAt).toBe(search.snapshot.retrievedAt)
+    expect(turn.attempts).toEqual([])
+  }
+  expect(calls).toHaveLength(2)
+  expect(JSON.stringify(calls)).not.toMatch(/LPA|salary|1200000|remote/)
+})
+
+test("keyword salary floor persists through a city-only clarification", async () => {
+  const { search, ask } = await salaryChat(false)
+  expect(search.jobSearch.query.salary).toBe(1200000)
+  expect((await ask("Show me jobs in Pune")).clarification).toBeTruthy()
+  const result = await ask("Data Analyst")
+  expect(result.jobSearch.query).toMatchObject({
+    salary: 1200000,
+    city: "Pune",
+  })
+  expect(result.cards).not.toContain("pay1")
+})
+
+test("a bare role after salary clarification cannot silently discard the floor", async () => {
+  const thread = await start()
+  const calls: unknown[] = []
+  const handler = createThreadsApi(
+    pool,
+    createCoordinator(developmentAdapter, undefined, async (_, args) => {
+      calls.push(args)
+      return []
+    }),
+  )
+  const ask = async (text: string) =>
+    (
+      await call(
+        thread.cookie,
+        thread.path + "/turns",
+        "POST",
+        message(text),
+        handler,
+      )
+    ).json()
+  expect(
+    (await ask("Find remote jobs in Pune paying at least 12 LPA"))
+      .clarification,
+  ).toBeTruthy()
+  expect((await ask("Data Analyst")).jobSearch?.query).toEqual({
+    keyword: "Data Analyst",
+    city: "Pune",
+    mode: "remote",
+    salary: 1200000,
+  })
+  expect((await ask("Find jobs paying at least 12")).clarification).toBeTruthy()
+  expect((await ask("Developer")).clarification).toContain("annual")
+  expect(calls).toEqual([{ keyword: "Data Analyst", topN: 5 }])
 })

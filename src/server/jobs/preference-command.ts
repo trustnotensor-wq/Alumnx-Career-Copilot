@@ -1,10 +1,12 @@
 import { cityName } from "@/server/jobs/constraints"
 import { cityOptions, type RoleQuery } from "@/server/jobs/query"
+import { salaryFloor } from "@/server/jobs/salary"
 
 export type PreferenceEdit = {
   kind: "edit"
   preview: boolean
-  field: "city" | "mode"
+  field: "city" | "mode" | "salary"
+  direction?: "lower" | "raise"
   action: "add" | "remove" | "only" | "clear"
   value: string
 }
@@ -12,7 +14,7 @@ export type PreferenceCommand =
   | PreferenceEdit
   | {
       kind: "preview" | "apply" | "undo" | "compare" | "clarify"
-      field?: "city" | "mode"
+      field?: PreferenceEdit["field"]
     }
 
 const workMode = (value: string): RoleQuery["mode"] => {
@@ -86,7 +88,7 @@ export const preferenceCommand = (text: string): PreferenceCommand | null => {
   )
     return { kind: "compare" }
   const operation = input.match(
-    /^(preview|apply|confirm|undo|revert)(?: it| that| (?:(?:that|this|the) )?(?:last )?(?:city |mode |filter )?change)?$/i,
+    /^(preview|apply|confirm|undo|revert)(?: it| that| (?:(?:that|this|the) )?(?:last )?(?:city |mode |salary |filter )?change)?$/i,
   )
   if (operation) {
     if (/^preview$/i.test(operation[1])) return { kind: "preview" }
@@ -94,12 +96,36 @@ export const preferenceCommand = (text: string): PreferenceCommand | null => {
     const kind = /^(undo|revert)$/i.test(operation[1]) ? "undo" : "apply"
     if (/city change$/i.test(input)) return { kind, field: "city" }
     if (/mode change$/i.test(input)) return { kind, field: "mode" }
+    if (/salary change$/i.test(input)) return { kind, field: "salary" }
     return { kind }
   }
   const hypothetical =
     /^(?:what(?: would change| happens)? if (?:i |we )?|(?:could|can|would) you |preview )/i
   const preview = hypothetical.test(input) || question
   const command = input.replace(hypothetical, "")
+  const pay = command.match(
+    /^(?:(set|change|lower|raise) (?:the )?(?:minimum salary|salary floor) to |minimum salary (?:of )?|(?:require )?at least )(.+)$/i,
+  )
+  if (pay) {
+    if (unsafe || !salaryFloor(pay[2])) return { kind: "clarify" }
+    const verb = pay[1]?.toLowerCase()
+    return {
+      kind: "edit",
+      field: "salary",
+      action: "only",
+      preview,
+      value: pay[2],
+      ...(verb === "raise" || verb === "lower" ? { direction: verb } : {}),
+    }
+  }
+  if (
+    /^(clear|remove|drop) (?:the )?(?:minimum salary|salary (?:floor|filter|constraint))$/i.test(
+      command,
+    )
+  )
+    return unsafe
+      ? { kind: "clarify" }
+      : { kind: "edit", field: "salary", action: "clear", preview, value: "" }
   if (cityOnly.test(command) && /\bfor\b/i.test(command)) return null
   const request = editRequest(command)
   const local =
@@ -182,6 +208,15 @@ export const changeQuery = (
 ): RoleQuery | null => {
   const { field, action, value } = edit
   if (action === "clear") return { ...query, [field]: null }
+  if (field === "salary") {
+    const salary = salaryFloor(value)
+    if (!salary || action !== "only") return null
+    if (edit.direction === "lower" && (!query.salary || salary >= query.salary))
+      return null
+    if (edit.direction === "raise" && (!query.salary || salary <= query.salary))
+      return null
+    return { ...query, salary }
+  }
   if (field === "mode") {
     const mode = workMode(value)
     if (!mode || action !== "only") return null

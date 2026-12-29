@@ -69,10 +69,10 @@ test("outages are distinct from absent facts, including on warm cache hits", asy
 })
 
 const api = createThreadsApi(db)
-const start = async () => {
+const start = async (handler = api) => {
   let cookie = ""
   const call = (path: string, method = "GET", body?: unknown) =>
-    api(
+    handler(
       new Request("http://localhost/api/threads" + path, {
         method,
         headers: { cookie },
@@ -497,6 +497,67 @@ test("a timetable answer cannot conceal a second unsupported question or a diffe
     "Does the Accelerator offer TA hours on Saturday?",
   ]) {
     const a = await (await start()).ask(text)
+    expect(a.knowledgeStatus, text).toBe("missing")
+    expect(a.citations).toEqual([])
+  }
+})
+
+test("a paraphrase can recover ranked public evidence but the selector cannot invent a citation", async () => {
+  const { createCoordinator } = await import("@/server/threads/turns")
+  const { developmentPrice } = await import("@/server/model")
+  const asks: string[] = []
+  let selection: string[] | null = ["L395"]
+  const thread = await start(
+    createThreadsApi(
+      db,
+      createCoordinator({
+        model: "offline-test-selector",
+        price: developmentPrice,
+        source: "measured",
+        generate: async ({ stage, context }) => {
+          if (stage !== "answering") throw Error("No second router needed")
+          asks.push(context)
+          if (!selection) throw Error("Provider outage")
+          return {
+            value: selection,
+            usage: { inputTokens: 100, outputTokens: 5 },
+          }
+        },
+      }),
+    ),
+  )
+  const q = "How does the Alumnx drone estimate the harvest from crop images?"
+  const a = await thread.ask(q)
+  expect(a.knowledgeStatus).toBe("found")
+  expect(a.citations.map((c: { id: string }) => c.id)).toEqual(["L395"])
+  expect(a.reply).toContain("yield")
+  expect(a.reply).toBe(a.citations[0].excerpt)
+  expect(asks).toHaveLength(1)
+  expect(Buffer.byteLength(asks[0])).toBeLessThanOrEqual(16384)
+  expect(JSON.parse(asks[0]).sections.length).toBeLessThanOrEqual(16)
+  for (const invalid of [[], ["L395", "L395"], ["unknown"], ["L29"], null]) {
+    selection = invalid
+    const unsupported = await thread.ask(q)
+    expect(unsupported.citations).toEqual([])
+    expect(unsupported.knowledgeStatus).toBe("missing")
+  }
+})
+
+test("a partial lexical match cannot authorize unsupported policies, credentials or dates", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const ask = await createKnowledge(db)([])
+  for (const text of [
+    "What is the EMI processing fee for the Standard plan?",
+    "Does Alumnx pay for travel to Saturday sessions?",
+    "Is the founder of Alumnx an IIT Madras graduate?",
+    "Which week of the Accelerator teaches pytest?",
+    "What's the refund if I quit in week 2?",
+    "What is the Alumnx Accelerator start date for 2033?",
+    "Who teaches the Blockchain course?",
+    "What are the Saturday sessions and how much is the parking fee?",
+    "Will I get a certificate for Kubernetes in Week 8?",
+  ]) {
+    const a = await ask(text, async (options) => [options[0].id])
     expect(a.knowledgeStatus, text).toBe("missing")
     expect(a.citations).toEqual([])
   }

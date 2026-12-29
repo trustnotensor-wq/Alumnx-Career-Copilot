@@ -14,7 +14,7 @@ export const uploadFailure = (turn: Turn) =>
 const unsupportedAttachment =
   "I can’t read this attachment as a résumé. Please attach a PDF, DOC or DOCX résumé."
 
-export const useResume = (id: string) => {
+export const useResume = (id: string, limitMiB: 4 | 5 = 5) => {
   const client = useQueryClient()
   const [open, setOpen] = useState(false)
   const [consented, setConsented] = useState(false)
@@ -58,8 +58,8 @@ export const useResume = (id: string) => {
     setConsented(false)
     setOpen(false)
     setError("")
-    if (!file.size || file.size > 5 * 1024 * 1024)
-      return setError("Choose a nonempty file up to 5 MiB.")
+    if (!file.size || file.size > limitMiB * 1024 * 1024)
+      return setError(`Choose a nonempty file up to ${limitMiB} MiB.`)
     if (!/\.(pdf|docx?)$/i.test(file.name))
       return setError(unsupportedAttachment)
     setUploading(true)
@@ -78,6 +78,8 @@ export const useResume = (id: string) => {
       )
       if (data.status !== "completed") setError(uploadFailure(data))
     } catch (failure) {
+      if (axios.isAxiosError(failure) && failure.response?.status === 413)
+        return setError("This résumé is too large for this site. Choose a smaller file.")
       if (axios.isAxiosError(failure) && failure.response?.status === 415)
         return setError(unsupportedAttachment)
       if (axios.isAxiosError(failure) && failure.response?.status === 429)
@@ -89,6 +91,7 @@ export const useResume = (id: string) => {
     }
   }
   return {
+    limitMiB,
     open,
     onKeyDown,
     onBlur,

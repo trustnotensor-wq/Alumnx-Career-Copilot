@@ -19,6 +19,39 @@ const json = (data: unknown, status = 200, headers = {}) =>
   })
 const missing = () => json({ error: "Conversation unavailable" }, 404)
 
+// Leave headroom below Vercel's default 4.5 MB request ceiling.
+const uploadLimit = () => ({
+  "X-Resume-Max-Bytes": String(
+    (process.env.VERCEL === "1" ? 4 : 5) * 1024 * 1024,
+  ),
+})
+
+const historyResponse = (data: unknown) => {
+  const headers = {
+    "Content-Type": "application/json",
+    "Cache-Control": "private, no-store",
+  }
+  const text = JSON.stringify(data)
+  const chunkSize = 64 * 1024
+  if (text.length <= chunkSize) return new Response(text, { headers })
+
+  // Stream long histories without allocating a second full UTF-8 copy.
+  const encoder = new TextEncoder()
+  let offset = 0
+  return new Response(
+    new ReadableStream<Uint8Array>({
+      pull: (controller) => {
+        const bytes = new Uint8Array(chunkSize)
+        const { read, written } = encoder.encodeInto(text.slice(offset), bytes)
+        offset += read
+        controller.enqueue(bytes.subarray(0, written))
+        if (offset === text.length) controller.close()
+      },
+    }),
+    { headers },
+  )
+}
+
 export const createThreadsApi =
   (db: Pool, coordinate = developmentReply, leaseMs?: number) =>
   async (request: Request): Promise<Response> => {
@@ -57,6 +90,7 @@ export const createThreadsApi =
         const secure =
           process.env.NODE_ENV === "production" || url.protocol === "https:"
         return json({ threads: [] }, 200, {
+          ...uploadLimit(),
           "Set-Cookie": `career_guest=${secret}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secure ? "; Secure" : ""}`,
         })
       }
@@ -65,7 +99,7 @@ export const createThreadsApi =
           'SELECT id,title,updated_at AS "updatedAt" FROM threads WHERE owner_id=$1 ORDER BY updated_at DESC,id DESC',
           [owner],
         )
-        return json({ threads: list.rows })
+        return json({ threads: list.rows }, 200, uploadLimit())
       }
       if (path === "/current" && method === "POST")
         return await transaction(db, async (client) => {
@@ -165,7 +199,7 @@ export const createThreadsApi =
       }
       if (method === "GET") {
         const result = await history(db, owner, id)
-        return result ? json(result) : missing()
+        return result ? historyResponse(result) : missing()
       }
       return missing()
     } catch {

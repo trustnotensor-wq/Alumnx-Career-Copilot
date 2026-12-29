@@ -1,4 +1,5 @@
-import { applyConstraints, modeCheck } from "@/server/jobs/constraints"
+import { locationCheck, modeCheck } from "@/server/jobs/constraints"
+import { salaryCheck, salaryLabel } from "@/server/jobs/salary"
 import type { Job } from "@/server/jobs/normalize"
 import type { RoleQuery } from "@/server/jobs/query"
 import {
@@ -46,11 +47,6 @@ const experienceCheck = (value: string | null, months: number | null) => {
   const limit = duration(bound[2], bound[4])
   if (/^(up to|max)/.test(bound[1])) return bound[3] ? null : months <= limit
   return months >= limit
-}
-
-const constraint = (job: Job, query: RoleQuery) => {
-  const { matches, uncertain } = applyConstraints([job], query)
-  return uncertain.length ? null : matches.length > 0
 }
 
 const key = (text: string) => text.trim().toLowerCase()
@@ -107,7 +103,7 @@ const preferences = (job: Job, query: RoleQuery) => {
   const city = query.preferredCity
   const mode = query.preferredMode
   return (
-    Number(!!city && constraint(job, { ...query, city, mode: null }) === true) +
+    Number(!!city && locationCheck(job.location, city) === true) +
     Number(!!mode && modeCheck(job.mode, key(mode)) === true)
   )
 }
@@ -208,14 +204,25 @@ const inspect = (job: Job, profile: Profile, query: RoleQuery) => {
   const { check, reasons, concerns, checks } = review
   if (query.city)
     check(
-      constraint(job, { ...query, mode: null }),
+      locationCheck(job.location, query.city),
       `Location · ${job.location ?? "unknown"} · requested ${query.city}`,
     )
   if (query.mode)
     check(
-      constraint(job, { ...query, city: null }),
+      modeCheck(job.mode, query.mode),
       `Work mode · ${job.mode ?? "unknown"} · requested ${query.mode}`,
     )
+
+  if (query.salary) {
+    const disputed = job.disputed?.includes("salary")
+    const evidence = disputed
+      ? "search results disagree"
+      : (job.salary ?? "unknown")
+    check(
+      disputed ? null : salaryCheck(job.salary, query.salary),
+      `Salary · ${evidence} · requested ${salaryLabel(query.salary)}`,
+    )
+  }
 
   const months = profile.experience.length ? profile.experienceMonths : null
   const duration =

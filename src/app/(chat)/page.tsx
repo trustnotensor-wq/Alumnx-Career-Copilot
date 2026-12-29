@@ -71,6 +71,7 @@ const Chat = () => {
             key={chat.active.id}
             id={chat.active.id}
             latest={chat.turns.at(-1)}
+            resumeLimitMiB={chat.resumeLimitMiB}
             disabled={chat.busy || chat.loading || !!chat.cannotSend}
           />
         )}

@@ -1,6 +1,12 @@
 import type { Snapshot } from "@db/jobs/snapshot"
 import { dualSearch } from "@/server/jobs/dual"
-import { resolveQuery, type RoleQuery } from "@/server/jobs/query"
+import {
+  mentionsSalary,
+  resolveQuery,
+  salaryPrompt,
+  type RoleQuery,
+} from "@/server/jobs/query"
+import { describeQuery } from "@/server/jobs/compare"
 import { rankJobs, type RankedJob } from "@/server/jobs/rank"
 import type { JobsClient, SearchResult } from "@/server/jobs/search"
 import type { ProfileEvidence } from "@/server/profile/extract"
@@ -35,8 +41,9 @@ export const shortlist = async (
 ): Promise<Result> => {
   const query = target(text, previous)
   if (!query) {
-    const reply =
-      "Which role and filters should I use? Try “Find AI Engineer jobs in Bengaluru only”."
+    const reply = mentionsSalary(text)
+      ? salaryPrompt
+      : "Which role and filters should I use? Try “Find AI Engineer jobs in Bengaluru only”."
     return { reply, clarification: reply, jobs: [], cards: [] }
   }
   const {
@@ -54,9 +61,7 @@ export const shortlist = async (
     }
   const { fits, uncertain, excluded } = rankJobs(pool, profile, query)
   const jobs = fits.slice(0, 3)
-  const subject = [query.keyword, query.city, query.mode]
-    .filter(Boolean)
-    .join(" · ")
+  const subject = describeQuery(query)
   const outcome = jobs.length
     ? `${jobs.length} supported ${jobs.length === 1 ? "fit" : "fits"} for ${subject}.`
     : `No supported fits for ${subject}. ${uncertain.length ? "Some details need confirmation." : excluded.length ? "The listings conflict with your criteria." : "No listings returned."} Which condition, if any, would you change?`

@@ -1,4 +1,5 @@
 import type { Job } from "@/server/jobs/normalize"
+import { salaryLabel } from "@/server/jobs/salary"
 import type { RoleQuery } from "@/server/jobs/query"
 import { rankJobs, type RankedJob } from "@/server/jobs/rank"
 import type { ProfileEvidence } from "@/server/profile/extract"
@@ -17,6 +18,7 @@ export const describeQuery = (query: RoleQuery) =>
     query.keyword,
     query.city,
     query.mode,
+    query.salary && salaryLabel(query.salary),
     query.preferredCity && "preferably in " + query.preferredCity,
     query.preferredMode && "preferably " + query.preferredMode,
   ]
@@ -56,9 +58,11 @@ export const compareJobs = (
     .map((job) =>
       describe(
         job,
-        before.city !== after.city
-          ? `Location · ${job.location ?? "unknown"} · ${after.city ?? "any city"}`
-          : `Work mode · ${job.mode ?? "unknown"} · ${after.mode ?? "any mode"}`,
+        before.salary !== after.salary
+          ? `Salary · ${job.salary ?? "unknown"} · ${after.salary ? salaryLabel(after.salary) : "no minimum"}`
+          : before.city !== after.city
+            ? `Location · ${job.location ?? "unknown"} · ${after.city ?? "any city"}`
+            : `Work mode · ${job.mode ?? "unknown"} · ${after.mode ?? "any mode"}`,
       ),
     )
   const comparison: Comparison = {

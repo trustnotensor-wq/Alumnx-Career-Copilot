@@ -1,7 +1,9 @@
 import { containsPrivateContact } from "@/server/jobs/contact"
 import { cityName } from "@/server/jobs/constraints"
+import { salaryFloor } from "@/server/jobs/salary"
 
 export type RoleQuery = {
+  salary?: number | null
   preferredCity?: string
   preferredMode?: string
   keyword: string
@@ -31,9 +33,32 @@ export const cityOptions = (place: string) => {
   return [...names.values()].join(" or ")
 }
 
+// A salary clause is local only. Reject unparsed pay language instead of
+// forwarding either the amount or a partial search to the portal.
+export const mentionsSalary = (text: string) =>
+  /[₹$€£]|\b(?:salary|paying|compensation|ctc|INR|USD|L\.?P\.?A|lakhs?|lacs?|at least|per annum|annual(?:ly)?|take[- ]home|(?:fixed|base|gross|net) pay)\b|\b(?:pay|paid)\s+(?:of\s+)?\d|\d\s*(?:L\.?P\.?A|lakhs?|lacs?|k|L)\b/i.test(
+    text,
+  )
+
+export const salaryPrompt =
+  "Which role and minimum annual salary in INR should I use? Try “Find Data Analyst jobs paying at least 12 LPA”."
+
 export const roleQuery = (text: string): RoleQuery | null => {
+  if (text.length > 180 || /[\r\n@:_]/.test(text)) return null
+  const clause = text
+    .trim()
+    .match(
+      /^(.+?),?\s+(?:(?:(?:paying|with (?:a )?salary of) )?at least|(?:with (?:a )?)?minimum(?: salary(?: of)?)?) (.+?)[.!?]?$/i,
+    )
+  if (!clause) return parseTarget(text)
+  const salary = salaryFloor(clause[2])
+  const target = parseTarget(clause[1])
+  return target && salary ? { ...target, salary } : null
+}
+
+const parseTarget = (text: string): RoleQuery | null => {
   if (
-    text.length > 180 ||
+    mentionsSalary(text) ||
     containsPrivateContact(text) ||
     /\bor\s+(?:remote|hybrid|on[- ]?site|office)\b/i.test(text) ||
     /[\r\n@:_]|\d{5}|\b(my|email|phone|name|contact|resume|résumé|cv|call|not|except|exclude|without|salary|years?|https?|www)\b/i.test(
@@ -50,7 +75,7 @@ export const roleQuery = (text: string): RoleQuery | null => {
   )
     return null
   if (preference !== undefined) {
-    const query = roleQuery(target)
+    const query = parseTarget(target)
     if (!query) return null
     const place = preference.match(/^in ([\p{L} -]{2,48})[.!?]?$/iu)
     const preferredCity = place && cityOptions(place[1])
@@ -107,11 +132,18 @@ export const roleQuery = (text: string): RoleQuery | null => {
 
 export const resolveQuery = (text: string, previous: RoleQuery | null) => {
   if (/^refresh(?: (?:my )?(?:jobs|search|results))?[.!]?$/i.test(text.trim()))
-    return previous && !containsPrivateContact(previous.keyword) ? previous : null
+    return previous &&
+      !containsPrivateContact(previous.keyword) &&
+      !mentionsSalary(previous.keyword)
+      ? previous
+      : null
   const query = roleQuery(text)
   if (!query) return null
   return {
     ...query,
+    ...(previous?.salary && query.salary == null
+      ? { salary: previous.salary }
+      : {}),
     city: query.city ?? previous?.city ?? null,
     mode: query.mode ?? previous?.mode ?? null,
   }

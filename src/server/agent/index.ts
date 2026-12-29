@@ -84,14 +84,51 @@ export const selectedCard = (
     return selectedId ? cards.find((id) => id === selectedId) : cards[0]
 }
 
-const direct = (text: string, hasShortlist: boolean) => {
+const direct = (text: string, hasShortlist: boolean, previous: string) => {
   if (/\bpost[_ ](?:a )?job\b/i.test(text)) return "clarify"
   const jobs = /\b(jobs?|roles?|openings?|vacancies)\b/i.test(text)
   const searching = /\b(find|search|refresh|looking for)\b/i.test(text)
   const filter =
     /\b(only|filter|refine|included?|exclude|remove|instead)\b/i.test(text)
+  // Questions about placement or a course benefit are not permission to
+  // send a new job query, even if they mention "finding a job".
+  if (
+    /\b(?:job placement|placement support|placement guarantee|job guarantee)\b/i.test(
+      text,
+    ) ||
+    (/\b(?:course|accelerator|alumnx|program|cohort)\b/i.test(text) &&
+      /\b(?:help|helps|guarantee\w*|assist\w*)\b/i.test(text) &&
+      /\b(?:find|get|land|placed|placements?)\b/i.test(text))
+  )
+    return "program"
   if (jobs && searching) return "search"
   if (roleDefinition(text)) return "program"
+  if (!jobs && !searching) {
+    if (
+      /\b(?:teaches|syllabus|lectures?|instructor|langgraph|rag|mcp|langchain|office hours|teaching assistants?)\b/i.test(
+        text,
+      ) &&
+      /^(?:explain|what|who|where|how|when|which|does|is|can|describe)\b/i.test(
+        text.trim(),
+      ) &&
+      !/\b(?:job|listing|role|candidate|this one|that one|resume|résumé|cv)\b/i.test(
+        text,
+      )
+    )
+      return "program"
+    if (
+      /\b(?:accelerator|program|cohort|plan|mentorship|standard|placement support|curriculum|classes)\b/i.test(
+        previous,
+      ) &&
+      /^(?:and )?(?:does|do|can|is|are|would|will|did|has|have) (?:that|it|this|those|they|these)\b/i.test(
+        text.trim(),
+      ) &&
+      !/\b(?:openings?|remote|hybrid|salary|vacancies|looking for)\b/i.test(
+        text,
+      )
+    )
+      return "program"
+  }
   if (
     !jobs &&
     /\balumnx\b/i.test(text) &&
@@ -150,6 +187,13 @@ const decision = z.strictObject({
 })
 
 export const redact = (value: string) => {
+  if (
+    /\b(?:ctc|salary|salaries|compensation|lpa|lakhs?|paying at least)\b/i.test(
+      value,
+    ) &&
+    /\d/.test(value)
+  )
+    return "[private]"
   const masked = value.replace(
     /https?:\/\/\S+|\S+@\S+|\+?\d[\d ().-]{7,}\d/gi,
     "[private]",
@@ -173,7 +217,7 @@ export const routeTurn = async (
   tools = developmentTools,
 ) => {
   const intent =
-    direct(text, cards.length > 0) ??
+    direct(text, cards.length > 0, recent.at(-1) ?? "") ??
     (/\b(?:alumnx|talent hunt|accelerator|mentorship|teach|taught|curriculum|lessons?|which week|what week)\b/i.test(
       recent.at(-1) ?? "",
     ) &&

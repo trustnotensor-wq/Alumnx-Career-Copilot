@@ -264,3 +264,50 @@ test("documented context questions do not rely on provider intake guesses", asyn
   }
   expect(invoke).not.toHaveBeenCalled()
 })
+
+test("program benefits and teaching questions are not filters or job searches", async () => {
+  const { invoke, tools } = fixture()
+  const recent = ["How much does the AI FDE Accelerator cost?"]
+  for (const text of [
+    "Does that include Saturdays?",
+    "Is job placement included?",
+    "Who teaches it?",
+    "Does the course help me find a job?",
+    "Explain evaluation in RAG",
+    "Can I study while working a full time job?",
+  ]) {
+    expect(
+      (await routeTurn({ text, recent }, invoke, tools)).intent,
+      text,
+    ).toBe("program")
+  }
+  for (const text of [
+    "Find RAG jobs",
+    "Find placement officer jobs in Mumbai",
+    "Find Python teaching roles",
+  ]) {
+    expect(
+      (await routeTurn({ text, recent }, invoke, tools)).intent,
+      text,
+    ).toBe("search")
+  }
+  expect(invoke).not.toHaveBeenCalled()
+})
+
+test("compensation from earlier requests never enters model context", async () => {
+  const { invoke, tools } = fixture()
+  await routeTurn(
+    {
+      text: "What about me?",
+      recent: [
+        "Find jobs paying at least 12.5 LPA",
+        "My salary floor is INR 18,00,000 per year",
+        "Minimum ₹20 lakh per year",
+      ],
+    },
+    invoke,
+    tools,
+  )
+  expect(invoke).toHaveBeenCalledTimes(1)
+  expect(JSON.stringify(invoke.mock.calls)).not.toMatch(/12\.5|18,00,000|₹20/)
+})

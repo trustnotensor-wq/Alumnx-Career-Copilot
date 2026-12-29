@@ -126,12 +126,13 @@ export const preferenceTurn = (
       const after = changeQuery(confirmed, command)
       if (!after)
         return clarifyChange(
-          "Which single city or work mode should I change?",
+          "Which city, work mode or minimum annual salary in INR should I change?",
           retrievedAt,
         )
       if (
         cityName(after.city ?? "") === cityName(confirmed.city ?? "") &&
-        after.mode === confirmed.mode
+        after.mode === confirmed.mode &&
+        (after.salary ?? null) === (confirmed.salary ?? null)
       )
         return show(
           confirmed,
@@ -175,7 +176,7 @@ export const preferenceTurn = (
         : clarifyChange("Which change would you like to compare?", retrievedAt)
     case "clarify":
       return clarifyChange(
-        "Which single city or work mode would you like to change?",
+        "Which city, work mode or minimum annual salary in INR would you like to change?",
         retrievedAt,
       )
   }

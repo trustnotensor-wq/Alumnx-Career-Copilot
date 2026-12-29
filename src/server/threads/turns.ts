@@ -13,12 +13,19 @@ import { shortlist, explainSaved } from "@/server/jobs/shortlist"
 import { ParserError, parseResume } from "@/server/profile/parser"
 import { NotResumeError, revise } from "@/server/profile/revision"
 import type { Attachment } from "@/server/profile/upload"
-import { roleQuery, type RoleQuery } from "@/server/jobs/query"
+import {
+  mentionsSalary,
+  resolveQuery,
+  roleQuery,
+  salaryPrompt,
+  type RoleQuery,
+} from "@/server/jobs/query"
 import { JobsError } from "@/server/jobs/mcp"
 import { searchJobs, type JobsClient } from "@/server/jobs/search"
 import { selectEvidence } from "@/server/knowledge/select-evidence"
 import { createKnowledge } from "@/server/knowledge"
 import {
+  redact,
   developmentAdapter,
   developmentTools,
   routeTurn,
@@ -169,9 +176,10 @@ export const createCoordinator = (
         )
       return preferenceTurn(command, preferences, source, profile)
     }
-    const pending = awaitingRole && preferenceCommand(recent.at(-1) ?? "")
+    const prior = recent.at(-1) ?? ""
+    const pending = awaitingRole && preferenceCommand(prior)
     const target = pending && roleQuery(text)
-    const filters =
+    let filters =
       target &&
       pending &&
       pending.kind === "edit" &&
@@ -179,11 +187,24 @@ export const createCoordinator = (
       pending.action === "only" &&
       !pending.preview
         ? {
+            ...lastSearch,
             keyword: target.keyword,
             city: pending.value,
             mode: lastSearch?.mode ?? null,
           }
         : lastSearch
+    if (
+      awaitingRole &&
+      mentionsSalary(prior) &&
+      roleQuery(text)?.keyword === text.trim()
+    ) {
+      // Only supply the missing role. All previously stated constraints
+      // must parse together before either search can run.
+      const combined = resolveQuery(text.trim() + " " + prior, lastSearch)
+      if (!combined?.salary || combined.keyword !== text.trim())
+        return clarifyChange(salaryPrompt)
+      filters = combined
+    }
     const jobs: JobsClient | undefined = client && (async (method, args, until) => {
       const start = Date.now()
       const event = { tool: method, result: "pending", ms: 0 }
@@ -210,14 +231,44 @@ export const createCoordinator = (
       invoke,
       tools ?? {
         ...developmentTools,
-        explain: profile ? explainSavedCard : async () => ({
-          reply: "Attach a résumé so I can compare your experience against this listing.",
-        }),
+        explain: profile
+          ? explainSavedCard
+          : async () => ({
+              reply:
+                "Attach a résumé so I can compare your experience against this listing.",
+            }),
         program: async (question) => {
-          const answer = await (await knowledge(recent))(question)
-          return adapter.source === "measured"
-            ? selectEvidence(answer, question, invoke)
-            : answer
+          const ask = await knowledge(recent)
+          if (adapter.source !== "measured") return ask(question)
+          let reviewed = false
+          const answer = await ask(question, async (rows, previous) => {
+            reviewed = true
+            const sections = rows.map(({ id, heading, body }) => ({
+              id,
+              heading,
+              excerpt: body,
+            }))
+            const request = {
+              question: redact(question),
+              previous: redact(previous).slice(0, 240),
+              sections,
+            }
+            while (
+              sections.length &&
+              Buffer.byteLength(JSON.stringify(request)) > 16384
+            )
+              sections.pop()
+            if (!sections.length) return []
+            const choice = await invoke(
+              "answering",
+              JSON.stringify(request),
+            ).catch(() => null)
+            return Array.isArray(choice) &&
+              choice.every((id) => sections.some((row) => row.id === id))
+              ? choice
+              : []
+          })
+          return reviewed ? answer : selectEvidence(answer, question, invoke)
         },
         search: jobs
           ? (text) =>

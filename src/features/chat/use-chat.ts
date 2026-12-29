@@ -79,6 +79,7 @@ const endpoint = "/api/threads"
 export const useChat = () => {
   const client = useQueryClient()
   const [mode, setMode] = useState<"simulated" | "measured">()
+  const [resumeLimitMiB, setResumeLimitMiB] = useState<4 | 5>(5)
   const [selected, setSelected] = useState<string>()
   const [deleting, setDeleting] = useState<string>()
   const select = (id?: string) => {
@@ -91,6 +92,7 @@ export const useChat = () => {
       // GET also establishes the guest cookie before the first write.
       const { data, headers } = await axios.get<{ threads: Thread[] }>(endpoint)
       setMode(headers["x-career-mode"] === "measured" ? "measured" : "simulated")
+      setResumeLimitMiB(Number(headers["x-resume-max-bytes"]) === 4 * 1024 * 1024 ? 4 : 5)
       if (data.threads.length) return data.threads
       return [(await axios.post<Thread>(endpoint + "/current", {})).data]
     },
@@ -129,6 +131,7 @@ export const useChat = () => {
   return {
     threads,
     mode,
+    resumeLimitMiB,
     active,
     turns: history.data ?? [],
     select,

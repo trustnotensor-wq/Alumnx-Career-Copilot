@@ -7,12 +7,14 @@ export const Composer = ({
   id,
   disabled,
   latest,
+  resumeLimitMiB,
 }: {
   id: string
   disabled: boolean
   latest?: Turn
+  resumeLimitMiB?: 4 | 5
 }) => {
-  const resume = useResume(id)
+  const resume = useResume(id, resumeLimitMiB)
   const { field, invalid, submit, sending, error, suggestions, draft } =
     useComposer(id, disabled || resume.uploading, latest)
   return (

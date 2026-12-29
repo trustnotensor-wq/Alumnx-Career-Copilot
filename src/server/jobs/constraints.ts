@@ -1,5 +1,6 @@
 import type { Job } from "@/server/jobs/normalize"
 import type { RoleQuery } from "@/server/jobs/query"
+import { salaryCheck, salaryLabel } from "@/server/jobs/salary"
 
 export const cityName = (value: string) =>
   value
@@ -15,7 +16,7 @@ export const cityName = (value: string) =>
     .replace(/^gurgaon$/, "gurugram")
 
 // Keep absent or coarse evidence distinct from a contradictory portal field.
-const locationCheck = (location: string | null, city: string) => {
+export const locationCheck = (location: string | null, city: string) => {
   const places =
     location
       ?.replace(/\bn\/a\b/gi, "unknown")
@@ -50,17 +51,19 @@ export const modeCheck = (value: string | null, mode: string) => {
 
 export const applyConstraints = (
   listings: Job[],
-  { city, mode }: RoleQuery,
+  { city, mode, salary }: RoleQuery,
 ) => {
   const matches: Job[] = []
   const uncertain: (Job & { unconfirmed: string[] })[] = []
   for (const job of listings) {
     const location = city ? locationCheck(job.location, city) : true
     const work = mode ? modeCheck(job.mode, mode) : true
-    if (location === false || work === false) continue
+    const pay = salary ? salaryCheck(job.salary, salary) : true
+    if (location === false || work === false || pay === false) continue
     const unconfirmed: string[] = []
     if (city && location === null) unconfirmed.push(city)
     if (mode && work === null) unconfirmed.push(mode)
+    if (salary && pay === null) unconfirmed.push(salaryLabel(salary))
     if (unconfirmed.length) uncertain.push({ ...job, unconfirmed })
     else matches.push(job)
   }

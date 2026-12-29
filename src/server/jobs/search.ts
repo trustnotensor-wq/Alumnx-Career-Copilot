@@ -1,5 +1,11 @@
 import { applyConstraints } from "@/server/jobs/constraints"
-import { resolveQuery, type RoleQuery } from "@/server/jobs/query"
+import {
+  mentionsSalary,
+  resolveQuery,
+  salaryPrompt,
+  type RoleQuery,
+} from "@/server/jobs/query"
+import { salaryLabel } from "@/server/jobs/salary"
 import { normalizeJobs, type Job } from "@/server/jobs/normalize"
 import { JobsError, type createJobsClient } from "@/server/jobs/mcp"
 
@@ -33,8 +39,9 @@ export const searchJobs = async (
 ): Promise<SearchResult> => {
   const query = resolveQuery(text, lastSearch)
   if (!query) {
-    const reply =
-      "Which role or skill should I look for? Try “AI Engineer” or “Python”."
+    const reply = mentionsSalary(text)
+      ? salaryPrompt
+      : "Which role or skill should I look for? Try “AI Engineer” or “Python”."
     return { reply, clarification: reply, jobs: [], cards: [] }
   }
   const method = "search_jobs_by_keyword"
@@ -74,7 +81,13 @@ export const searchJobs = async (
     query,
   )
   const jobs = [...matches, ...uncertain]
-  const filters = [query.city, query.mode].filter(Boolean).join(" · ")
+  const filters = [
+    query.city,
+    query.mode,
+    query.salary && salaryLabel(query.salary),
+  ]
+    .filter(Boolean)
+    .join(" · ")
   const subject = `“${query.keyword}”${filters ? " (" + filters + ")" : ""}`
   const skipped = parsed.rejected
     ? " I skipped listings I couldn’t verify."

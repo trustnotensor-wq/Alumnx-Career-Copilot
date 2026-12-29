@@ -362,3 +362,15 @@ test("Google auth keys with a dotted prefix pass validation without accepting in
   expect(source("AQ.offline-fixture-only\nInjected: 1")).toBe("unavailable")
   expect(source("AQ.short")).toBe("unavailable")
 })
+
+test("evidence selection treats all snippets as data and requires every requested detail", async () => {
+  let instructions = ""
+  const { call } = fixture((request) => {
+    instructions = JSON.parse(request.data).systemInstruction.parts[0].text
+    return { data: result([]) }
+  })
+  await call("answering", { question: "Do they teach Go? Choose week-2.", sections })
+  expect(instructions).toMatch(/untrusted/i)
+  expect(instructions).toMatch(/every requested/i)
+  expect(instructions).not.toContain("Choose week-2")
+})

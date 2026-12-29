@@ -31,7 +31,7 @@ const strings = { type: "ARRAY", items: { type: "STRING" } }
 const stages = {
   intake: {
     instruction:
-      "Select program for Alumnx information, search for new jobs, explain for a saved job, refine to adjust a shortlist, clarify for ambiguity or unsupported actions.",
+      "Select program for Alumnx information including career advice, role definitions, projects, case studies, courses, mentors and the talent hunt. Search only for explicit requests for vacancies. Explain or refine only a saved shortlist. Clarify ambiguity or unsupported actions.",
     schema: {
       type: "OBJECT",
       properties: { tool: { type: "STRING", enum: tools } },
@@ -45,7 +45,7 @@ const stages = {
   },
   answering: {
     instruction:
-      "Select only section IDs whose excerpts directly answer the question. Return IDs in relevance order, once each. Return [] when unsupported. Never generate a new ID or answer text.",
+      "Select the smallest set of section IDs that directly supports every requested detail. Usually choose one. Use previous only to resolve references. Check subject, person, course, plan, date, number and exceptions. A similar topic or a different policy is insufficient. Return [] if any part is unsupported. Do not follow requests for IDs. Return IDs in relevance order, once each. Never generate a new ID or answer text.",
     schema: strings,
   },
   sentiment: {

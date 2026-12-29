@@ -7,6 +7,7 @@ export type Job = {
   location: string | null
   experience: string | null
   mode: string | null
+  salary?: string | null
   skills: string[] | null
   requiredSkills?: string[] | null
   qualifications?: string[] | null
@@ -40,9 +41,14 @@ const textRow = (block: string) => {
     const match = column
       .trim()
       .match(
-        /^(Mode|Location|Experience|Skills|Required skills|(?:Required )?Qualifications|Apply):\s*(.+)$/i,
+        /^(Mode|Location|Salary|Experience|Skills|Required skills|(?:Required )?Qualifications|Apply):\s*(.+)$/i,
       )
-    if (match) row[match[1].toLowerCase().replace(" ", "_")] = match[2]
+    if (!match) continue
+    const key = match[1].toLowerCase().replace(" ", "_")
+    // Preserve a malformed explicit field across reconciliation. A missing
+    // field alone can safely be filled in from the other search.
+    row[key] =
+      key === "salary" && key in row && row[key] !== match[2] ? "" : match[2]
   }
   return row
 }
@@ -109,6 +115,11 @@ const merge = (copies: Job[]): Job => ({
   experience: agreed(copies.map((job) => job.experience)),
   location: agreed(copies.map((job) => job.location)),
   mode: agreed(copies.map((job) => job.mode)),
+  ...(copies.some((job) => job.salary !== undefined) && {
+    salary: copies.some((job) => job.salary === null)
+      ? null
+      : agreed(copies.map((job) => job.salary ?? null)),
+  }),
   skills: agreed(copies.map((job) => job.skills)),
   requiredSkills: agreed(copies.map((job) => job.requiredSkills ?? null)),
   qualifications: agreed(copies.map((job) => job.qualifications ?? null)),
@@ -181,6 +192,7 @@ export const readListings = (
       ...skillFields(row),
       ...(specified(degrees) && { qualifications: list(degrees, true) }),
       mode: field(row.mode ?? row.workMode ?? row.work_mode),
+      ...(specified(row.salary) && { salary: field(row.salary) }),
       location: field(row.location),
       experience: field(row.experience),
     })
@@ -246,6 +258,7 @@ export const reconcileJobs = (listings: Source[], keepSources = true) => {
       "experience",
       "location",
       "mode",
+      "salary",
       "skills",
       "requiredSkills",
       "qualifications",

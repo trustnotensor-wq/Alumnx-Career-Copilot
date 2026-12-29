@@ -72,6 +72,7 @@ test("returns to latest saved conversation", async () => {
     expect(result.current.turns[0]?.reply).toBe("Development reply"),
   )
   expect(result.current.active?.id).toBe("abc")
+  expect(result.current.resumeLimitMiB).toBe(5)
 })
 
 test("create, switch and delete use the selected conversation", async () => {
@@ -593,6 +594,47 @@ test("one consent uploads one binary turn without filename or draft and clears f
   await waitFor(() => expect(view.queryByLabelText("Choose résumé")).toBeNull())
   expect(draft.value).toBe("Python jobs")
 })
+
+for (const limit of [4, 5] as const) {
+  test(`chat enforces the advertised ${limit} MiB limit and explains an upstream 413`, async () => {
+    const { default: Page } = await import("@/app/(chat)/page")
+    const { render, fireEvent } = await import("@testing-library/react")
+    const bytes = limit * 1024 * 1024
+    let uploads = 0
+    axios.defaults.adapter = async (config) => {
+      if (config.method === "post") {
+        uploads++
+        throw new axios.AxiosError("Too large", "413", config, null, {
+          config, status: 413, statusText: "Too large", data: "FUNCTION_PAYLOAD_TOO_LARGE", headers: {},
+        })
+      }
+      const list = config.url === "/api/threads"
+      return {
+        config, status: 200, statusText: "OK",
+        headers: list ? { "x-resume-max-bytes": String(bytes) } : {},
+        data: list ? { threads: [thread] } : { turns: [] },
+      }
+    }
+    const view = render(<Page />)
+    const button = await view.findByRole("button", { name: "Attach résumé" })
+    await waitFor(() => expect(button.matches(":disabled")).toBe(false))
+    const pick = (size: number) => {
+      fireEvent.click(button)
+      expect(view.getByText(/Choose a fictional résumé/).textContent).toContain(`${limit} MiB`)
+      fireEvent.click(view.getByRole("checkbox"))
+      fireEvent.change(view.getByLabelText("Choose résumé"), {
+        target: { files: [new File([new Uint8Array(size)], "sample.pdf")] },
+      })
+    }
+    pick(bytes + 1)
+    expect((await view.findByRole("alert")).textContent).toContain(`${limit} MiB`)
+    expect(uploads).toBe(0)
+    pick(bytes)
+    expect((await view.findByRole("alert")).textContent).toMatch(/too large.*smaller/i)
+    expect(uploads).toBe(1)
+    expect(view.queryByRole("checkbox")).toBeNull()
+  })
+}
 
 test("rejects oversized and unsupported files locally, resets consent after failed extraction", async () => {
   const { Composer } = await import("@/features/chat/Composer")

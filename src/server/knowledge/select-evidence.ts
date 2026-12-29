@@ -19,9 +19,14 @@ export const selectEvidence = async (
   )
     return answer
   const sections = answer.citations.flatMap(({ id, excerpt }) => {
-    const spans = /[|\n]/.test(excerpt)
-      ? [excerpt]
-      : excerpt.split(/(?<=[.!?])\s+(?=[A-Z])/)
+    // Never let a short quotation detach a benefit from a condition,
+    // exclusion or disclaimer in the same paragraph.
+    const spans =
+      /[|\n]|\b(?:not|no|never|unless|except|only|subject to|guarantee\w*|eligible|if|however|but|cannot|\w+n['’]t)\b/i.test(
+        excerpt,
+      )
+        ? [excerpt]
+        : excerpt.split(/(?<=[.!?])\s+(?=[A-Z])/)
     return spans.map((value, i) => ({ id: id + ":" + i, excerpt: value }))
   })
   const context = JSON.stringify({
