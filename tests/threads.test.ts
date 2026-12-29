@@ -1712,3 +1712,94 @@ test("a bare role after salary clarification cannot silently discard the floor",
   expect((await ask("Developer")).clarification).toContain("annual")
   expect(calls).toEqual([{ keyword: "Data Analyst", topN: 5 }])
 })
+
+test("hosted handlers share four search slots across pools without holding SQL during transport", () =>
+  acrossHostedInstances(async (other) => {
+    const release = Promise.withResolvers<void>()
+    const occupied = Promise.withResolvers<void>()
+    const threads = await Promise.all(Array.from({ length: 5 }, start))
+    let calls = 0
+    const handler = (db: Pool) => createThreadsApi(db, createCoordinator(developmentAdapter, undefined, async () => {
+      calls++
+      if (calls === 4) occupied.resolve()
+      if (calls <= 4) await release.promise
+      return { jobs: [] }
+    }))
+    const handlers = [handler(pool), handler(other)]
+    const search = async (i: number) => {
+      const { cookie, path } = threads[i]
+      const response = await call(cookie, path + "/turns", "POST", message("Find Python jobs"), handlers[i % 2])
+      return response.json()
+    }
+    const first = threads.slice(0, 4).map((_, i) => search(i))
+    try {
+      await occupied.promise
+      const fifth = await search(4)
+      expect(fifth.jobSearch.status).toBe("busy")
+      expect(calls).toBe(4)
+      expect(other.idleCount).toBe(other.totalCount)
+      const pending = await pool.query("SELECT tool_trace FROM turns WHERE status='pending' AND tool_trace IS NOT NULL")
+      expect(pending.rows).toHaveLength(4)
+      expect(JSON.stringify(pending.rows)).not.toContain("Python")
+    } finally {
+      release.resolve()
+      await Promise.all(first)
+    }
+    expect((await search(4)).jobSearch.status).toBe("empty")
+    expect(calls).toBe(5)
+  }))
+
+test("two pending attachment reservations limit every hosted parser until expiry", () =>
+  acrossHostedInstances(async (other) => {
+    const held = await Promise.all([start(), start()])
+    const guest = await start()
+    const heldThreads = held.map(t => t.path.slice(1))
+    const msg = crypto.randomUUID()
+    const remote = createThreadsApi(other)
+    const send = () => upload(guest, "pdf", msg, undefined, remote)
+    await pool.query(
+      `INSERT INTO turns(thread_id,request_id,text,status,base_version,deadline,attachment_digest)
+       SELECT id,gen_random_uuid(),'Résumé upload','pending',0,now()+interval '20 seconds','fiction'
+       FROM threads WHERE id=ANY($1::uuid[])`, [heldThreads])
+    try {
+      const full = await send()
+      expect(full.status).toBe(429)
+      expect(full.headers.get("retry-after")).toBe("1")
+      expect((await (await call(guest.cookie,guest.path)).json()).turns).toEqual([])
+    } finally {
+      await pool.query("UPDATE turns SET deadline=now() WHERE thread_id=ANY($1::uuid[])", [heldThreads])
+    }
+    const accepted = await (await send()).json()
+    expect(accepted.profile.experienceMonths).toEqual(36)
+    expect(await (await send()).json()).toEqual(accepted)
+  }))
+
+test("hosted dual search uses the remaining slot and releases a stalled replica by deadline", () =>
+  acrossHostedInstances(async (other) => {
+    const guest = await start()
+    await upload(guest)
+    const held = await Promise.all([start(), start(), start()])
+    const calls: string[] = []
+    const search = createThreadsApi(other, createCoordinator(developmentAdapter, undefined, async (method) => {
+      calls.push(method)
+      return { jobs: [] }
+    }))
+    const ask = async () => (await call(guest.cookie, guest.path + "/turns", "POST", message("Find Python jobs"), search)).json()
+    const ids = held.map(t => t.path.slice(1))
+    await pool.query(
+      `INSERT INTO turns(thread_id,request_id,text,status,base_version,deadline,tool_trace)
+       SELECT id,gen_random_uuid(),'Jobs','pending',0,now()+interval '12 seconds',$2
+       FROM threads WHERE id=ANY($1::uuid[])`,
+      [ids, JSON.stringify([{ tool: "search_jobs_by_keyword", result: "pending", ms: 0 }])],
+    )
+    try {
+      const partial = await ask()
+      expect(partial.snapshot.coverage).toContain("Partial coverage")
+      expect(calls).toHaveLength(1)
+    } finally {
+      await pool.query("UPDATE turns SET deadline=now() WHERE thread_id=ANY($1::uuid[])", [ids])
+    }
+    const full = await ask()
+    expect(full.snapshot.coverage).toBe("Searched by keyword and résumé.")
+    expect(calls.slice(1).sort()).toEqual(["search_jobs_by_keyword", "search_jobs_by_resume"])
+  }))

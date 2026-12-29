@@ -68,6 +68,7 @@ type ToolEvent = { tool: string; result: string; ms: number }
 export type Coordinator = (
   turn: Reservation & {
     trace?: ToolEvent[]
+    admitSearch?: (event: ToolEvent, until: number) => Promise<boolean>
     lessons: (skills: string[]) => ReturnType<typeof lessonLookup>
     loadSource: () => Promise<Awaited<ReturnType<typeof shortlist>> | undefined>
     explainSavedCard: Tools["explain"]
@@ -84,6 +85,7 @@ export const createCoordinator = (
 ): Coordinator => {
   const coordinate: Coordinator = async ({
     trace,
+    admitSearch,
     lessons,
     learning,
     selectionId,
@@ -210,6 +212,8 @@ export const createCoordinator = (
       const event = { tool: method, result: "pending", ms: 0 }
       trace?.push(event)
       try {
+        if (admitSearch && !(await admitSearch(event, until)))
+          throw new JobsError("busy")
         const data = await client(method, args, until)
         event.result = "received"
         return data
@@ -354,6 +358,27 @@ const limitWait = async (client: PoolClient, until: number) => {
   await client.query("SELECT set_config('statement_timeout', $1, true)", [String(remaining)])
 }
 
+// A pending tool trace leases one slot per search across function instances.
+// Only the method and outcome are recorded. The turn's commit or deadline
+// releases its slots, including after a worker stops unexpectedly.
+const searchAdmission = (db: Pool, id: string) =>
+  async (event: ToolEvent, until: number) => {
+    const end = Math.min(until, Date.now() + 500)
+    return transaction(db, async (client) => {
+      await limitWait(client, end)
+      await client.query("SELECT pg_advisory_xact_lock(73004)")
+      await limitWait(client, end)
+      const claimed = await client.query(
+        `UPDATE turns SET tool_trace=COALESCE(tool_trace,'[]'::jsonb) || $2::jsonb
+         WHERE id=$1 AND status='pending' AND deadline>clock_timestamp()
+         AND (SELECT COALESCE(sum(jsonb_array_length(tool_trace)),0)
+              FROM turns WHERE status='pending' AND deadline>clock_timestamp()) < 4`,
+        [id, JSON.stringify([event])],
+      )
+      return claimed.rowCount === 1
+    })
+  }
+
 const reserve = (
   db: Pool,
   owner: string,
@@ -388,6 +413,7 @@ const reserve = (
     // ordered_turns. Include uploads, failures and pending work, never replays.
     const capacity = await client.query(
       `SELECT count(*) >= 8 OR count(*) FILTER (WHERE owner_id=$1) >= 2 AS full,
+       count(attachment_digest) >= 2 AS readers_full,
        $2::boolean AND EXISTS (
          SELECT 1 FROM threads h
          CROSS JOIN LATERAL (
@@ -402,6 +428,8 @@ const reserve = (
     )
     if (capacity.rows[0].throttled)
       return { status: 429, data: { error: "Too many recent requests. Try again in a minute." } }
+    if (input.attachment && capacity.rows[0].readers_full)
+      return { status: 429, data: { error: "Résumé readers busy. Try again shortly." } }
     if (capacity.rows[0].full)
       return { status: 429, data: { error: "Chat busy. Try again shortly." } }
     await limitWait(client, reserveBy)
@@ -502,6 +530,7 @@ export const submit = async (
   if (Date.now() >= turn.deadline) return stale
   const pending = coordinate({
     trace,
+    admitSearch: process.env.VERCEL === "1" ? searchAdmission(db, turn.id) : undefined,
     ...turn,
     lessons: (skills) => lessonLookup(db, skills),
     loadSource: async () => {
