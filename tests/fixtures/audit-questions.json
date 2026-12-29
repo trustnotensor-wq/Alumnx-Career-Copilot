@@ -1,0 +1,58 @@
+[
+  {
+    "ask": "I can code but I've never worked on AI. Would that rule me out of the FDE Accelerator?",
+    "lines": [112],
+    "facts": ["No prior AI experience", "comfortable programming"]
+  },
+  {
+    "ask": "If I get stuck debugging after work, when can I reach a TA on weekdays during the Accelerator?",
+    "lines": [124],
+    "facts": ["11 AM to 1 PM", "5 to 7 PM"]
+  },
+  {
+    "ask": "Can I split the Standard plan fee into three monthly instalments?"
+  },
+  {
+    "ask": "When in the Accelerator do we get to Graph RAG and how to secure RAG apps?",
+    "lines": [137],
+    "facts": ["Week 5", "Graph RAG", "Security in RAG"]
+  },
+  {
+    "prior": ["I'm looking at the Personalised AI Mentorship for senior leaders."],
+    "ask": "How long can I get priority support and which channels can I use?",
+    "lines": [175, 186],
+    "facts": ["6 months", "WhatsApp", "email"]
+  },
+  {
+    "ask": "My company wants a hands-on AI workshop using our own tools. Can Alumnx run it online?",
+    "lines": [55],
+    "facts": ["online", "team’s own tools"]
+  },
+  {
+    "ask": "Are the evening classes taught in Telugu as well as English?"
+  },
+  {
+    "ask": "For my AI portfolio, how many projects should I aim for and what should each README explain?",
+    "lines": [269],
+    "facts": ["Two or three", "problem", "design", "trade-offs"]
+  },
+  {
+    "ask": "I keep mixing up RAG and fine-tuning. What does each actually change?",
+    "lines": [317],
+    "facts": ["knowledge at query time", "model behaviour"]
+  },
+  {
+    "ask": "Where do I find the problem statement once I've registered for the FDE Talent Hunt?",
+    "lines": [467],
+    "facts": ["WhatsApp", "pinned"]
+  },
+  {
+    "prior": ["What do I need to submit for the FDE Talent Hunt?"],
+    "ask": "Can I keep my GitHub repo private, and if so how do I give you access?",
+    "lines": [478],
+    "facts": ["collaborator", "private"]
+  },
+  {
+    "ask": "How many free API credits come with the Talent Hunt key?"
+  }
+]

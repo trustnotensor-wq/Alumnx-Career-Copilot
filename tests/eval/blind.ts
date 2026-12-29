@@ -24,18 +24,20 @@ type Turn = {
   attempts: { source: string; result: string; cost: number }[]
 }
 const release = process.argv.includes("--release")
+const audit = process.argv.includes("--audit")
+assert(!(release && audit), "Select a single question set")
+const fixture = audit ? "audit-questions" : release ? "release-questions" : "blind"
 const raw = await Bun.file(
-  new URL(
-    release ? "../fixtures/release-questions.json" : "../fixtures/blind.json",
-    import.meta.url,
-  ),
+  new URL(`../fixtures/${fixture}.json`, import.meta.url),
 ).text()
 const digest = createHash("sha256").update(raw).digest("hex")
 assert.equal(
   digest,
-  release
-    ? "a3430a16d09e6115f84a3c14e4313ef5eecf125897fe774ba1cc58dfbbf2363d"
-    : "296b86d0c2fcd781a7ccb70d68ed336f09669c45847ecc6cf11977e6cc5c2dca",
+  {
+    "audit-questions": "e6610db318052553f6f59c35c50374d7d0d2482d4f2e007aa782e709c6246223",
+    "release-questions": "a3430a16d09e6115f84a3c14e4313ef5eecf125897fe774ba1cc58dfbbf2363d",
+    blind: "296b86d0c2fcd781a7ccb70d68ed336f09669c45847ecc6cf11977e6cc5c2dca",
+  }[fixture],
 )
 const revision =
   "50a1c1b8602f7b286cad32a2848a80ebf04a11be26252dbe6e8bc171a5383268"
