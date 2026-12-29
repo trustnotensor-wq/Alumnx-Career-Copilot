@@ -1118,3 +1118,107 @@ test("a non-résumé ends the file turn without extraction, replacing the profil
   expect(JSON.stringify(reopened)).not.toContain("Invoice 123")
   expect((await (await upload(thread)).json()).profile.revision).toBe(2)
 })
+
+test("four learning questions use the current jobs, preserved résumé and official weekly excerpts", async () => {
+  const { ask, search, calls } = await preferenceChat()
+  await ask("Bengaluru only")
+  await ask("Include Hyderabad.")
+  const gaps = await ask("What skills am I missing for these jobs?")
+  expect(gaps.intent).toBe("learning")
+  expect(gaps.gapReport.gaps[0]).toMatchObject({
+    skill: "LangGraph",
+    required: [],
+    mentioned: ["7896e8d9", "4840f21c"],
+  })
+  expect(gaps.citations).toBeUndefined()
+  const priority = await ask("Which skill should I learn first and why?")
+  expect(priority.reply).toContain("LangGraph")
+  expect(priority.reply).toContain("2 of 2")
+  expect(priority.citations).toBeUndefined()
+  const coverage = await ask("Does Alumnx teach these skills?")
+  const location = await ask("Where exactly in the curriculum?")
+  for (const result of [coverage, location]) {
+    for (const [skill, week] of [
+      ["LangGraph", 2],
+      ["MCP", 6],
+    ] as const) {
+      const source = result.citations.find(
+        (s: { week: number }) => s.week === week,
+      )
+      expect(source.heading).toContain("3.1")
+      expect(source.excerpt).toContain(skill)
+      expect(result.evidence).toContain(source.id)
+    }
+    expect(result.reply).toMatch(/pytest.*no documented lesson/i)
+    expect(
+      result.citations.every(
+        (s: { excerpt: string }) => !s.excerpt.includes("pytest"),
+      ),
+    ).toBeTrue()
+  }
+  for (const result of [gaps, priority, coverage, location]) {
+    expect(result.retrievedAt).toBe(search.snapshot.retrievedAt)
+    expect(result.attempts).toEqual([])
+    expect(result.gapReport.revision).toBe(1)
+  }
+  expect(calls()).toBe(2)
+})
+
+test("two-city learning follows the archived conversation and leaves undo intact", async () => {
+  const scenario = await Bun.file(
+    "specs/implementation-plan/alumnx-career-copilot/two-cities.json",
+  ).json()
+  const { ask, calls } = await preferenceChat()
+  const turns = []
+  for (const { user } of scenario.conversation) turns.push(await ask(user))
+  expect(turns[0].cards).toEqual(["4840f21c"])
+  expect(turns[1].reply).toContain("Qualcomm")
+  expect(turns[2].preferences.confirmed.city).toBe("Bengaluru")
+  expect(turns[3].cards).toEqual(["7896e8d9", "4840f21c"])
+  expect(turns[4].reply).toContain("2 of 2")
+  expect(turns[4].citations.map((s: { week: number }) => s.week)).toEqual([2])
+  expect(
+    turns[4].gapReport.jobs.map((job: { company: string }) => job.company),
+  ).toEqual(["DataBeat", "Qualcomm"])
+  expect(turns[5].reply).toMatch(/MCP.*Week 6/)
+  expect(turns[5].reply).toMatch(/pytest.*no documented/i)
+  expect(turns[5].citations.map((s: { week: number }) => s.week)).toEqual([6])
+  expect(turns[6].cards).toEqual(["4840f21c"])
+  expect(calls()).toBe(4)
+})
+
+test("switching chats and revising a résumé cannot transfer a selected job or evidence", async () => {
+  const { thread, ask, send } = await preferenceChat()
+  await ask("Bengaluru only")
+  await ask("Include Hyderabad")
+  await ask("Explain the second one")
+  const input = message("What skills am I missing for this job?")
+  const selected = await send(input)
+  expect(selected.learning.ids).toEqual(["4840f21c"])
+  const next = await (await call(thread.cookie, "", "POST", {})).json()
+  const other = "/" + next.id + "/turns"
+  const empty = await (await call(thread.cookie, other, "POST", input)).json()
+  expect(empty.intent).toBe("clarify")
+  expect(empty.gapReport).toBeUndefined()
+  expect(
+    (
+      await call(thread.cookie, other, "POST", {
+        ...message(),
+        learning: selected.learning,
+      })
+    ).status,
+  ).toBe(400)
+  expect(
+    (await call(await guest(), thread.path + "/turns", "POST", input)).status,
+  ).toBe(404)
+  const reopened = await (await call(thread.cookie, thread.path)).json()
+  expect(reopened.turns.at(-1)).toEqual(selected)
+  expect((await ask("What should I learn first?")).learning.ids).toEqual([
+    "4840f21c",
+  ])
+  await upload(thread)
+  const changed = await ask(input.text)
+  expect(changed.intent).toBe("clarify")
+  expect(changed.gapReport).toBeUndefined()
+  expect(await send(input)).toEqual(selected)
+})

@@ -58,7 +58,7 @@ const order = [
   "ninth",
   "tenth",
 ]
-const selectedCard = (text: string, cards: string[], selectedId?: string) => {
+export const selectedCard = (text: string, cards: string[], selectedId?: string) => {
   const words = text
     .toLowerCase()
     .split(/\W+/)

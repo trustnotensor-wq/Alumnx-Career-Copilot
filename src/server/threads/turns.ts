@@ -1,3 +1,6 @@
+import { learningRequest } from "@/server/agent/learning-request"
+import { learningTurn, type LearningScope } from "@/server/agent/learning"
+import { lessonLookup } from "@/server/knowledge/lessons"
 import { rankJobs } from "@/server/jobs/rank"
 import { preferenceCommand } from "@/server/jobs/preference-command"
 import {
@@ -41,6 +44,7 @@ type Reservation = Input & {
   nextRevision: number
   recent: string[]
   preferences?: Preferences
+  learning?: LearningScope
   selectionId?: string
   cards: string[]
   awaitingRole: boolean
@@ -48,9 +52,12 @@ type Reservation = Input & {
   deadline: number
 }
 type Decision =
-  Awaited<ReturnType<typeof routeTurn>> | ReturnType<typeof preferenceTurn>
+  | NonNullable<Awaited<ReturnType<typeof learningTurn>>>
+  | Awaited<ReturnType<typeof routeTurn>>
+  | ReturnType<typeof preferenceTurn>
 export type Coordinator = (
   turn: Reservation & {
+    lessons: (skills: string[]) => ReturnType<typeof lessonLookup>
     loadSource: () => Promise<Awaited<ReturnType<typeof shortlist>> | undefined>
     explainSavedCard: Tools["explain"]
     knowledge: ReturnType<typeof createKnowledge>
@@ -65,6 +72,9 @@ export const createCoordinator = (
 ): Coordinator => {
   const gateway = createGateway(adapter)
   return async ({
+    lessons,
+    learning,
+    selectionId,
     loadSource,
     preferences,
     id,
@@ -104,6 +114,20 @@ export const createCoordinator = (
       return clarifyChange(
         "The original file and full text were discarded. Upload the résumé again to extract fresh evidence, or say “Refresh” to search with saved facts.",
       )
+    const question = !tools && learningRequest(text, !!learning)
+    if (question) {
+      const answer = await learningTurn(question, {
+        profile,
+        preferences,
+        selectionId,
+        learning,
+        text,
+        cards,
+        loadSource,
+        lessons,
+      })
+      if (answer) return answer
+    }
     const command = !tools && preferenceCommand(text)
     if (
       !tools &&
@@ -294,6 +318,7 @@ const reserve = (
     const context = await client.query<{
       profile: Profile | null
       recent: string[]
+      learning: LearningScope | null
       preferences: Preferences | null
       selection: { id: string; cards: string[] } | null
       awaiting: boolean | null
@@ -330,7 +355,9 @@ const reserve = (
              'confirmed',decision#>'{jobSearch,query}') END)
          FROM active WHERE decision ? 'preferences' OR decision ? 'jobSearch'
          ORDER BY seq DESC LIMIT 1
-       ) AS preferences`,
+       ) AS preferences, (
+         SELECT decision->'learning' FROM active ORDER BY seq DESC LIMIT 1
+       ) AS learning`,
       [threadId],
     )
     const { recent, selection, preferences } = context.rows[0]
@@ -339,6 +366,7 @@ const reserve = (
       profile: context.rows[0].profile ?? undefined,
       nextRevision: (context.rows[0].profile?.revision ?? 0) + 1,
       recent: recent.reverse(),
+      learning: context.rows[0].learning ?? undefined,
       selectionId: selection?.id,
       cards: selection?.cards ?? [],
       awaitingRole: context.rows[0].awaiting ?? false,
@@ -363,6 +391,7 @@ export const submit = async (
   if ("status" in turn) return turn
   const outcome = await coordinate({
     ...turn,
+    lessons: (skills) => lessonLookup(db, skills),
     loadSource: async () => {
       if (!turn.preferences) return
       const saved = await db.query(

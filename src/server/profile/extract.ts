@@ -67,6 +67,8 @@ vocabulary.set("retrieval augmented generation", "RAG")
 vocabulary.set("postgres", "PostgreSQL")
 vocabulary.set("nodejs", "Node.js")
 vocabulary.set("llms", "LLM")
+export const knownSkill = (text: string) =>
+  vocabulary.get(text.trim().toLowerCase())
 export const skillKey = (text: string) => {
   const key = text.trim().toLowerCase()
   return vocabulary.get(key)?.toLowerCase() ?? key

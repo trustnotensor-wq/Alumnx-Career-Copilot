@@ -901,3 +901,135 @@ test("an empty guest opens their ongoing chat automatically without a new chat a
   expect(result.current.active).toEqual(thread)
   await waitFor(() => expect(result.current.turns[0]?.reply).toBe(turn.reply))
 })
+
+const gapJob = { ...listing, reasons: [], checks: [], concerns: [] }
+const secondJob = {
+  ...gapJob,
+  company: "DataBeat",
+  title: "AI Automation Engineer",
+  id: "7896e8d9",
+  url: "https://alumnx.com/jobs/7896e8d9",
+  skills: ["Python", "SQL"],
+  requiredSkills: ["LangGraph"],
+}
+
+test("a shared gap opens both original fields, separates requirements from mentions and keeps the lesson accessible", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const gapReport = {
+    revision: 2,
+    jobs: [gapJob, secondJob],
+    gaps: [
+      { skill: "LangGraph", required: [secondJob.id], mentioned: [gapJob.id] },
+    ],
+    matched: [],
+    unknown: [],
+  }
+  const lesson = {
+    id: "L134",
+    heading: "3. Our programs › 3.1 AI FDE Accelerator › Curriculum",
+    program: "AI FDE Accelerator",
+    week: 2,
+    source:
+      "https://docs.google.com/document/d/12lz4L7rbOod86ouZ_ir5pd_uwySbnuw6uUKwNaZcd84/edit?usp=sharing",
+    reviewed: "2026-12-29",
+    revision: "50a1c1b8602f7b28",
+    excerpt: "Week 2 | LangGraph",
+  }
+  const view = render(
+    <History
+      turns={[
+        {
+          ...routed,
+          gapReport,
+          retrievedAt: gapJob.retrievedAt,
+          citations: [lesson],
+        },
+      ]}
+    />,
+  )
+  expect(view.getByText(/Profile revision 2/)).toBeTruthy()
+  expect(view.getByText(/Unverified in your résumé/)).toBeTruthy()
+  const gap = view.getByText("LangGraph").closest("summary")!
+  expect(gap.textContent).toContain("2 of 2")
+  expect(gap.textContent).toContain("1 required")
+  expect(gap.textContent).toContain("1 mentioned")
+  fireEvent.click(gap)
+  expect(gap.closest("details")?.open).toBe(true)
+  expect(
+    view.getByText(/Mentioned · Python, pytest, LangGraph, LangChain, MCP/),
+  ).toBeTruthy()
+  expect(view.getByText("Required · LangGraph")).toBeTruthy()
+  for (const job of gapReport.jobs)
+    expect(
+      view
+        .getByRole("link", { name: new RegExp(job.company) })
+        .getAttribute("href"),
+    ).toBe(job.url)
+  fireEvent.click(view.getByText(/§3\.1.*Week 2/))
+  expect(view.getByText(lesson.excerpt).closest("details")?.open).toBe(true)
+})
+
+test("matched résumé spans and unknown job fields stay scoped to the displayed chat", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const sparse = {
+    ...secondJob,
+    requiredSkills: null,
+    skills: null,
+    url: "javascript:alert(1)",
+  }
+  const gapReport = {
+    revision: 2,
+    jobs: [gapJob, sparse],
+    gaps: [],
+    matched: [
+      { value: "Python", excerpt: "Built Python tools", start: 6, end: 12 },
+    ],
+    unknown: [sparse.id],
+  }
+  const answered = { ...routed, gapReport, retrievedAt: gapJob.retrievedAt }
+  const view = render(<History turns={[answered]} />)
+  expect(view.queryByText(/Unverified in your résumé/)).toBeNull()
+  expect(
+    view.getByText(/Skill list unknown/).parentElement?.textContent,
+  ).toContain("DataBeat")
+  expect(view.queryByRole("link", { name: /DataBeat/ })).toBeNull()
+  fireEvent.click(view.getByText(/Résumé evidence/))
+  const excerpt = view.getByText("Python")
+  expect(excerpt.closest("details")?.open).toBe(true)
+  expect(excerpt.tagName).toBe("MARK")
+  expect(excerpt.parentElement?.textContent).toBe("Built Python tools")
+  view.rerender(
+    <History
+      turns={[{ ...routed, id: "another", reply: "Other conversation" }]}
+    />,
+  )
+  expect(view.queryByText(/DataBeat|Résumé evidence|Python tools/)).toBeNull()
+  view.rerender(<History turns={[answered]} />)
+  expect(view.getByText(/Résumé evidence/).closest("details")?.open).toBe(false)
+})
+
+test("a fully documented selection still opens the original listing and exact field", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const gapReport = {
+    revision: 2,
+    jobs: [{ ...gapJob, skills: ["Python"] }],
+    gaps: [],
+    matched: [
+      { value: "Python", excerpt: "Built Python tools", start: 6, end: 12 },
+    ],
+    unknown: [],
+  }
+  const view = render(
+    <History
+      turns={[{ ...routed, gapReport, retrievedAt: gapJob.retrievedAt }]}
+    />,
+  )
+  fireEvent.click(view.getByText(/Résumé evidence/))
+  expect(view.getByText("Mentioned · Python")).toBeTruthy()
+  expect(
+    view.getByRole("link", { name: /Qualcomm/ }).getAttribute("href"),
+  ).toBe(gapJob.url)
+})

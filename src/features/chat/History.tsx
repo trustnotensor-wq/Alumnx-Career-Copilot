@@ -1,3 +1,4 @@
+import { SkillEvidence } from "@/features/chat/SkillEvidence"
 import { FilterComparison } from "@/features/chat/FilterComparison"
 import { unreadableResume } from "@/features/chat/use-resume"
 import { ProfileEvidenceCard } from "@/features/chat/ProfileEvidenceCard"
@@ -75,7 +76,7 @@ export const History = ({ turns }: { turns: Turn[] }) => (
             {turn.profile && <ProfileEvidenceCard profile={turn.profile} />}
             <SnapshotTime
               retrievedAt={turn.retrievedAt ?? turn.snapshot?.retrievedAt}
-              revision={turn.snapshot?.revision}
+              revision={turn.gapReport?.revision ?? turn.snapshot?.revision}
             />
             {turn.comparison && (
               <FilterComparison comparison={turn.comparison} />
@@ -87,6 +88,7 @@ export const History = ({ turns }: { turns: Turn[] }) => (
                 selectedId={turn.preferences?.selectedId}
               />
             )}
+            {turn.gapReport && <SkillEvidence report={turn.gapReport} />}
             {turn.examined && (
               <p className="mt-2 text-xs text-stone-600">
                 Checked {turn.examined.reviewed} revision ·{" "}

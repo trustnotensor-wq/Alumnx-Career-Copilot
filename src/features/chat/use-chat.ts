@@ -1,3 +1,4 @@
+import type { GapReport } from "@/server/jobs/gaps"
 import dayjs from "dayjs"
 import relativeTime from "dayjs/plugin/relativeTime"
 import type { Comparison } from "@/server/jobs/compare"
@@ -28,6 +29,7 @@ export type Turn = {
   jobs?: Listing[]
   snapshot?: Snapshot
   comparison?: Comparison
+  gapReport?: GapReport
   preferences?: { selectedId?: string | null }
   retrievedAt?: string
   examined?: KnowledgeAnswer["examined"]
