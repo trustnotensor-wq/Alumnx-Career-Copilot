@@ -426,3 +426,19 @@ test("career questions and conversational training details do not trigger job se
     expect(a.intent, text).toBe("search")
   }
 })
+
+test("intake removes explicit self-identification and supported annual salary formats", async () => {
+  const { redact } = await import("@/server/agent")
+  for (const value of [
+    "My name is Avery Example and I need advice.",
+    "I am Avery Sample. Which jobs fit me?",
+    "Call me Riley Test, what can I learn?",
+    "I earn ₹15,00,000 per annum",
+    "I make 15L annually",
+    "I need 9.5 lacs",
+  ])
+    expect(redact(value)).not.toMatch(/Avery|Example|Riley|15|9\.5/)
+  expect(redact("I am a developer with 3 years of experience")).toContain(
+    "developer",
+  )
+})

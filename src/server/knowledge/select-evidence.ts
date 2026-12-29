@@ -29,6 +29,9 @@ export const selectEvidence = async (
         : excerpt.split(/(?<=[.!?])\s+(?=[A-Z])/)
     return spans.map((value, i) => ({ id: id + ":" + i, excerpt: value }))
   })
+  // Validation below requires a span from every source. With just one
+  // span per source no choice can affect the reply.
+  if (sections.length === answer.citations.length) return answer
   const context = JSON.stringify({
     question: redact(question).slice(0, 1000),
     sections,

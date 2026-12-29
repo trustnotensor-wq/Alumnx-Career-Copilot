@@ -1,4 +1,5 @@
 import { containsPrivateContact } from "@/server/jobs/contact"
+import { mentionsSalary } from "@/server/jobs/query"
 import { lessonFollowUp, roleDefinition } from "@/server/knowledge/contextual"
 import type { SearchResult } from "@/server/jobs/search"
 import type { KnowledgeAnswer } from "@/server/knowledge"
@@ -248,10 +249,12 @@ const decision = z.strictObject({
 
 export const redact = (value: string) => {
   if (
-    /\b(?:ctc|salary|salaries|compensation|lpa|lakhs?|paying at least)\b/i.test(
+    ((mentionsSalary(value) || /\bsalaries\b/i.test(value)) &&
+      /\d/.test(value)) ||
+    /\b(?:my name(?: is|['’]s)|call me|name\s*:)\s*\p{L}/iu.test(value) ||
+    /\b[Ii](?: am|['’]m) (?![Aa]n?\b)\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)?/u.test(
       value,
-    ) &&
-    /\d/.test(value)
+    )
   )
     return "[private]"
   const masked = value.replace(

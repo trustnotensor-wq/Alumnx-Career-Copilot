@@ -77,3 +77,24 @@ test("a selector cannot remove a placement disclaimer or its conditions", async 
   )
   expect(reply.reply).toBe(excerpt)
 })
+
+test("model stage is skipped when every citation must stay intact", async () => {
+  let calls = 0
+  const item = citations[1]
+  const price: KnowledgeAnswer = {
+    ...answer,
+    reply: item.excerpt,
+    citations: [item],
+    evidence: [item.id],
+  }
+  const actual = await selectEvidence(
+    price,
+    "How much is Standard?",
+    async () => {
+      calls++
+      return ["b:0"]
+    },
+  )
+  expect(actual).toEqual(price)
+  expect(calls).toBe(0)
+})
