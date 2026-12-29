@@ -60,21 +60,36 @@ const Omitted = ({ label, jobs }: { label: string; jobs: RankedJob[] }) =>
     </section>
   )
 
-const listingFacts = (job: Listing) => ({
-  ...job,
-  ranked: "reasons" in job ? (job as RankedJob) : undefined,
-  details: [job.location, job.mode, job.experience].filter(Boolean).join(" · "),
-  missing: Object.entries({
-    company: job.company,
-    location: job.location,
-    "work mode": job.mode,
-    experience: job.experience,
-    skills: job.skills?.length,
-  })
-    .filter(([, value]) => !value)
-    .map(([label]) => label)
-    .join(", "),
-})
+// Missing salaries are omitted. A null value can also come from unresolved
+// keyword duplicates, which do not carry the dual search's dispute list.
+const listingFacts = (job: Listing) => {
+  const uncertainPay = job.salary === null || job.disputed?.includes("salary")
+  return {
+    ...job,
+    ranked: "reasons" in job ? (job as RankedJob) : undefined,
+    details: [
+      job.location,
+      job.mode,
+      job.experience,
+      !uncertainPay && job.salary && "Salary · " + job.salary,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    unconfirmed: uncertainPay
+      ? ["salary", ...(job.unconfirmed ?? [])]
+      : job.unconfirmed,
+    missing: Object.entries({
+      company: job.company,
+      location: job.location,
+      "work mode": job.mode,
+      experience: job.experience,
+      skills: job.skills?.length,
+    })
+      .filter(([, value]) => !value)
+      .map(([label]) => label)
+      .join(", "),
+  }
+}
 
 const PortalList = ({
   jobs,
@@ -100,7 +115,9 @@ const PortalList = ({
             {index + 1}. {job.title}
           </h3>
           {job.company && <p className="text-stone-700">{job.company}</p>}
-          {job.details && <p className="mt-2">{job.details}</p>}
+          {job.details && (
+            <p className="mt-2 [overflow-wrap:anywhere]">{job.details}</p>
+          )}
           {!!job.skills?.length && (
             <p className="mt-1">{job.skills.join(", ")}</p>
           )}
