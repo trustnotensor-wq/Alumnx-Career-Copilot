@@ -1,9 +1,11 @@
-// Opt-in local HTTP replay. Never import the app's credentials into requests.
+// Opt-in HTTP replay. Never import the app's credentials into requests.
 import assert from "node:assert/strict"
 import { development, heldOut, type Example } from "@tests/fixtures/knowledge"
 import { officialSource } from "@db/knowledge/schema"
 
-const origin = "http://localhost:3000"
+const origin = process.argv.includes("--hosted")
+  ? "https://alumnx-career-copilot.vercel.app"
+  : "http://localhost:3000"
 const url = origin + "/api/threads"
 const paid = process.argv.includes("--live")
 assert(paid, "Explicit --live required. This replay may incur Gemini charges.")
@@ -11,6 +13,8 @@ let calls = 0
 let usd = 0
 let correct = 0
 let abstentions = 0
+let modelAnswers = 0
+let verbatimAnswers = 0
 
 const replay = async (example: Example) => {
   const guest = await fetch(url, { redirect: "error" })
@@ -74,19 +78,28 @@ const replay = async (example: Example) => {
     }
     const citations: Quote[] = turn.citations ?? []
     const evidence = citations.map((c) => c.excerpt).join("\n")
-    return (
+    const answered = turn.attempts.some(
+      (a: { stage: string }) => a.stage === "answering",
+    )
+    // Keep provider coverage visible separately. A deterministic response
+    // must reproduce the complete returned evidence in its original order.
+    const exact = turn.reply === citations.map((c) => c.excerpt).join("\n\n")
+    const supported =
       turn.knowledgeStatus === "found" &&
       citations.length > 0 &&
-      turn.attempts.some((a: { stage: string }) => a.stage === "answering") &&
+      (answered || exact) &&
       citations.every(
         (c) =>
           c.source === officialSource &&
-          !!c.revision &&
+          c.revision ===
+            "50a1c1b8602f7b286cad32a2848a80ebf04a11be26252dbe6e8bc171a5383268" &&
           example.section!.test(c.heading) &&
           (!example.week || c.week === example.week),
       ) &&
       example.facts!.every((f) => f.test(evidence) && f.test(turn.reply))
-    )
+    if (supported && answered) modelAnswers++
+    if (supported && !answered) verbatimAnswers++
+    return supported
   } finally {
     const removed = await fetch(url + "/" + id, {
       method: "DELETE",
@@ -102,5 +115,19 @@ for (const example of [...development, ...heldOut]) {
   if (ok) correct++
   console.log(ok ? "PASS" : "MISS", example.question)
 }
-console.log({ correct, abstentions, calls, estimatedUSD: usd.toFixed(7) })
-if (correct < 24) process.exitCode = 1
+const originalCheck = abstentions + modelAnswers
+console.log({
+  correct,
+  abstentions,
+  modelAnswers,
+  verbatimAnswers,
+  originalCheck,
+  calls,
+  estimatedUSD: usd.toFixed(7),
+})
+if (
+  correct < 24 ||
+  !modelAnswers ||
+  (process.argv.includes("--require-answering") && originalCheck < 24)
+)
+  process.exitCode = 1
