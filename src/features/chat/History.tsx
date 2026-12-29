@@ -1,3 +1,4 @@
+import { Usage } from "@/features/usage/Usage"
 import dayjs from "dayjs"
 import type { Turn } from "@/features/chat/use-chat"
 
@@ -31,9 +32,24 @@ export const History = ({ turns }: { turns: Turn[] }) => (
               Career Copilot
             </p>
             <p>{turn.reply || outcomes[turn.status]}</p>
+            {turn.attempts && (
+              <Usage
+                direct={turn.status === "completed" && !!turn.intent}
+                label={turn.intent ?? "Query"}
+                attempts={turn.attempts}
+              />
+            )}
           </div>
         </article>
       ))}
+      <div aria-label="Conversation estimates" role="group">
+        <Usage
+          direct={turns.every(
+            (turn) => turn.status === "completed" && !!turn.intent,
+          )}
+          attempts={turns.flatMap((turn) => turn.attempts ?? [])}
+        />
+      </div>
     </div>
   </div>
 )

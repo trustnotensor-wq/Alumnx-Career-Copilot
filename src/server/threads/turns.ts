@@ -1,3 +1,6 @@
+import { developmentAdapter, routeTurn, type Tools } from "@/server/agent"
+import { createGateway, type Adapter } from "@/server/model"
+import { attemptList, recordAttempt } from "@/server/usage/ledger"
 import type { Pool, PoolClient } from "pg"
 import { z } from "zod"
 
@@ -9,14 +12,39 @@ export const submission = z.strictObject({
     .refine((value) => !!value.trim() && !value.includes("\0")),
 })
 type Input = z.infer<typeof submission>
-type Reservation = Input & { id: string; threadId: string; version: number }
-export type Coordinator = (turn: Reservation) => Promise<string>
-export const developmentReply: Coordinator = async () =>
-  "Development reply · Your message is saved. Live career advice isn’t connected yet."
+type Reservation = Input & {
+  id: string
+  threadId: string
+  version: number
+  recent: string[]
+  cards: string[]
+  deadline: number
+}
+type Decision = Awaited<ReturnType<typeof routeTurn>>
+export type Coordinator = (
+  turn: Reservation & {
+    record: ReturnType<typeof recordAttempt>
+  },
+) => Promise<string | Decision>
 
-const receipt = `json_build_object('id',id,'requestId',request_id,'text',text,
+export const createCoordinator = (
+  adapter: Adapter,
+  tools?: Tools,
+): Coordinator => {
+  const gateway = createGateway(adapter)
+  return ({ id, deadline, record, text, recent, cards }) =>
+    routeTurn(
+      { text, recent, cards },
+      gateway({ turnId: id, deadline, record }),
+      tools,
+    )
+}
+
+export const developmentReply = createCoordinator(developmentAdapter)
+
+const receipt = `(COALESCE(decision,'{}'::jsonb) || jsonb_build_object('id',id,'requestId',request_id,'text',text,
   'status',CASE WHEN status='pending' AND deadline<=clock_timestamp() THEN 'expired' ELSE status END,
-  'reply',reply,'createdAt',created_at)`
+  'reply',reply,'createdAt',created_at) || ${attemptList})`
 
 export const history = async (db: Pool, owner: string, id: string) =>
   (
@@ -82,10 +110,20 @@ const reserve = (
       return prior.text === input.text
         ? { status: 200, data: prior }
         : { status: 409, data: { error: "Request ID already used" } }
+    // Serialize only the count-and-reserve step, across pool connections.
+    await client.query("SELECT pg_advisory_xact_lock(73003)")
+    const capacity = await client.query(
+      `SELECT count(*) >= 8 OR count(*) FILTER (WHERE owner_id=$1) >= 2 AS full
+       FROM turns JOIN threads ON threads.id=turns.thread_id
+       WHERE status='pending' AND deadline>clock_timestamp()`,
+      [owner],
+    )
+    if (capacity.rows[0].full)
+      return { status: 429, data: { error: "Chat busy. Try again shortly." } }
     const inserted = await client.query(
       `INSERT INTO turns(thread_id,request_id,text,base_version,deadline)
       VALUES($1,$2,$3,$4,clock_timestamp()+$5 * interval '1 millisecond')
-      ON CONFLICT (thread_id) WHERE status='pending' DO NOTHING RETURNING id`,
+      ON CONFLICT (thread_id) WHERE status='pending' DO NOTHING RETURNING id,deadline`,
       [threadId, input.requestId, input.text, thread.version, leaseMs],
     )
     if (!inserted.rowCount)
@@ -93,9 +131,26 @@ const reserve = (
         status: 429,
         data: { error: "Conversation busy. Try again shortly." },
       }
+    const context = await client.query<{
+      recent: string[]
+      cards: string[] | null
+    }>(
+      `SELECT ARRAY(
+         SELECT text FROM turns WHERE thread_id=$1 AND status='completed'
+         ORDER BY seq DESC LIMIT 3
+       ) AS recent, (
+         SELECT decision->'cards' FROM turns WHERE thread_id=$1 AND status='completed'
+         AND decision->>'intent' IN ('search','refine') ORDER BY seq DESC LIMIT 1
+       ) AS cards`,
+      [threadId],
+    )
+    const { recent, cards } = context.rows[0]
     return {
       ...input,
+      recent: recent.reverse(),
+      cards: cards ?? [],
       id: inserted.rows[0].id,
+      deadline: inserted.rows[0].deadline.getTime(),
       threadId,
       version: thread.version,
     }
@@ -111,16 +166,21 @@ export const submit = async (
 ): Promise<Outcome> => {
   const turn = await reserve(db, owner, threadId, input, leaseMs)
   if ("status" in turn) return turn
-  const reply = await coordinate(turn).catch(() => null)
+  const outcome = await coordinate({
+    ...turn,
+    record: recordAttempt(db, turn.id),
+  }).catch(() => null)
+  const { reply, ...decision } =
+    typeof outcome === "string" || !outcome ? { reply: outcome } : outcome
   return transaction(db, async (client) => {
     const current = await lock(client, owner, threadId)
     if (!current) return unavailable
     const result = await client.query(
-      `UPDATE turns SET reply=$1,
+      `UPDATE turns SET reply=$1,decision=$5,
       status=CASE WHEN $1::text IS NULL THEN 'failed' ELSE 'completed' END
       WHERE id=$2 AND thread_id=$3 AND base_version=$4 AND status='pending'
       AND deadline>clock_timestamp() RETURNING ${receipt} AS turn`,
-      [reply, turn.id, threadId, current.version],
+      [reply, turn.id, threadId, current.version, decision],
     )
     if (!result.rowCount) return stale
     if (reply !== null)

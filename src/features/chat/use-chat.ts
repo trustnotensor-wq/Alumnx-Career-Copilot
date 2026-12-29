@@ -1,3 +1,4 @@
+import type { Attempt } from "@/server/model"
 import {
   QueryClient,
   useMutation,
@@ -14,6 +15,8 @@ export type Turn = {
   text: string
   status: "pending" | "completed" | "failed" | "expired"
   reply: string | null
+  intent?: string
+  attempts?: Attempt[]
   createdAt: string
 }
 

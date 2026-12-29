@@ -1,3 +1,5 @@
+import { createCoordinator } from "@/server/threads/turns"
+import { developmentAdapter } from "@/server/agent"
 import { afterAll, beforeAll, expect, test } from "bun:test"
 import { Pool } from "pg"
 import { createThreadsApi } from "@/server/threads/api"
@@ -214,4 +216,274 @@ test("failed coordinator is replayed without advancing state", async () => {
     await (await call(cookie, path + "/turns", "POST", input)).json(),
   ).toEqual(first)
   expect((await (await call(cookie, path)).json()).version).toBe(0)
+})
+
+test.each([30, 50])(
+  "admission caps a burst of %i owners before dispatch",
+  async (count) => {
+    const owners = await Promise.all(Array.from({ length: count }, start))
+    const gate = Promise.withResolvers<string>()
+    let dispatched = 0
+    const handle = createThreadsApi(pool, async () => {
+      dispatched++
+      return gate.promise
+    })
+    const overflow: Response[] = []
+    const requests = owners.map(({ cookie, path }) =>
+      call(cookie, path + "/turns", "POST", message(), handle).then(
+        (response) => {
+          if (response.status !== 200) overflow.push(response)
+          return response
+        },
+      ),
+    )
+    const until = Date.now() + 1000
+    while (dispatched + overflow.length < count && Date.now() < until)
+      await Bun.sleep(5)
+    gate.resolve("Development reply")
+    await Promise.all(requests)
+    expect(dispatched).toBe(8)
+    expect(overflow).toHaveLength(count - 8)
+    expect(
+      overflow.every((r) => r.status === 429 && r.headers.has("retry-after")),
+    ).toBe(true)
+  },
+)
+
+test("two active threads per owner still allow replay and history", async () => {
+  const work = await pauseReply()
+  const create = async () =>
+    "/" + (await (await call(work.cookie, "", "POST", {})).json()).id
+  const second = await create()
+  const third = await create()
+  const gate = Promise.withResolvers<string>()
+  const entered = Promise.withResolvers<void>()
+  const pending = call(
+    work.cookie,
+    second + "/turns",
+    "POST",
+    message(),
+    createThreadsApi(pool, async () => {
+      entered.resolve()
+      return gate.promise
+    }),
+  )
+  await entered.promise
+  try {
+    expect((await work.send(work.input)).status).toBe(200)
+    expect((await call(work.cookie, second)).status).toBe(200)
+    expect(
+      (await call(work.cookie, third + "/turns", "POST", message())).status,
+    ).toBe(429)
+  } finally {
+    gate.resolve("Second reply")
+    work.release()
+    await Promise.all([pending, work.pending])
+  }
+})
+
+test("failed turns retain paid attempts once across replay and reconnect", async () => {
+  const { cookie, path } = await start()
+  const input = message("Help me choose")
+  const id = crypto.randomUUID()
+  const failing = createThreadsApi(pool, async (turn) => {
+    const pending = {
+      id,
+      turnId: turn.id,
+      stage: "intake",
+      model: "test",
+      source: "measured",
+      currency: "USD",
+      priceVersion: "test-v1",
+      attempt: 1,
+      result: "pending",
+      inputTokens: null,
+      outputTokens: null,
+      cost: null,
+      latencyMs: 0,
+    } as const
+    await turn.record(pending)
+    const paid = {
+      ...pending,
+      result: "failed",
+      inputTokens: 10,
+      outputTokens: 0,
+      cost: 0.00001,
+    } as const
+    await turn.record(paid)
+    await turn.record(paid)
+    throw Error("no usable content")
+  })
+  const first = await (
+    await call(cookie, path + "/turns", "POST", input, failing)
+  ).json()
+  expect(first).toMatchObject({
+    status: "failed",
+    attempts: [{ id, result: "failed", cost: 0.00001 }],
+  })
+  expect(first.attempts).toHaveLength(1)
+  expect(
+    await (await call(cookie, path + "/turns", "POST", input)).json(),
+  ).toEqual(first)
+  expect((await (await call(cookie, path)).json()).turns).toEqual([first])
+})
+
+test("development coordinator meters ambiguous intake once and skips explicit actions", async () => {
+  const { cookie, path } = await start()
+  const request = message("Can you help me?")
+  const send = async (body: unknown) =>
+    (await call(cookie, path + "/turns", "POST", body)).json()
+  const receipt = await send(request)
+  expect(receipt).toMatchObject({
+    intent: "clarify",
+    clarification: expect.stringContaining("?"),
+    cards: [],
+    evidence: [],
+    attempts: [
+      {
+        stage: "intake",
+        attempt: 1,
+        inputTokens: 1400,
+        outputTokens: 210,
+        priceVersion: "fictional-v1",
+        currency: "USD",
+        cost: 0.00224,
+        source: "simulated",
+      },
+    ],
+  })
+  expect(receipt.attemptIds).toEqual([receipt.attempts[0].id])
+  expect(await send(request)).toEqual(receipt)
+  const direct = await send(message("Find Python jobs"))
+  expect(direct).toMatchObject({
+    intent: "search",
+    attempts: [],
+    attemptIds: [],
+  })
+  expect((await (await call(cookie, path)).json()).turns).toEqual([
+    receipt,
+    direct,
+  ])
+})
+
+test("ambiguous follow-ups use recent completed context in the same conversation only", async () => {
+  const { cookie, path } = await start()
+  const send = async (text: string) =>
+    (await call(cookie, path + "/turns", "POST", message(text))).json()
+  expect(await send("Which Alumnx courses are available?")).toMatchObject({
+    intent: "program",
+  })
+  expect(await send("How long?")).toMatchObject({
+    intent: "program",
+    attempts: [{ stage: "intake" }],
+  })
+  const other = "/" + (await (await call(cookie, "", "POST", {})).json()).id
+  expect(
+    await (
+      await call(cookie, other + "/turns", "POST", message("How long?"))
+    ).json(),
+  ).toMatchObject({ intent: "clarify" })
+})
+
+test("a single SQL connection serves history during inference and replay never rebills retries", async () => {
+  const { cookie, path } = await start()
+  const single = new Pool({
+    connectionString,
+    options: "-c search_path=" + schema,
+    max: 1,
+    connectionTimeoutMillis: 500,
+  })
+  let calls = 0
+  const historyStatus: number[] = []
+  const coordinator = createCoordinator({
+    ...developmentAdapter,
+    generate: async () => {
+      historyStatus.push(
+        (await call(cookie, path, "GET", undefined, handler)).status,
+      )
+      const usage = { inputTokens: 1400, outputTokens: 210 }
+      return ++calls === 1
+        ? { failure: "safe-transient", usage }
+        : { value: { tool: "search" }, usage }
+    },
+  })
+  const handler = createThreadsApi(single, coordinator)
+  const input = message("Who is hiring?")
+  const send = async () =>
+    (await call(cookie, path + "/turns", "POST", input, handler)).json()
+  try {
+    const result = await send()
+    expect(historyStatus).toEqual([200, 200])
+    expect(result).toMatchObject({
+      intent: "search",
+      attempts: [
+        { attempt: 1, result: "failed", cost: 0.00224 },
+        { attempt: 2, result: "success", cost: 0.00224 },
+      ],
+    })
+    expect(new Set(result.attemptIds).size).toBe(2)
+    expect(await send()).toEqual(result)
+    expect(calls).toBe(2)
+  } finally {
+    await single.end()
+  }
+})
+
+test("the last committed shortlist survives intervening turns until a refinement clears it", async () => {
+  const { cookie, path } = await start()
+  const handler = createThreadsApi(
+    pool,
+    createCoordinator(developmentAdapter, {
+      program: async () => ({ reply: "Program details" }),
+      search: async () => ({ reply: "Saved", cards: ["A", "B"] }),
+      explain: async (card) => ({ reply: "Evidence for " + card }),
+      refine: async () => ({ reply: "No matches", cards: [] }),
+    }),
+  )
+  const ask = async (text: string) =>
+    (await call(cookie, path + "/turns", "POST", message(text), handler)).json()
+  expect((await ask("Find remote jobs")).cards).toEqual(["A", "B"])
+  for (const text of ["Program fees?", "Course duration?", "Which cohort?"])
+    await ask(text)
+  expect(await ask("Why the second one?")).toMatchObject({
+    reply: "Evidence for B",
+    attempts: [],
+  })
+  expect((await ask("Onsite only")).cards).toEqual([])
+  expect((await ask("Why the first one?")).intent).toBe("clarify")
+})
+
+test("late paid response updates only the expired attempt without redispatch", async () => {
+  const { cookie, path } = await start()
+  const hold = Promise.withResolvers<void>()
+  let calls = 0
+  const coordinator = createCoordinator({
+    ...developmentAdapter,
+    generate: async () => {
+      calls++
+      await hold.promise
+      return {
+        value: { tool: "search" },
+        usage: { inputTokens: 1400, outputTokens: 210 },
+      }
+    },
+  })
+  const handler = createThreadsApi(pool, coordinator, 70)
+  const input = message("Who is hiring?")
+  const send = () => call(cookie, path + "/turns", "POST", input, handler)
+  const first = await send()
+  hold.resolve()
+  expect(first.status).toBe(409)
+  const until = Date.now() + 500
+  let receipt = await (await send()).json()
+  while (receipt.attempts[0]?.result === "pending" && Date.now() < until) {
+    await Bun.sleep(5)
+    receipt = await (await send()).json()
+  }
+  expect(receipt).toMatchObject({
+    status: "expired",
+    reply: null,
+    attempts: [{ result: "timeout", cost: 0.00224 }],
+  })
+  expect(calls).toBe(1)
 })

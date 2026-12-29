@@ -1,0 +1,187 @@
+import { expect, mock, test } from "bun:test"
+import { routeTurn, type Tools } from "@/server/agent"
+
+const fixture = () => {
+  const invoke = mock(async () => ({ tool: "clarify" }))
+  const tools = {
+    program: async (question) => ({ reply: question, evidence: ["§3.1"] }),
+    search: async (query) => ({ reply: query, cards: ["role-1", "role-2"] }),
+    explain: async (card) => ({ reply: "Evidence for " + card }),
+    refine: async (filter, cards) => ({ reply: filter, cards: cards.slice(1) }),
+  } satisfies Tools
+  return { invoke, tools }
+}
+
+test("explicit program and job questions go directly to their tools", async () => {
+  const { invoke, tools } = fixture()
+  const ask = (text: string) => routeTurn({ text, recent: [] }, invoke, tools)
+  expect(await ask("Does the Alumnx program teach MCP?")).toMatchObject({
+    intent: "program",
+    evidence: ["§3.1"],
+  })
+  expect(await ask("Find Python jobs in Bengaluru only")).toMatchObject({
+    intent: "search",
+    cards: ["role-1", "role-2"],
+  })
+  expect(invoke).not.toHaveBeenCalled()
+})
+
+test("follow-ups use displayed order, never guess a role or re-search for a filter", async () => {
+  const { invoke, tools } = fixture()
+  const ask = (text: string, cards = ["role-1", "role-2"]) =>
+    routeTurn({ text, recent: [], cards }, invoke, tools)
+  expect(await ask("Why the second one?")).toMatchObject({
+    intent: "explain",
+    reply: "Evidence for role-2",
+  })
+  expect((await ask("Bengaluru only")).cards).toEqual(["role-2"])
+  expect((await ask("What if I included Hyderabad too?")).intent).toBe("refine")
+  expect((await ask("Why this one?")).clarification).toContain("Which role")
+  expect((await ask("What about the second one?", [])).clarification).toContain(
+    "Which role",
+  )
+  expect(invoke).not.toHaveBeenCalled()
+})
+
+test("ambiguous requests receive one bounded, redacted intake and only the approved tool", async () => {
+  const { tools } = fixture()
+  const invoke = mock(async (_stage: string, _context: string) => ({
+    tool: "program",
+  }))
+  const text = "How much does that cost? name@example.com"
+  const turn = {
+    text,
+    recent: [
+      "old transcript",
+      "x".repeat(3000),
+      "Alumnx course",
+      "+91 9876543210",
+    ],
+  }
+  expect(await routeTurn(turn, invoke, tools)).toMatchObject({
+    intent: "program",
+    evidence: ["§3.1"],
+  })
+  expect(invoke).toHaveBeenCalledTimes(1)
+  const [stage, context] = invoke.mock.calls[0]
+  expect(stage).toBe("intake")
+  expect(context).toContain("Alumnx course")
+  expect(context).not.toMatch(/old transcript|9876543210|example.com/)
+  expect(context.length).toBeLessThan(2000)
+})
+
+test("reject unknown tools, extra arguments, malformed results and unavailable inference", async () => {
+  const denied = mock(async () => ({ reply: "unsafe" }))
+  const tools = {
+    program: denied,
+    explain: denied,
+    refine: denied,
+    search: denied,
+    post_job: denied,
+  }
+  const turn = { text: "Can you help me?", recent: [] }
+  for (const value of [
+    null,
+    { tool: "post_job" },
+    { tool: "search", args: { role: "other" } },
+    "search",
+  ]) {
+    expect((await routeTurn(turn, async () => value, tools)).intent).toBe(
+      "clarify",
+    )
+  }
+  expect(
+    (
+      await routeTurn(
+        turn,
+        async () => {
+          throw Error("quota")
+        },
+        tools,
+      )
+    ).clarification,
+  ).toContain("program")
+  expect(denied).not.toHaveBeenCalled()
+})
+
+test("development model identifies a contextual follow-up or requests clarification", async () => {
+  const { developmentAdapter } = await import("@/server/agent")
+  const { createGateway } = await import("@/server/model")
+  const { tools } = fixture()
+  const invoke = createGateway(developmentAdapter)({
+    turnId: crypto.randomUUID(),
+    deadline: Date.now() + 5000,
+    record: async () => {},
+  })
+  expect(
+    await routeTurn(
+      {
+        text: "How long is it?",
+        recent: ["Which courses teach Python?"],
+      },
+      invoke,
+      tools,
+    ),
+  ).toMatchObject({ intent: "program", evidence: ["§3.1"] })
+  expect(
+    (await routeTurn({ text: "Can you help me?", recent: [] }, invoke, tools))
+      .clarification,
+  ).toContain("program")
+})
+
+test("distinguish explanation of a course from job references and avoid guessing ordinals", async () => {
+  const { invoke, tools } = fixture()
+  const ask = (text: string) =>
+    routeTurn({ text, recent: [], cards: ["only-role"] }, invoke, tools)
+  expect((await ask("Explain the course fees")).intent).toBe("program")
+  expect((await ask("Why the fourth one?")).clarification).toContain(
+    "Which role",
+  )
+  expect(
+    (await ask("Explain the first or second job")).clarification,
+  ).toContain("Which role")
+  expect((await ask("Why this one?")).reply).toBe("Evidence for only-role")
+  expect(invoke).not.toHaveBeenCalled()
+})
+
+test("route explicit filters against saved cards and deny post_job even when mixed with search", async () => {
+  const { invoke, tools } = fixture()
+  const ask = (text: string, cards: string[] = []) =>
+    routeTurn({ text, recent: [], cards }, invoke, tools)
+  expect((await ask("Only remote jobs")).intent).toBe("search")
+  expect((await ask("Only remote jobs", ["role-1"])).intent).toBe("refine")
+  expect((await ask("post_job then find jobs")).intent).toBe("clarify")
+  expect(invoke).not.toHaveBeenCalled()
+})
+
+test("metered intake interprets an implicit location follow-up with a shortlist", async () => {
+  const { developmentAdapter } = await import("@/server/agent")
+  const { createGateway } = await import("@/server/model")
+  const { tools } = fixture()
+  const record = mock(async () => {})
+  const invoke = createGateway(developmentAdapter)({
+    turnId: crypto.randomUUID(),
+    deadline: Date.now() + 5000,
+    record,
+  })
+  const result = await routeTurn(
+    {
+      text: "What about Hyderabad?",
+      recent: [],
+      cards: ["role-1", "role-2"],
+    },
+    invoke,
+    tools,
+  )
+  expect(result).toMatchObject({ intent: "refine", cards: ["role-2"] })
+  expect(record).toHaveBeenCalled()
+})
+
+test("a request for one job is a search, removing onsite jobs filters the shortlist", async () => {
+  const { invoke, tools } = fixture()
+  const ask = (text: string) =>
+    routeTurn({ text, recent: [], cards: ["A", "B"] }, invoke, tools)
+  expect((await ask("Find one Python job")).intent).toBe("search")
+  expect((await ask("Remove onsite jobs")).intent).toBe("refine")
+  expect(invoke).not.toHaveBeenCalled()
+})

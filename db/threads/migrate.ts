@@ -1,3 +1,4 @@
+import { usageSchema } from "@db/usage/schema"
 import { Pool } from "pg"
 
 export const migrate = async (pool: Pool) => {
@@ -32,6 +33,7 @@ export const migrate = async (pool: Pool) => {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS one_writer ON turns(thread_id) WHERE status='pending';
     CREATE INDEX IF NOT EXISTS ordered_turns ON turns(thread_id,seq);
+    ${usageSchema}
     COMMIT;
   `)
 }
