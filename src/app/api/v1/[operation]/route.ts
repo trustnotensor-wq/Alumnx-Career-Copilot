@@ -1,7 +1,9 @@
 import { createIntegration } from "@/server/integration/api"
 import { createJobsClient } from "@/server/jobs/mcp"
-import { ensureWorker, model, pool } from "@/server/runtime"
+import { ensureWorker, finishRequest, model, pool } from "@/server/runtime"
 import { createCoordinator } from "@/server/threads/turns"
+
+export const maxDuration = 120
 
 const handle =
   model &&
@@ -17,13 +19,15 @@ const handle =
   )
 
 const dispatch = async (request: Request) => {
-  if (!handle)
-    return Response.json(
-      { error: "unavailable" },
-      { status: 503, headers: { "Cache-Control": "no-store" } },
-    )
+  const started = performance.now()
   ensureWorker()
-  return handle(request)
+  const response = handle
+    ? await handle(request)
+    : Response.json(
+        { error: "unavailable" },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      )
+  return finishRequest(request, response, started)
 }
 
 export { dispatch as POST, dispatch as PUT, dispatch as DELETE }

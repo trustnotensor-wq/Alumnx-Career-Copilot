@@ -1,3 +1,6 @@
+import { metric } from "@vercel/functions"
+import { after } from "next/server"
+import { createSchedule, workerMode } from "@/server/sentiment/schedule"
 import { Pool } from "pg"
 import { developmentAdapter } from "@/server/agent"
 import { createGateway, type Adapter } from "@/server/model"
@@ -28,6 +31,7 @@ const runtimeState = globalThis as typeof globalThis & {
   chatPool?: Pool
   careerModel?: ReturnType<typeof initialize>
   stopSentiment?: () => void
+  scheduleSentiment?: ReturnType<typeof createSchedule>
 }
 
 export const pool = (runtimeState.chatPool ??= new Pool({
@@ -42,6 +46,21 @@ export const model = runtimeState.careerModel
 export const modelSource = model?.adapter.source ?? "unavailable"
 
 export const ensureWorker = () => {
-  if (process.env.DATABASE_URL && model)
+  if (workerMode(process.env) === "interval" && model)
     runtimeState.stopSentiment ??= startSentiment(pool, model.gateway)
+}
+
+export const finishRequest = (
+  request: Request,
+  response: Response,
+  started: number,
+) => {
+  metric("copilot.request_ms", performance.now() - started, {
+    status: Math.floor(response.status / 100) + "xx",
+  })
+  if (model && workerMode(process.env) === "after") {
+    runtimeState.scheduleSentiment ??= createSchedule(pool, model.gateway)
+    runtimeState.scheduleSentiment(request, response, after)
+  }
+  return response
 }
