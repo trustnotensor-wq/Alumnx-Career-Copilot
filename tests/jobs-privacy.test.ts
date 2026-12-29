@@ -49,3 +49,36 @@ test.each(["Node.js", "Next.js", ".NET", "ASP.NET", "Vue.js", "Python 3.12", "C+
     expect(roleQuery("Find " + name + " jobs")?.keyword).toBe(name)
   },
 )
+
+test.each([
+  "I am Avery Sample looking for Python jobs",
+  "I’m nila example looking for Python jobs",
+  "Avery Sample here find Python jobs",
+  "Find Python jobs candidate ID AB1234",
+  "Find Python jobs user ID XYZ123",
+  "Find Python jobs applicant ID AB-123",
+  "Find Python jobs DOB 1990",
+  "Find Python jobs 123 Sample Road",
+])("personal disclosures block both searches and refresh before dispatch: %s", async (text) => {
+  const { redact } = await import("@/server/agent")
+  const until = Date.now() + 5000
+  const client = mock(async () => ({ jobs: [] }))
+  const prior = { keyword: text, city: null, mode: null }
+  for (const question of [text, "Refresh results"]) {
+    expect((await searchJobs(client, question, until, prior)).clarification).toBeTruthy()
+    expect((await shortlist(client, question, until, prior, profile)).clarification).toBeTruthy()
+  }
+  expect(client).not.toHaveBeenCalled()
+  expect(redact(text)).toBe("[private]")
+  const transport = mock(async () => Response.json({}))
+  const mcp = createJobsClient("https://example.invalid", transport)
+  await expect(mcp("search_jobs_by_keyword", { keyword: text }, until)).rejects.toMatchObject({ code: "denied" })
+  await expect(mcp("search_jobs_by_resume", { resumeText: "SQL, " + text }, until)).rejects.toMatchObject({ code: "denied" })
+  expect(transport).not.toHaveBeenCalled()
+})
+
+test("ordinary first-person role queries stay searchable with pay kept local", () => {
+  expect(roleQuery("I’m looking for Java Developer jobs")?.keyword).toBe("Java Developer")
+  expect(roleQuery("I am a Python developer looking for jobs")?.keyword).toBe("Python developer")
+  expect(roleQuery("I am looking for Node.js jobs paying at least 12 LPA")?.keyword).toBe("Node.js")
+})

@@ -1,4 +1,4 @@
-import { containsPrivateContact } from "@/server/jobs/contact"
+import { containsPrivateContact, personalDetails } from "@/server/jobs/contact"
 import { mentionsSalary } from "@/server/jobs/query"
 import { lessonFollowUp, roleDefinition } from "@/server/knowledge/contextual"
 import type { SearchResult } from "@/server/jobs/search"
@@ -263,29 +263,11 @@ const decision = z.strictObject({
 
 // Mask the whole disclosure before truncating. Names and addresses can
 // continue across commas and line breaks. Keep other turns independently.
-const personalDetails = (text: string) =>
-  /\b(?:my (?:home |postal |mailing )?address|(?:living|live|reside|staying) at|date of birth|dob|born on|aadhaar|passport (?:number|no|id)|pan (?:number|card)|(?:student|employee|staff|candidate|customer|registration|enrollment|roll) (?:id|number|no)|my id)\b/iu.test(
-    text,
-  ) ||
-  /\b\d{1,4}[a-z]?(?:[ -][\p{L}.-]+){1,4} (?:road|rd|street|st|avenue|ave|lane|blvd|boulevard|drive|nagar|block)\b/iu.test(
-    text,
-  ) ||
-  /(?:^|[,.!]\s*)(?:hi|hello|hey)?[,\s]*\p{Lu}[\p{L}'’-]+(?: +\p{Lu}[\p{L}'’-]+){0,3} +here\b/u.test(
-    text,
-  ) ||
-  /\b(?:this is|i(?: am|['’]m)|myself)\s+(?!(?:an?|the|about|for|in|interested|looking|seeking|working|based|from|currently|not|new|ready|trying|considering|learning|available|open|still|wondering|confused|why)\b)[\p{L}'’-]+(?: [\p{L}'’-]+){0,2}(?=[,.!?;:\n]| (?:from|and|at|here|speaking)\b|$)/iu.test(
-    text,
-  )
-
 export const redact = (value: string) => {
   if (
     personalDetails(value.normalize("NFKC").replace(/[ \t]+/g, " ")) ||
     ((mentionsSalary(value) || /\bsalaries\b/i.test(value)) &&
-      /\d/.test(value)) ||
-    /\b(?:my name(?: is|['’]s)|call me|name\s*:)\s*\p{L}/iu.test(value) ||
-    /\b[Ii](?: am|['’]m) (?![Aa]n?\b)\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)?/u.test(
-      value,
-    )
+      /\d/.test(value))
   )
     return "[private]"
   const masked = value.replace(

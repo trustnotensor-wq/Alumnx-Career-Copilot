@@ -14,7 +14,7 @@ The application stores chat text for history. The model context uses separate re
 
 Résumé processing requires explicit consent. The server parses PDF, DOC and DOCX files in a restricted Node process. It retains supported facts and short excerpts, plus a digest for replay. It does not persist the original file or full extracted document. Gemini receives candidate facts with excerpts. The portal can receive the role keyword and a separate projection of supported résumé values, including in simulated model mode. Salary filters stay local.
 
-Both portal search paths reject recognized contact patterns before transport. Response checks reject known endpoint and credential fragments, including URL-encoded forms. The tests use synthetic values. These checks cannot guarantee removal of every private detail from arbitrary text.
+Both portal search paths reject recognized contact patterns, introductions, personal IDs and address disclosures. Checks run before stripping search phrases, on saved keywords during refresh and at the transport boundary. A bare name without an introduction can still resemble a job keyword. Response checks reject known endpoint and credential fragments, including URL-encoded forms. The tests use synthetic values. These checks cannot guarantee removal of every private detail from arbitrary text.
 
 ## Limits and recovery
 
