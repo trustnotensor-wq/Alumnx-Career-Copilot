@@ -442,3 +442,51 @@ test("intake removes explicit self-identification and supported annual salary fo
     "developer",
   )
 })
+
+test("intake masks introductions and private details without dropping nearby context", async () => {
+  const { tools } = fixture()
+  const invoke = mock(async (_stage: string, _context: string) => ({
+    tool: "clarify",
+  }))
+  await routeTurn({
+    text: "i am nila example. Can you help me?",
+    recent: [
+      "What does the Standard plan cost?",
+      "This is Nila Example, employee ID AB-1234, living at 45 Fiction Road.",
+      "Looking for hybrid Python work in Bengaluru",
+    ],
+  }, invoke, tools)
+  expect(invoke).toHaveBeenCalledTimes(1)
+  const [stage, context] = invoke.mock.calls[0]
+  expect(stage).toBe("intake")
+  expect(context).not.toMatch(/nila|example|AB-1234|45 Fiction/i)
+  expect(context).toContain("Standard plan cost")
+  expect(context).toContain("hybrid Python work in Bengaluru")
+})
+
+test("provider redaction detects each identifier alone and keeps ordinary self-descriptions", async () => {
+  const { redact } = await import("@/server/agent")
+  for (const message of [
+    "Hi, this is Nila Example.",
+    "This is Nila Example from Bengaluru and I need advice",
+    "Nila Example here, please advise.",
+    "I’m nila example",
+    "My employee ID is AB-1234.",
+    "Student ID: CS-712",
+    "My passport number is XAB319.",
+    "My home address is Willow Court, Pune.",
+    "Living at 45 Fiction Road",
+    "Please send it to 23A Lake View Street, Pune.",
+    "DOB: 7 May 1997",
+  ]) expect(redact(message)).toBe("[private]")
+  for (const message of [
+    "I’m interested in the AI FDE Accelerator",
+    "I am looking for hybrid work in Hyderabad",
+    "This is about Week 2 of the course.",
+    "This is why I asked about MCP.",
+    "I am confused about fees.",
+    "Is this role based in Bengaluru?",
+    "What is the Alumnx office address?",
+    "Which skills are required for job ID AB-1234?",
+  ]) expect(redact(message)).toBe(message)
+})
