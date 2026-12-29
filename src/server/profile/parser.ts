@@ -28,7 +28,9 @@ const readIsolated = (bytes: Buffer, format: string, timeout: number) =>
       format,
     ]
     const child = execFile(
-      "node",
+      // Hosted functions may omit Node from PATH. Bun tests still need
+      // Node's permission model, so only they resolve the binary by name.
+      process.versions.bun ? "node" : process.execPath,
       args,
       {
         timeout,
