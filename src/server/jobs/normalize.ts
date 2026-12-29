@@ -125,6 +125,26 @@ const list = (value: unknown, required = false) => {
 const specified = (value: unknown) =>
   value != null && !(Array.isArray(value) && !value.length)
 
+const skillFields = (row: Row) => {
+  const explicit = row.requiredSkills ?? row.required_skills
+  const required = specified(explicit) ? list(explicit, true) : []
+  const skills: string[] = []
+  for (const tag of list(row.skills) ?? []) {
+    const marked = tag.match(
+      /^(.+?)\s*[(\[]\s*(?:required|mandatory|must[- ]have)\s*[)\]]$/i,
+    )
+    if (marked) required?.push(marked[1].trim())
+    else skills.push(tag)
+  }
+  // Malformed explicit requirements stay unresolved even with valid tags.
+  return {
+    skills: skills.length ? skills : null,
+    ...(required === null || required.length
+      ? { requiredSkills: required && [...new Set(required)] }
+      : {}),
+  }
+}
+
 export const readListings = (
   raw: unknown,
   method: Job["method"],
@@ -147,7 +167,6 @@ export const readListings = (
     const id = Number.isSafeInteger(portalId)
       ? String(portalId)
       : field(portalId)
-    const skills = row.requiredSkills ?? row.required_skills
     const degrees =
       row.requiredQualifications ??
       row.required_qualifications ??
@@ -159,8 +178,7 @@ export const readListings = (
       method,
       retrievedAt,
       company: field(row.company ?? row.companyName ?? row.company_name),
-      skills: list(row.skills),
-      ...(specified(skills) && { requiredSkills: list(skills, true) }),
+      ...skillFields(row),
       ...(specified(degrees) && { qualifications: list(degrees, true) }),
       mode: field(row.mode ?? row.workMode ?? row.work_mode),
       location: field(row.location),

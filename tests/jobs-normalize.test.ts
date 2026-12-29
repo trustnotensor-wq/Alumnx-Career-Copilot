@@ -199,3 +199,24 @@ test("one ID pointing at two portal paths cannot select a reliable original link
     parse([listing, { ...listing, url: "https://alumnx.com/jobs/another" }]),
   ).toThrow("Malformed job results")
 })
+
+test("a mandatory tag inside a skill list stays mandatory alongside explicit requirements", () => {
+  const { jobs } = parse([
+    {
+      ...listing,
+      skills:
+        "Python, Kubernetes (required), CI/CD [must-have], Docker (optional)",
+      requiredSkills: ["SQL"],
+    },
+    {
+      ...listing,
+      id: "other",
+      url: "https://alumnx.com/jobs/other",
+      skills: ["Rust (mandatory)", "Java (not required)"],
+    },
+  ])
+  expect(jobs[0].requiredSkills).toEqual(["SQL", "Kubernetes", "CI/CD"])
+  expect(jobs[0].skills).toEqual(["Python", "Docker (optional)"])
+  expect(jobs[1].requiredSkills).toEqual(["Rust"])
+  expect(jobs[1].skills).toEqual(["Java (not required)"])
+})

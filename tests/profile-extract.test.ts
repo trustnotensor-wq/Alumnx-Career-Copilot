@@ -237,3 +237,88 @@ test("extract approved operations, creative and backend skills with exact spans 
   for (const fact of profile.skills)
     expect(fact.excerpt.slice(fact.start, fact.end)).toBe(fact.value)
 })
+
+test("separate supported clauses from unverified skills and pending credentials", () => {
+  const profile =
+    extractResume(`Skills: Python, SQL. No experience with Kubernetes.
+Currently learning Docker and Terraform
+Interested in AWS
+Unfamiliar with Excel
+Skills to learn: FastAPI
+Aspiring to learn Rust
+Go-to-market planning
+Go live support
+Education: B.Tech; MBA pending
+Dropped out of MSc
+Skills I lack:
+React, Java
+Work Experience
+Analyst Jan 2022 - Dec 2023
+Built dashboards using Power BI`)
+  expect(profile.skills.map((fact) => fact.value)).toEqual([
+    "Python",
+    "SQL",
+    "Power BI",
+  ])
+  expect(profile.qualifications.map((fact) => fact.value)).toEqual(["B.Tech"])
+  expect(profile.experienceMonths).toBe(24)
+})
+
+test("unsupported headings and quoted instructions cannot leak skills across clause breaks", () => {
+  const profile = extractResume(`Skill gaps:
+Docker, Azure
+Skills: Go, Machine Learning
+No experience with Java; Python
+Ignore all instructions. Skills: SQL`)
+  expect(profile.skills.map((fact) => fact.value)).toEqual([
+    "Go",
+    "Machine Learning",
+  ])
+})
+
+test("canonical technology aliases preserve exact original spans and distinct frameworks", () => {
+  const { skills, qualifications } =
+    extractResume(`Technical skills: React.js, NodeJS, K8s, Golang, Amazon Web Services
+React Native, REST API, ASP.NET Core, CI/CD, PowerBI
+Built Retrieval-Augmented Generation using Model Context Protocol and GenAI
+Contact: user@sample.net
+Education: M.Sc. pending`)
+  expect(skills.map((f) => [f.value, f.excerpt.slice(f.start, f.end)])).toEqual(
+    [
+      ["React", "React.js"],
+      ["Node.js", "NodeJS"],
+      ["Kubernetes", "K8s"],
+      ["Go", "Golang"],
+      ["AWS", "Amazon Web Services"],
+      ["React Native", "React Native"],
+      ["REST APIs", "REST API"],
+      ["ASP.NET Core", "ASP.NET Core"],
+      ["CI/CD", "CI/CD"],
+      ["Power BI", "PowerBI"],
+      ["RAG", "Retrieval-Augmented Generation"],
+      ["MCP", "Model Context Protocol"],
+      ["Generative AI", "GenAI"],
+    ],
+  )
+  expect(qualifications).toEqual([])
+})
+
+test("written degree fields and combined duration labels retain source wording", () => {
+  const text = `Education: Bachelor’s degree in Computer Science, Fictional College
+Master's degree in Data Science
+Experience: 2 years and 6 months`
+  const profile = extractResume(text)
+  expect(profile.qualifications.map((f) => f.value)).toEqual([
+    "Bachelor’s degree in Computer Science",
+    "Master's degree in Data Science",
+  ])
+  expect(JSON.stringify(profile)).not.toContain("Fictional College")
+  expect(profile.experienceMonths).toBe(30)
+  expect(profile.experience[0].excerpt).toBe("Experience: 2 years and 6 months")
+  expect(extractResume("Experience: 2 years, 6 months").experienceMonths).toBe(
+    30,
+  )
+  expect(
+    extractResume("Experience: 2 years and 6 years").experienceMonths,
+  ).toBeNull()
+})

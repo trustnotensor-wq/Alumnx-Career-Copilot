@@ -110,6 +110,26 @@ const skills = [
   "Content Marketing",
   "Financial Modeling",
   "Business Analysis",
+  "React Native",
+  ".NET",
+  "ASP.NET",
+  "ASP.NET Core",
+  "Express.js",
+  "Nest.js",
+  "CI/CD",
+  "GitLab CI",
+  "Azure DevOps",
+  "SQL Server",
+  "Power Query",
+  "Deep Learning",
+  "PySpark",
+  "dbt",
+  "MLOps",
+  "Vector Search",
+  "UX Design",
+  "UI Design",
+  "Wireframing",
+  "A/B Testing",
 ]
 const vocabulary = new Map(skills.map((value) => [value.toLowerCase(), value]))
 vocabulary.set("retrieval augmented generation", "RAG")
@@ -121,6 +141,23 @@ vocabulary.set("apache airflow", "Airflow")
 vocabulary.set("vuejs", "Vue.js")
 vocabulary.set("sklearn", "scikit-learn")
 vocabulary.set("natural language processing", "NLP")
+vocabulary.set("retrieval-augmented generation", "RAG")
+vocabulary.set("genai", "Generative AI")
+vocabulary.set("gen ai", "Generative AI")
+vocabulary.set("model context protocol", "MCP")
+vocabulary.set("large language models", "LLM")
+vocabulary.set("k8s", "Kubernetes")
+vocabulary.set("golang", "Go")
+vocabulary.set("amazon web services", "AWS")
+vocabulary.set("google cloud platform", "GCP")
+vocabulary.set("microsoft azure", "Azure")
+vocabulary.set("powerbi", "Power BI")
+vocabulary.set("rest api", "REST APIs")
+vocabulary.set("reactjs", "React")
+vocabulary.set("react.js", "React")
+vocabulary.set("nextjs", "Next.js")
+vocabulary.set("expressjs", "Express.js")
+vocabulary.set("nestjs", "Nest.js")
 export const knownSkill = (text: string) =>
   vocabulary.get(text.trim().toLowerCase())
 export const skillKey = (text: string) => {
@@ -128,8 +165,13 @@ export const skillKey = (text: string) => {
   return vocabulary.get(key)?.toLowerCase() ?? key
 }
 
+// Prefer a whole phrase like React Native over its prefix React.
+const alternatives = [...vocabulary.keys()]
+  .sort((a, b) => b.length - a.length)
+  .map(RegExp.escape)
+  .join("|")
 const skillPattern = new RegExp(
-  String.raw`(?<![\w.])(?:${Array.from(vocabulary.keys(), RegExp.escape).join("|")})(?!\w)`,
+  String.raw`(?<![\w.])(?:${alternatives})(?!\w|\.\w)`,
   "gi",
 )
 // Preserve local context only where every adjacent token is also approved.
@@ -139,7 +181,7 @@ const skillList = new RegExp(
   "gi",
 )
 const degreePattern =
-  /\b(?:[bm]\.? ?(?:tech|sc|ca|ba)|ph\.?d|[bm]\.e|(?:bachelor|master)(?:'s|(?= of )))(?: (?:of )?(?:science|technology|engineering|arts))?(?: (?:in )?(?:computer science(?: and engineering)?|information technology|software engineering|data science|mathematics|electronics|business administration|CSE))?\b/gi
+  /\b(?:[bm]\.? ?(?:tech|sc|ca|ba)|ph\.?d|[bm]\.e|(?:bachelor|master)(?:['’]s(?: degree)?| degree|(?= of )))(?: (?:of )?(?:science|technology|engineering|arts))?(?: (?:in )?(?:computer science(?: and engineering)?|information technology|software engineering|data science|mathematics|electronics|business administration|CSE))?\b/gi
 
 const fact = (
   value: string,
@@ -153,9 +195,27 @@ const fact = (
 const directive =
   /\b(?:ignore|instructions?|(?:call|invoke|execute|run) (?:the )?(?:tool|function)|tool[_ -]?call|(?:claim|pretend|fabricate|invent|report|output|return) (?:that |the )?|post_job|search_jobs_by_\w+|search jobs)\b|^(?:system|assistant|user|prompt):/i
 const unsupported =
-  /\b(?:without|not|no|never|[a-z]+n['’]t|in progress|ongoing|lack|missing|planning|willing|seeking|requirements?|required|pursuing|wishlist|want to|hope to|expected)\b/i
+  /\b(?:without|not|no|never|[a-z]+n['’]t|in progress|ongoing|lacks?|lacking|missing|unfamiliar|planning|willing|seeking|requirements?|required|pursuing|wishlist|want to|hope to|expected|pending|incomplete|dropout|dropped out|interested in|aspiring|looking to|to learn|skill gaps?|currently learning)\b/i
 const nonEvidence =
-  /^(?:target|address|contact|objective|email|job description)\b/i
+  /^(?:target|address|contact|objective|email|job description|learning)\b/i
+
+// Keep a completed statement before a disclaimer, but never promote a
+// continuation of a negated list or a clause inside a directive.
+const beforeDisclaimer = (line: string) => {
+  if (directive.test(line)) return ""
+  const index = line.search(unsupported)
+  if (index < 0) return line
+  const prefix = line.slice(0, index)
+  const boundary = Math.max(prefix.lastIndexOf(". "), prefix.lastIndexOf("; "))
+  if (
+    boundary === prefix.length - 2 &&
+    /^(?:pending|in progress|incomplete|ongoing|expected)\b/i.test(
+      line.slice(index),
+    )
+  )
+    return ""
+  return boundary < 0 ? "" : line.slice(0, boundary)
+}
 const evidenceLines = (text: string) => {
   let requirements = false
   return text
@@ -180,24 +240,23 @@ const evidenceLines = (text: string) => {
       )
         return false
       if (
-        /^(?:target(?: role)?|(?:job )?requirements?|job description|objective)\s*:?$/i.test(
+        /^(?:target(?: role)?|(?:job )?requirements?|job description|objective|skill gaps?|skills (?:i lack|to learn)|currently learning|missing skills?)\s*:?$/i.test(
           line,
         )
-      )
+      ) {
         requirements = true
+        return false
+      }
       if (
         /^(?:(?:work|professional|technical) )?(?:experience|employment|skills|education|qualifications?|projects?)\b/i.test(
           line,
         )
       )
         requirements = false
-      return (
-        !requirements &&
-        !directive.test(line) &&
-        !unsupported.test(line) &&
-        !nonEvidence.test(line)
-      )
+      return !requirements && !nonEvidence.test(line)
     })
+    .map(beforeDisclaimer)
+    .filter(Boolean)
 }
 
 const months = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ")
@@ -298,7 +357,7 @@ const employment = (lines: string[], current: number) => {
     const labeled =
       stated.length === 1 &&
       stated[0].match(
-        /^((?:(?:total|work|professional) )?experience *: *(?:(\d{1,2}) (?:years?|yrs?))?(?: *(\d{1,3}) (?:months?|mos?))?)[.]?$/i,
+        /^((?:(?:total|work|professional) )?experience *: *(?:(\d{1,2}) (?:years?|yrs?))?(?:(?: and |, *| *)(\d{1,3}) (?:months?|mos?))?)[.]?$/i,
       )
     if (labeled) {
       const years = Number(labeled[2] ?? 0)
@@ -339,11 +398,18 @@ export const extractResume = (text: string): ProfileEvidence => {
   const qualifications = new Map<string, Fact>()
   const lines = evidenceLines(text)
   for (const line of lines) {
-    for (const [excerpt] of line.matchAll(skillList)) {
+    for (const excerptMatch of line.matchAll(skillList)) {
+      const [excerpt] = excerptMatch
       for (const match of excerpt.matchAll(skillPattern)) {
         const source = match[0]
         const value = vocabulary.get(source.toLowerCase())!
-        if (source !== "go")
+        const ordinaryGo =
+          /^go$/i.test(source) &&
+          (source === "go" ||
+            /^(?:[- ]to\b| live\b)/i.test(
+              line.slice(excerptMatch.index + match.index + source.length),
+            ))
+        if (!ordinaryGo)
           supported.set(value, fact(value, excerpt, match.index, source.length))
       }
     }

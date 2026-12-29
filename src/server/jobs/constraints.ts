@@ -4,9 +4,14 @@ import type { RoleQuery } from "@/server/jobs/query"
 export const cityName = (value: string) =>
   value
     .toLowerCase()
-    .replace(/\((?:hybrid|remote|office|on[- ]?site)\)$/, "")
     .trim()
+    .replace(/\s*\((?:hybrid|remote|office|on[- ]?site)\)$/, "")
+    .replace(
+      /^(?:bangalore|bengaluru)\s*\((?:bangalore|bengaluru)\)$/,
+      "bengaluru",
+    )
     .replace(/^bangalore$/, "bengaluru")
+    .replace(/^(?:gurgaon|gurugram)\s*\((?:gurgaon|gurugram)\)$/, "gurugram")
     .replace(/^gurgaon$/, "gurugram")
 
 // Keep absent or coarse evidence distinct from a contradictory portal field.
@@ -14,7 +19,7 @@ const locationCheck = (location: string | null, city: string) => {
   const places =
     location
       ?.replace(/\bn\/a\b/gi, "unknown")
-      .split(/[,|/;]|\s+or\s+/i)
+      .split(/[,|/;]|\s+(?:or|[–—-])\s+/i)
       .map(cityName) ?? []
   if (city.split(" or ").some((name) => places.includes(cityName(name))))
     return true
@@ -29,11 +34,15 @@ const locationCheck = (location: string | null, city: string) => {
     return null
   return false
 }
-const modeCheck = (value: string | null, mode: string) => {
+export const modeCheck = (value: string | null, mode: string) => {
   const normalized = value
     ?.trim()
     .toLowerCase()
-    .replace(/^on[- ]?site$/, "office")
+    .replace(
+      /^(?:on[- ]?site|wfo|work[- ]from[- ]office|in[- ]office)$/,
+      "office",
+    )
+    .replace(/^(?:wfh|work[- ]from[- ]home|(?:fully|100%) remote)$/, "remote")
   return normalized && ["office", "hybrid", "remote"].includes(normalized)
     ? normalized === mode
     : null

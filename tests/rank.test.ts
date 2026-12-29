@@ -162,3 +162,119 @@ test("no duration evidence means no experience claim even with a numeric total",
   )
   expect(uncertain[0].concerns.join(" ")).toContain("unknown")
 })
+
+test.each([
+  ["Python developers", "Python Developer", "Python"],
+  ["Front-end engineer", "Frontend Developer", "ReactJS"],
+  ["ML Engineer", "Machine Learning Engineer", "PyTorch"],
+  ["Full-stack engineers", "Full Stack Developer", "React.js"],
+  ["NodeJS developer", "Node.js Engineer", "Node.js"],
+  ["Kubernetes Engineer", "K8s Engineer", "K8s"],
+] as const)(
+  "match %s against title %s without altering the cited portal fields",
+  (keyword, title, skill) => {
+    const candidate = {
+      ...profile,
+      skills: extractResume("Technical skills: " + skill).skills,
+    }
+    const { fits } = rankJobs(
+      [listing("match", { title, skills: [skill] })],
+      candidate,
+      { ...query, keyword },
+    )
+    expect(fits[0]?.title).toBe(title)
+    expect(fits[0]?.reasons[0].value).toBe(skill)
+  },
+)
+
+test("do not match a lookalike language or a disputed skill based on an unrelated tag", () => {
+  const { uncertain } = rankJobs(
+    [
+      listing("false", { title: "JavaScript Developer", skills: ["Python"] }),
+      listing("unknown", {
+        title: "Java Developer",
+        skills: ["Python", "Java"],
+      }),
+    ],
+    profile,
+    { ...query, keyword: "Java" },
+  )
+  expect(ids(uncertain)).toEqual(["false", "unknown"])
+})
+
+test("numeric experience boundaries keep portal wording, unit and direction", () => {
+  const cases = [
+    ["Min. 2 years", "fits"],
+    ["at least 2 years", "fits"],
+    ["1 - 3 years of experience", "fits"],
+    ["6 months to 2 years", "fits"],
+    ["24+ months", "fits"],
+    ["up to 1 year", "excluded"],
+    ["6 months - 18 months", "excluded"],
+    ["minimum 2.5 yrs", "excluded"],
+    ["3 months to 2", "uncertain"],
+    ["2 years in Python", "uncertain"],
+    ["0–1 years preferred", "uncertain"],
+    ["Fresher", "uncertain"],
+  ] as const
+  for (const [experience, verdict] of cases) {
+    const result = rankJobs([listing("job", { experience })], profile, query)
+    expect(result[verdict][0]?.experience).toBe(experience)
+  }
+})
+
+test("verbatim city aliases and work mode labels support filters without guessing geography", () => {
+  const roles = [
+    listing("home", {
+      location: "Bengaluru (Bangalore), India",
+      mode: "Work from home",
+    }),
+    listing("alias", { location: "Bangalore (Bengaluru)", mode: "WFH" }),
+    listing("country", { location: "Remote - India", mode: "100% Remote" }),
+    listing("office", { mode: "WFO" }),
+    listing("ambiguous", { mode: "Remote / Hybrid" }),
+  ]
+  const { fits, uncertain, excluded } = rankJobs(roles, profile, {
+    ...query,
+    mode: "remote",
+  })
+  expect(ids(fits)).toEqual(["home", "alias"])
+  expect(ids(uncertain)).toEqual(["country", "ambiguous"])
+  expect(ids(excluded)).toEqual(["office"])
+  expect(fits[0].checks.join(" ")).toContain("Work from home")
+  expect(
+    ids(
+      rankJobs(roles, profile, { ...query, preferredMode: "office" }).fits,
+    )[0],
+  ).toBe("office")
+})
+
+test("recognize explicit degree expansions without guessing field, equivalent degree or graduate status", () => {
+  const candidate = {
+    ...profile,
+    qualifications: extractResume("Education: B.Tech in Computer Science")
+      .qualifications,
+  }
+  const courses = [
+    "Bachelor's degree",
+    "Bachelor of Technology",
+    "B.Tech",
+    "Master's degree",
+    "Bachelor of Science",
+    "Bachelor of Technology in Electronics",
+  ]
+  const { fits, uncertain } = rankJobs(
+    courses.map((course, i) =>
+      listing(String(i), { qualifications: [course] }),
+    ),
+    candidate,
+    query,
+  )
+  expect(ids(fits)).toEqual(["0", "1", "2"])
+  expect(ids(uncertain)).toEqual(["3", "4", "5"])
+  expect(fits[0].reasons[0]).toEqual({
+    field: "qualifications",
+    value: "Bachelor's degree",
+    fact: candidate.qualifications[0],
+  })
+})

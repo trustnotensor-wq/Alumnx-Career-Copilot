@@ -1,7 +1,8 @@
-import { applyConstraints } from "@/server/jobs/constraints"
+import { applyConstraints, modeCheck } from "@/server/jobs/constraints"
 import type { Job } from "@/server/jobs/normalize"
 import type { RoleQuery } from "@/server/jobs/query"
 import {
+  knownSkill,
   skillKey,
   type Fact,
   type ProfileEvidence,
@@ -21,13 +22,30 @@ type Profile = ProfileEvidence & { revision: number }
 type Verdict = "fits" | "uncertain" | "excluded"
 
 const experienceCheck = (value: string | null, months: number | null) => {
-  const range = value?.match(
-    /^(\d+(?:\.\d+)?)\s*(?:(?:[-–—]|to)\s*(\d+(?:\.\d+)?)|\+)?\s*(?:years?|yrs?)$/i,
+  if (!value || months == null) return null
+  // Only compare total employment with a total requirement. A duration
+  // tied to a particular skill or a preferred range needs confirmation.
+  const text = value
+    .trim()
+    .toLowerCase()
+    .replace(/(?: (?:of )?experience)?\.?$/, "")
+  const duration = (amount: string, unit: string) =>
+    Number(amount) * (unit.startsWith("y") ? 12 : 1)
+  const range = text.match(
+    /^(\d+(?:\.\d+)?)\s*(years?|yrs?|months?|mos?)?\s*(?:[-–—]|to)\s*(\d+(?:\.\d+)?)\s*(years?|yrs?|months?|mos?)$/,
   )
-  if (!range || months == null) return null
-  const min = Number(range[1]) * 12
-  const max = range[2] ? Number(range[2]) * 12 : Infinity
-  return max < min ? null : months >= min && months <= max
+  if (range) {
+    const min = duration(range[1], range[2] ?? range[4])
+    const max = duration(range[3], range[4])
+    return max < min ? null : months >= min && months <= max
+  }
+  const bound = text.match(
+    /^(?:(minimum|min\.?|at least|up to|maximum|max\.?)\s+)?(\d+(?:\.\d+)?)\s*(\+)?\s*(years?|yrs?|months?|mos?)$/,
+  )
+  if (!bound) return null
+  const limit = duration(bound[2], bound[4])
+  if (/^(up to|max)/.test(bound[1])) return bound[3] ? null : months <= limit
+  return months >= limit
 }
 
 const constraint = (job: Job, query: RoleQuery) => {
@@ -37,7 +55,16 @@ const constraint = (job: Job, query: RoleQuery) => {
 
 const key = (text: string) => text.trim().toLowerCase()
 const degree = (text: string) =>
-  key(text).replaceAll(".", "").replace(" in ", " ")
+  key(text)
+    .replaceAll(".", "")
+    .replace(/^(bachelor|master)(?:['’]s)?(?: degree)?(?: of)?\b/, "$1")
+    .replace(/^([bm]) ?tech\b/, (_, prefix) =>
+      prefix === "b" ? "bachelor technology" : "master technology",
+    )
+    .replace(/^([bm]) ?sc\b/, (_, prefix) =>
+      prefix === "b" ? "bachelor science" : "master science",
+    )
+    .replace(" in ", " ")
 const skillEvidence = (profile: Profile, value: string) =>
   profile.skills.find(
     (fact) =>
@@ -48,13 +75,21 @@ const skillEvidence = (profile: Profile, value: string) =>
 const terms = (value: string) =>
   key(value)
     .replace(/\b(?:agentic|artificial intelligence)\b/g, "ai")
+    .replace(/\bmachine[- ]learning\b/g, "ml")
+    .replace(/\b(front|back)[- ]end\b/g, "$1end")
+    .replace(/\bfull[- ]stack\b/g, "fullstack")
+    .replace(
+      /\b(engineer|developer|analyst|designer|scientist|manager|architect|specialist|consultant|intern)s\b/g,
+      "$1",
+    )
     .split(/[^\p{L}\d+#.]+/u)
     .filter(Boolean)
+    .map(skillKey)
 
 const roleAlignment = (job: Job, target: string) => {
   const title = terms(job.title)
   const requested = terms(target)
-  if (key(job.title) === key(target)) return 3
+  if (title.join(" ") === requested.join(" ")) return 3
   if (requested.every((term) => title.includes(term))) return 2
   const tags = [...(job.skills ?? []), ...(job.requiredSkills ?? [])].map(
     skillKey,
@@ -73,7 +108,7 @@ const preferences = (job: Job, query: RoleQuery) => {
   const mode = query.preferredMode
   return (
     Number(!!city && constraint(job, { ...query, city, mode: null }) === true) +
-    Number(!!mode && key(job.mode ?? "") === key(mode))
+    Number(!!mode && modeCheck(job.mode, key(mode)) === true)
   )
 }
 
@@ -200,6 +235,11 @@ const inspect = (job: Job, profile: Profile, query: RoleQuery) => {
   const coverage = checkEvidence(job, profile, review)
   const alignment = roleAlignment(job, query.keyword)
   if (!alignment) check(null, `Confirm role relevance to ${query.keyword}`)
+  // A search for a specific technology needs evidence of that technology.
+  // Other listed skills may still be optional for a broader role search.
+  const requestedSkill = knownSkill(query.keyword)
+  if (requestedSkill && !skillEvidence(profile, requestedSkill))
+    check(null, `Requested skill unverified in your résumé · ${requestedSkill}`)
   if (alignment === 1)
     concerns.push(
       `Related title · confirm the work matches your target of ${query.keyword}`,
