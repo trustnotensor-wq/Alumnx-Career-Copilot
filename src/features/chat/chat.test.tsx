@@ -75,6 +75,51 @@ test("returns to latest saved conversation", async () => {
   expect(result.current.resumeLimitMiB).toBe(5)
 })
 
+test("list and history each recover from one 503 after Retry-After: 1", async () => {
+  const calls: Record<string, number[]> = {}
+  axios.defaults.adapter = async (config) => {
+    const url = config.url!
+    const times = (calls[url] ??= [])
+    times.push(Date.now())
+    if (times.length === 1)
+      throw new axios.AxiosError("Unavailable", "503", config, null, {
+        config, status: 503, statusText: "Unavailable", data: {}, headers: { "retry-after": "1" },
+      })
+    return {
+      config, status: 200, statusText: "OK", headers: {},
+      data: url === "/api/threads" ? { threads: [thread] } : { turns: [turn] },
+    }
+  }
+  const { result } = renderHook(useChat, { wrapper })
+  await waitFor(() => expect(result.current.turns[0]?.reply).toBe(turn.reply), { timeout: 3500 })
+  expect(Object.keys(calls)).toEqual(["/api/threads", "/api/threads/abc"])
+  for (const times of Object.values(calls)) {
+    expect(times).toHaveLength(2)
+    expect(times[1] - times[0]).toBeGreaterThanOrEqual(990)
+  }
+})
+
+test.each([
+  ["get", 503, "1", 2],
+  ["get", 503, "60", 1],
+  ["get", 429, "1", 1],
+  ["get", 0, "1", 1],
+  ["post", 503, "1", 1],
+] as const)("chat limits attempts for %s status %i with Retry-After %s", async (method, status, delay, expected) => {
+  const calls: string[] = []
+  axios.defaults.adapter = async (config) => {
+    if (config.method !== method)
+      return { config, status: 200, statusText: "OK", headers: {}, data: { threads: [] } }
+    calls.push(config.url!)
+    throw new axios.AxiosError("Unavailable", "ERR_NETWORK", config, null, status ? {
+      config, status, statusText: "Unavailable", data: {}, headers: { "retry-after": delay },
+    } : undefined)
+  }
+  const { result } = renderHook(useChat, { wrapper })
+  await waitFor(() => expect(result.current.error).toBe(true), { timeout: 2500 })
+  expect(calls).toEqual(Array(expected).fill(method === "post" ? "/api/threads/current" : "/api/threads"))
+})
+
 test("create, switch and delete use the selected conversation", async () => {
   let threads = [thread]
   mockApi((method, url) => {
@@ -99,6 +144,25 @@ test("create, switch and delete use the selected conversation", async () => {
   await act(() => result.current.remove())
   await waitFor(() => expect(result.current.active?.id).toBe("second"))
   expect(result.current.threads).toHaveLength(1)
+})
+
+test("a 503 on submission leaves the draft and waits for an explicit retry", async () => {
+  const { Composer } = await import("@/features/chat/Composer")
+  const { render, fireEvent } = await import("@testing-library/react")
+  const calls: string[] = []
+  axios.defaults.adapter = async (config) => {
+    calls.push(config.url!)
+    throw new axios.AxiosError("Unavailable", "503", config, null, {
+      config, status: 503, statusText: "Unavailable", data: {}, headers: { "retry-after": "1" },
+    })
+  }
+  const view = render(<Composer id="abc" disabled={false} />, { wrapper })
+  const input = view.getByRole("textbox") as HTMLInputElement
+  fireEvent.change(input, { target: { value: "Python jobs" } })
+  fireEvent.click(view.getByRole("button", { name: "Send" }))
+  await view.findByRole("alert")
+  expect(calls).toEqual(["/api/threads/abc/turns"])
+  expect(input.value).toBe("Python jobs")
 })
 
 test("send retries an ambiguous request with its original ID, then clears the composer", async () => {

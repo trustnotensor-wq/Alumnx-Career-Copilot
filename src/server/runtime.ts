@@ -1,7 +1,8 @@
 import { metric } from "@vercel/functions"
 import { after } from "next/server"
 import { createSchedule, workerMode } from "@/server/sentiment/schedule"
-import { Pool } from "pg"
+import type { Pool } from "pg"
+import { createChatPool } from "@/server/pool"
 import { developmentAdapter } from "@/server/agent"
 import { createGateway, type Adapter } from "@/server/model"
 import { geminiConfig } from "@/server/model/gemini"
@@ -34,11 +35,7 @@ const runtimeState = globalThis as typeof globalThis & {
   scheduleSentiment?: ReturnType<typeof createSchedule>
 }
 
-export const pool = (runtimeState.chatPool ??= new Pool({
-  connectionString: process.env.DATABASE_URL,
-  max: 8,
-  connectionTimeoutMillis: 500,
-}))
+export const pool = (runtimeState.chatPool ??= createChatPool(process.env))
 
 if (runtimeState.careerModel === undefined)
   runtimeState.careerModel = initialize()

@@ -76,6 +76,18 @@ export const refreshInterval = (turns: Turn[] = [], now = Date.now()) => {
 }
 
 const endpoint = "/api/threads"
+// The list query can also POST /current. Only retry a failed read, once,
+// within the API's one-second Retry-After window.
+const readRetry = {
+  retry: (failures: number, error: unknown) =>
+    failures === 0 &&
+    axios.isAxiosError(error) &&
+    error.config?.method === "get" &&
+    error.response?.status === 503 &&
+    Number(error.response.headers["retry-after"] ?? 1) <= 1,
+  retryDelay: 1000,
+}
+
 export const useChat = () => {
   const client = useQueryClient()
   const [mode, setMode] = useState<"simulated" | "measured">()
@@ -87,6 +99,7 @@ export const useChat = () => {
     setSelected(id)
   }
   const list = useQuery({
+    ...readRetry,
     queryKey: ["threads"],
     queryFn: async () => {
       // GET also establishes the guest cookie before the first write.
@@ -100,6 +113,7 @@ export const useChat = () => {
   const threads = list.data ?? []
   const active = threads.find((thread) => thread.id === selected) ?? threads[0]
   const history = useQuery({
+    ...readRetry,
     queryKey: ["threads", active?.id],
     enabled: !!active,
     queryFn: async () =>
