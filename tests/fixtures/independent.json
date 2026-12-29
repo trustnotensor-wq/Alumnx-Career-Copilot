@@ -1,0 +1,118 @@
+[
+  {
+    "ask": "Which providers’ APIs will we use to build chatbots in the AI FDE Accelerator?",
+    "lines": [
+      144
+    ],
+    "facts": [
+      "chatbots",
+      "Gemini, Claude and OpenAI APIs"
+    ]
+  },
+  {
+    "prior": [
+      "What does Personalised AI Mentorship offer senior professionals?"
+    ],
+    "ask": "Who could I get introductions to through it?",
+    "lines": [
+      184
+    ],
+    "facts": [
+      "introductions to CXOs, founders and investors"
+    ]
+  },
+  {
+    "ask": "How many minutes does each of the Accelerator’s daily self-paced videos run?"
+  },
+  {
+    "ask": "Who does an FDE share what they learn at customer sites with?",
+    "lines": [
+      251
+    ],
+    "facts": [
+      "learned in the field",
+      "core product team"
+    ]
+  },
+  {
+    "ask": "All my AI portfolio projects look similar. What mix of projects does Alumnx suggest to show variety?",
+    "lines": [
+      283
+    ],
+    "facts": [
+      "one agent project",
+      "one RAG project",
+      "vision or data"
+    ]
+  },
+  {
+    "ask": "What security risks does Alumnx warn beginners about when putting AI into production?",
+    "lines": [
+      319
+    ],
+    "facts": [
+      "Prompt injection",
+      "data leakage"
+    ]
+  },
+  {
+    "prior": [
+      "What does the Alumnx WhatsApp assistant for the vet clinic do?"
+    ],
+    "ask": "Can it take a photo of a swollen paw and arrange for me to speak to a person?",
+    "lines": [
+      351
+    ],
+    "facts": [
+      "accepts photos",
+      "swollen paw",
+      "book an appointment",
+      "real human agent"
+    ]
+  },
+  {
+    "ask": "Does the Standard Accelerator fee include cloud credits for deploying our projects?"
+  },
+  {
+    "ask": "In the Alumnx trading project, how do they check whether a screening rule would have worked after costs?",
+    "lines": [
+      373
+    ],
+    "facts": [
+      "back-tests",
+      "historical market data",
+      "including costs"
+    ]
+  },
+  {
+    "ask": "What helped Sravan Kumar Potharaju stay consistent while learning?",
+    "lines": [
+      410,
+      412
+    ],
+    "facts": [
+      "live sessions and daily assessments",
+      "kept me consistent"
+    ]
+  },
+  {
+    "prior": [
+      "How can I take part in the FDE Talent Hunt?"
+    ],
+    "ask": "What do I send in the approach form, and does everyone who submits it get an API key?",
+    "lines": [
+      468
+    ],
+    "facts": [
+      "architecture and approach",
+      "If you are eligible",
+      "API key"
+    ]
+  },
+  {
+    "prior": [
+      "Do you run workshops for business owners in Hyderabad?"
+    ],
+    "ask": "Can I attend one in Telugu?"
+  }
+]
