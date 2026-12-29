@@ -1,5 +1,5 @@
 import { containsPrivateContact } from "@/server/jobs/contact"
-import { roleDefinition } from "@/server/knowledge/contextual"
+import { lessonFollowUp, roleDefinition } from "@/server/knowledge/contextual"
 import type { SearchResult } from "@/server/jobs/search"
 import type { KnowledgeAnswer } from "@/server/knowledge"
 export { developmentAdapter } from "@/server/agent/development"
@@ -86,7 +86,7 @@ export const selectedCard = (
 
 const direct = (text: string, hasShortlist: boolean, previous: string) => {
   if (/\bpost[_ ](?:a )?job\b/i.test(text)) return "clarify"
-  const jobs = /\b(jobs?|roles?|openings?|vacancies)\b/i.test(text)
+  const jobs = /\b(jobs?|roles?|openings?|vacancies|positions?)\b/i.test(text)
   const searching = /\b(find|search|refresh|looking for)\b/i.test(text)
   const filter =
     /\b(only|filter|refine|included?|exclude|remove|instead)\b/i.test(text)
@@ -103,12 +103,29 @@ const direct = (text: string, hasShortlist: boolean, previous: string) => {
     return "program"
   if (jobs && searching) return "search"
   if (roleDefinition(text)) return "program"
+  if (!hasShortlist && lessonFollowUp(text, previous)) return "program"
+  if (
+    /\b(?:vijender|pochampally|founder|alumnus|alumni|learner|graduate|student)\b/i.test(
+      text,
+    ) &&
+    /\b(?:when|where|did|was|before|previous|who|got|landed|became)\b/i.test(
+      text,
+    )
+  )
+    return "program"
+  if (
+    !jobs &&
+    /\b(?:problem statement|demo day|project sessions?|ta hours|weekly assessments?|hackathon|registrations?|participant guide)\b/i.test(
+      text,
+    )
+  )
+    return "program"
   if (!jobs && !searching) {
     if (
       /\b(?:teaches|syllabus|lectures?|instructor|langgraph|rag|mcp|langchain|office hours|teaching assistants?)\b/i.test(
         text,
       ) &&
-      /^(?:explain|what|who|where|how|when|which|does|is|can|describe)\b/i.test(
+      /^(?:(?:can|could|would) you |please )?(?:explain|what|who|where|how|when|which|does|is|can|describe)\b/i.test(
         text.trim(),
       ) &&
       !/\b(?:job|listing|role|candidate|this one|that one|resume|résumé|cv)\b/i.test(
@@ -117,13 +134,13 @@ const direct = (text: string, hasShortlist: boolean, previous: string) => {
     )
       return "program"
     if (
-      /\b(?:accelerator|program|cohort|plan|mentorship|standard|placement support|curriculum|classes)\b/i.test(
+      /\b(?:accelerator|program|cohort|plan|mentorship|standard|placement support|curriculum|classes|project|week \d+|mba|talent hunt|alumnx|workshops?)\b/i.test(
         previous,
       ) &&
-      /^(?:and )?(?:does|do|can|is|are|would|will|did|has|have) (?:that|it|this|those|they|these)\b/i.test(
+      /^(?:and )?(?:(?:does|do|can|is|are|would|will|did|has|have) (?:that|it|this|those|they|these|i also|we also)\b|(?:what|which|who|how|where|when|do|does)\b.*\b(?:they|that|him|its|this|recordings?|participants?|weeks?|classes|plans?|lessons?|curriculum|course)\b)/i.test(
         text.trim(),
       ) &&
-      !/\b(?:openings?|remote|hybrid|salary|vacancies|looking for)\b/i.test(
+      !/\b(?:openings?|remote|hybrid|salary|vacancies|looking for|(?:that|this) one|listing|employer|shortlist|company hiring)\b/i.test(
         text,
       )
     )

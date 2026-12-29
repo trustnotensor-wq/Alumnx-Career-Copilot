@@ -3,6 +3,7 @@ import {
   matchesQualifiers,
 } from "@/server/knowledge/candidates"
 import { compareSchedule } from "@/server/knowledge/timetable"
+import { lessonFollowUp } from "@/server/knowledge/contextual"
 import type { Pool } from "pg"
 import { officialSource } from "@db/knowledge/schema"
 import { createSectionCache } from "@/server/knowledge/cache"
@@ -65,9 +66,15 @@ export const createKnowledge = (db: Pool) => {
       choose?: Selector,
     ): Promise<KnowledgeAnswer> => {
       let match = await retrieve(db, snapshot.revision, text, recent)
-      if (match.status === "missing" && choose && text.length <= 1000) {
+      if (
+        match.status === "missing" &&
+        !match.scoped &&
+        choose &&
+        text.length <= 1000 &&
+        !lessonFollowUp(text, recent.at(-1) ?? "")
+      ) {
         const previous =
-          /^(?:and|what about|how about|also|so)\b|\b(?:it|this|theirs|them|they|its|that|there|those|these)\b/i.test(
+          /^(?:and|what about|how about|also|so)\b|\b(?:it|this|theirs|them|they|its|that|there|those|these|he|she|him|his|her|i also|we also)\b/i.test(
             text,
           )
             ? (recent.at(-1) ?? "")

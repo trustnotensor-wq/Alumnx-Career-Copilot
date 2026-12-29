@@ -562,3 +562,162 @@ test("a partial lexical match cannot authorize unsupported policies, credentials
     expect(a.citations).toEqual([])
   }
 })
+
+test("demo deliverables and scheduling use different evidence", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const ask = await createKnowledge(db)([])
+  for (const q of [
+    "What will my Orchard Agent produce on demo day?",
+    "What does the capstone do by demo day?",
+  ]) {
+    const a = await ask(q)
+    expect(a.reply, q).toContain("harvest report")
+    expect(a.reply).not.toMatch(/11 AM/)
+  }
+  for (const q of [
+    "What time is the Saturday project session and when is demo day?",
+    "When do we present the capstone?",
+  ]) {
+    const a = await ask(q)
+    expect(a.reply, q).toContain("27 Feb 2027")
+    expect(a.reply).toContain("11 AM")
+  }
+  for (const q of [
+    "When is the Saturday project session for the Rust course?",
+    "What time is demo day parking available?",
+    "Which version of Python do we use for the Orchard Agent on demo day?",
+  ])
+    expect((await ask(q)).knowledgeStatus, q).toBe("missing")
+})
+
+test("relative curriculum questions resolve against one previous week and retain the subject", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const ask = await createKnowledge(db)(["Tell me what is taught in week 4."])
+  for (const [q, week] of [
+    ["What was covered one week before?", 3],
+    ["How about one week later?", 5],
+    ["What is the topic in the following week?", 5],
+    ["What was the theme of the previous week?", 3],
+  ] as const) {
+    const a = await ask(q)
+    expect(a.citations[0]?.week, q).toBe(week)
+  }
+  expect(
+    (await ask("What was the Python version one week before?")).knowledgeStatus,
+  ).toBe("missing")
+  const first = await createKnowledge(db)(["Week 1"])
+  expect((await first("What about the previous week?")).citations).toEqual([])
+})
+
+test("cost before tax stays tied to the most recent plan and its actual GST row", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const standard = await createKnowledge(db)([
+    "Tell me about Mentorship",
+    "Explain the Standard plan",
+  ])
+  for (const q of [
+    "What is its price before GST?",
+    "What is the pre-tax fee and GST rate?",
+    "What's the cost excluding GST?",
+  ]) {
+    const a = await standard(q)
+    expect(a.reply, q).toContain("₹17,000")
+    expect(a.reply).toContain("18%")
+    expect(a.reply).not.toContain("₹25,000")
+  }
+  for (const q of [
+    "Is there a loan processing fee before tax?",
+    "Fee after a scholarship?",
+    "What is the 2029 cost excluding GST?",
+  ]) {
+    expect((await standard(q)).knowledgeStatus, q).toBe("missing")
+  }
+})
+
+test("plan feature comparisons retain both plan prices and show the actual response cells", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const ask = await createKnowledge(db)([])
+  for (const [q, feature] of [
+    [
+      "Does the cheaper Accelerator plan include mock interviews?",
+      "mock interviews",
+    ],
+    ["Do both plans include TA support?", "TA support"],
+    [
+      "Are Saturday sessions included in the lower priced plan?",
+      "Saturday sessions",
+    ],
+  ]) {
+    const a = await ask(q)
+    expect(a.reply, q).toContain(feature)
+    expect(a.reply).toContain("Standard")
+    expect(a.reply).toContain("₹25,000")
+    expect(a.citations.length).toBe(1)
+  }
+  expect(
+    (await ask("Does the cheaper plan include airport transfers?"))
+      .knowledgeStatus,
+  ).toBe("missing")
+})
+
+test("follow-up about a case study evaluates only evidence from the named project", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const paper = await createKnowledge(db)([
+    "Tell me about the research PDF project",
+  ])
+  const a = await paper("What is evaluated in that system?")
+  expect(a.citations[0]?.heading).toContain("5.2")
+  expect(a.reply).toContain("retrieval quality")
+  expect(a.reply).toContain("answer faithfulness")
+  expect(
+    (await paper("Which programming languages does it support?"))
+      .knowledgeStatus,
+  ).toBe("missing")
+  const clinic = await createKnowledge(db)(["Explain the pet clinic project"])
+  expect(
+    (await clinic("What technology does it use?")).citations[0]?.heading,
+  ).toContain("5.1")
+  expect(
+    (await clinic("What is evaluated in that system?")).knowledgeStatus,
+  ).toBe("missing")
+})
+
+test("a semantic fallback cannot switch projects to answer an unsupported detail", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const ask = await createKnowledge(db)(["Explain the pet clinic project"])
+  const a = await ask("What is evaluated in that system?", async (rows) => [
+    rows[0].id,
+  ])
+  expect(a.knowledgeStatus).toBe("missing")
+})
+
+test("a third short lesson question retains curriculum context and abstains for an undocumented tool", async () => {
+  const { createCoordinator } = await import("@/server/threads/turns")
+  const { developmentPrice } = await import("@/server/model")
+  const thread = await start(
+    createThreadsApi(
+      db,
+      createCoordinator({
+        model: "lesson-stub",
+        price: developmentPrice,
+        source: "measured",
+        generate: async ({ stage, context }) => ({
+          value:
+            stage === "intake"
+              ? { tool: "explain" }
+              : [JSON.parse(context).sections[0].id],
+          usage: { inputTokens: 10, outputTokens: 4 },
+        }),
+      }),
+    ),
+  )
+  expect(
+    (await thread.ask("Which week covers LangGraph?")).citations[0].week,
+  ).toBe(2)
+  expect((await thread.ask("And MCP?")).citations[0].week).toBe(6)
+  const missing = await thread.ask("And pytest?")
+  expect(missing.intent).toBe("program")
+  expect(missing.knowledgeStatus).toBe("missing")
+  expect(missing.attempts).toHaveLength(0)
+  expect(missing.citations).toEqual([])
+})

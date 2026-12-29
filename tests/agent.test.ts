@@ -311,3 +311,74 @@ test("compensation from earlier requests never enters model context", async () =
   expect(invoke).toHaveBeenCalledTimes(1)
   expect(JSON.stringify(invoke.mock.calls)).not.toMatch(/12\.5|18,00,000|₹20/)
 })
+
+test("biography, training and saved discussion context distinguish questions from job commands", async () => {
+  const { invoke, tools } = fixture()
+  for (const [previous, text] of [
+    ["", "What role did Vijender hold before he founded Alumnx?"],
+    ["", "Can you explain the difference between RAG and fine tuning?"],
+    ["", "What time does the Saturday project session run?"],
+    ["What is the FDE Talent Hunt?", "Where do I find its problem statement?"],
+    [
+      "What time are the Accelerator classes?",
+      "How long are the recordings available?",
+    ],
+    ["Tell me about the mentorship", "Do participants get a roadmap?"],
+    ["Tell me about Standard", "What is its price before GST?"],
+    ["What happens in Week 3?", "What about one week later?"],
+    ["Where did he do his MBA?", "How can I reach him on LinkedIn?"],
+    [
+      "Tell me about their PDF project",
+      "What do they evaluate in that system?",
+    ],
+  ])
+    expect(
+      (
+        await routeTurn(
+          { text, recent: previous ? [previous] : [] },
+          invoke,
+          tools,
+        )
+      ).intent,
+      text,
+    ).toBe("program")
+  expect(invoke).not.toHaveBeenCalled()
+  for (const text of [
+    "Find RAG roles",
+    "Find jobs at Alumnx",
+    "Find a Python engineer position",
+  ]) {
+    expect(
+      (
+        await routeTurn(
+          { text, recent: ["Show me the mentorship program"] },
+          invoke,
+          tools,
+        )
+      ).intent,
+      text,
+    ).toBe("search")
+  }
+})
+
+test("a learner's previous job and a program follow-up stay in the knowledge tool", async () => {
+  const { invoke, tools } = fixture()
+  const biography = await routeTurn(
+    {
+      text: "Which Alumnx learner got a developer position in college?",
+      recent: [],
+    },
+    invoke,
+    tools,
+  )
+  const followup = await routeTurn(
+    {
+      text: "Do I also get a roadmap for my business?",
+      recent: ["What does personalised mentorship include?"],
+    },
+    invoke,
+    tools,
+  )
+  expect([biography.intent, followup.intent]).toEqual(["program", "program"])
+  expect(invoke).not.toHaveBeenCalled()
+})

@@ -23,19 +23,32 @@ type Turn = {
   }[]
   attempts: { source: string; result: string; cost: number }[]
 }
+const release = process.argv.includes("--release")
 const raw = await Bun.file(
-  new URL("../fixtures/blind.json", import.meta.url),
+  new URL(
+    release ? "../fixtures/release-questions.json" : "../fixtures/blind.json",
+    import.meta.url,
+  ),
 ).text()
 const digest = createHash("sha256").update(raw).digest("hex")
 assert.equal(
   digest,
-  "296b86d0c2fcd781a7ccb70d68ed336f09669c45847ecc6cf11977e6cc5c2dca",
+  release
+    ? "a3430a16d09e6115f84a3c14e4313ef5eecf125897fe774ba1cc58dfbbf2363d"
+    : "296b86d0c2fcd781a7ccb70d68ed336f09669c45847ecc6cf11977e6cc5c2dca",
 )
 const revision =
   "50a1c1b8602f7b286cad32a2848a80ebf04a11be26252dbe6e8bc171a5383268"
 const samples: Sample[] = JSON.parse(raw)
 const live = process.argv.includes("--live")
-const origin = "http://localhost:3000"
+const hosted = process.argv.includes("--hosted")
+if (hosted && !live)
+  throw new Error(
+    "Use --live with --hosted. This replay may incur Gemini charges.",
+  )
+const origin = hosted
+  ? "https://alumnx-career-copilot.vercel.app"
+  : "http://localhost:3000"
 const endpoint = origin + "/api/threads"
 const normalize = (value: string) =>
   value.toLowerCase().replace(/\s+/g, " ").trim()

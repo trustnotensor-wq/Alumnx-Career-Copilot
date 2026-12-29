@@ -11,6 +11,54 @@ const concepts = (text: string) =>
     .replace(/\s+/g, " ")
     .trim()
 
+// Bind a reference to exactly one reviewed project heading. A generic
+// career-advice paragraph about "projects" cannot answer for that system.
+export const projectFollowUp = async (
+  pool: Pick<Pool, "query">,
+  revision: string,
+  text: string,
+  previous: string,
+) => {
+  if (
+    !/\b(?:project|case study)\b/.test(previous) ||
+    !/\b(?:it|this|that|they|its)\b/.test(text) ||
+    /\b(?:course|accelerator|alumnx|talent hunt|program|mentorship)\b/.test(
+      text,
+    )
+  )
+    return
+  const subject = concepts(previous)
+    .replace(/\b(?:please|describe|explain|case study|their|your)\b/g, "")
+    .trim()
+  const terms = concepts(text)
+    .replace(
+      /\b(?:they|its|use|system|solution|technology stack)\b/g,
+      (word) => (word === "technology stack" ? "technology" : ""),
+    )
+    .trim()
+  if (!subject || !terms) return
+  // The language-specific path below checks for a named programming
+  // language even when a source never uses the word "language".
+  if (/^(?:programming )?language(?: written)?$/.test(terms)) return
+  const { rows } = await pool.query<{
+    heading: string
+    id: string
+    matches: boolean
+  }>(
+    `
+    SELECT id,heading,to_tsvector('english',body) @@ facet AS matches
+    FROM kb_sections,plainto_tsquery('english',$3) facet
+    WHERE revision=$1 AND heading ~ '5[.][1-5] '
+      AND to_tsvector('english',replace(heading,'PDFs','PDF')) @@ plainto_tsquery('english',replace($2,'pdfs','pdf'))
+    ORDER BY ts_rank_cd(to_tsvector('english',body),facet) DESC,
+      (body LIKE '%Technology |%') DESC,id LIMIT 32`,
+    [revision, subject, terms],
+  )
+  if (!rows.length) return
+  if (new Set(rows.map((row) => row.heading)).size !== 1) return null
+  return rows.find((row) => row.matches)?.id ?? null
+}
+
 export const topicEvidence = async (
   pool: Pick<Pool, "query">,
   revision: string,

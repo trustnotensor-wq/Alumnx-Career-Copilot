@@ -1,5 +1,5 @@
 import { timetable } from "@/server/knowledge/timetable"
-import { topicEvidence } from "@/server/knowledge/topics"
+import { projectFollowUp, topicEvidence } from "@/server/knowledge/topics"
 import { contextual } from "@/server/knowledge/contextual"
 import type { Pool } from "pg"
 
@@ -7,6 +7,7 @@ type Match = {
   status: "found" | "missing" | "conflict" | "clarify"
   ids: string[]
   question?: string
+  scoped?: boolean
 }
 type Search = {
   terms: string
@@ -53,6 +54,10 @@ const plan = (text: string) =>
 const fee = /\b(costs?|fees?|price|pricing|charges?|tuition|how much|pay)\b/
 const priceSearch = (text: string, previous: string): Search => {
   const extra = keywords(text)
+    .replace(
+      /\b(?:(?:pre|before|excluding|including) (?:tax|gst)|(?:gst|tax) rate|its)\b/g,
+      "",
+    )
     .replace(
       /\b(how|much|that|costs?|fees?|price|pricing|charges?|tuition|pay|plan|track|package|tier|amount|would|sessions?|standard|personalised|personalized|mentorship|placement|support|gst|including|include|inclusive|total|per|participant|option|plus)\b/g,
       "",
@@ -201,7 +206,9 @@ const searchFor = (text: string, recent: string[]): Search => {
   // Feature comparisons need the Yes/No row plus its original plan headings.
   // Keep unfamiliar benefits in the search instead of assuming inclusion.
   if (
-    /\b(?:standard|placement support)\b/.test(text) &&
+    /\b(?:standard|placement support|both plans|cheaper|(?:lower|higher) priced|more expensive)\b/.test(
+      text,
+    ) &&
     /\b(?:include[ds]?|included|features?|benefits?|compare|difference|comes? with)\b/.test(
       text,
     ) &&
@@ -211,6 +218,10 @@ const searchFor = (text: string, recent: string[]): Search => {
     const detail = keywords(text)
       .replace(
         /\b(?:standard|placement support|plans?|tracks?|packages?|include[ds]?|features?|benefits?|compare|difference|between|come[sd]?|besides classes|else)\b/g,
+        " ",
+      )
+      .replace(
+        /\b(?:also|both|cheaper|(?:lower|higher) priced|more expensive)\b/g,
         " ",
       )
       .trim()
@@ -344,6 +355,18 @@ export const retrieve = async (
     // A number in a section heading (e.g. 3.1) is not evidence of years
     // of experience. Require an explicit range for career-stage advice.
     const normalized = plain(clause)
+    const project = await projectFollowUp(
+      pool,
+      revision,
+      normalized,
+      plain(context.at(-1) ?? ""),
+    )
+    if (project !== undefined) {
+      if (!project) return { status: "missing", ids: [], scoped: true }
+      ids.add(project)
+      context.push(clause)
+      continue
+    }
     if (
       /\b(?:early career|mid career|senior engineers?)\b/.test(normalized) &&
       /\byears?\b/.test(normalized) &&

@@ -1,5 +1,18 @@
 import type { Pool } from "pg"
 
+// A bare follow-up names another topic. Matching only the preceding
+// technology would silently answer the wrong question.
+export const lessonFollowUp = (text: string, previous: string) =>
+  /^(?:and|what about|how about) [\p{L}\p{N}+#.-]+(?: [\p{L}\p{N}+#.-]+){0,3}[!?]*$/iu.test(
+    text.trim(),
+  ) &&
+  /\b(?:which week|what week|teach(?:es)?|curriculum|taught|langgraph|langchain|mcp|rag)\b/i.test(
+    previous,
+  ) &&
+  !/\b(?:job|jobs|role|roles|openings?|vacancies|search|find|filter|shortlist)\b/i.test(
+    previous + " " + text,
+  )
+
 // Describing a profession is distinct from asking for a current vacancy.
 export const roleDefinition = (text: string) =>
   !/\b(?:accelerator|program|course|lesson|curriculum|week|jobs?|openings?|vacancies)\b/i.test(
@@ -25,6 +38,9 @@ export const contextual = async (
     )
   )
     return
+  text = text
+    .replace(/\b(?:one|1) week (?:earlier|before)\b/g, "previous week")
+    .replace(/\b(?:one|1) week (?:later|after)\b/g, "next week")
   // English text search drops negation and ordering prepositions. A match
   // on two names alone cannot establish a negative or chronological claim.
   if (/\b(?:not|without|never|after|neither|except)\b/.test(text)) return
@@ -32,7 +48,11 @@ export const contextual = async (
   if (before && !before.endsWith("ing")) return
   const priorWeek = previous.match(/\bweek (\d+)\b/)
   const offset = text.match(/\b(next|following|previous|prior) week\b/)
-  if (offset && !priorWeek) return
+  if (
+    offset &&
+    (!priorWeek || (previous.match(/\bweek \d+\b/g)?.length ?? 0) > 1)
+  )
+    return
   const specified = text.match(/\bweek (\d+)\b/)?.[1]
   const week = offset
     ? Number(priorWeek![1]) + (/next|following/.test(offset[1]) ? 1 : -1)
@@ -114,7 +134,7 @@ export const contextual = async (
     lessons = !!week || /\b(?:week|lesson|curriculum)\b/.test(text)
     terms = topic
       .replace(
-        /\b(?:weeks?|curriculum|deal|deals|teaches|teach|taught|discuss\w*|topics?|covers?|called|named|lessons?)\b/g,
+        /\b(?:weeks?|was|curriculum|themes?|deal|deals|teaches|teach|taught|discuss\w*|topics?|cover(?:s|ed)?|called|named|lessons?)\b/g,
         "",
       )
       .replace(/\bbuild\b/g, "project")

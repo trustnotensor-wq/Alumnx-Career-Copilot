@@ -14,7 +14,7 @@ const activity = (text: string) => {
   )
     return /hours per weekday/i
   if (
-    !/\b(?:time|when|hours?|schedule|timings?|days?|dates?|slot\w*)\b/.test(
+    !/\b(?:time|when|hours?|schedule|timings?|days|(?:what|which) day|dates?|slot\w*)\b/.test(
       text,
     )
   )
@@ -27,7 +27,15 @@ const activity = (text: string) => {
     return /\bTA support\b/i
   if (/\b(?:quiz\w*|assessments?|tests?|interview prep)\b/.test(text))
     return /\bassessment\b/i
-  if (/\b(?:saturdays?|weekends?|demo day|capstone|orchard agent)\b/.test(text))
+  if (
+    /\b(?:saturdays?|weekends?|demo day|capstone|orchard agent)\b/.test(text) &&
+    !text
+      .replace(
+        /\b(?:what|when|where|how|which|at|the|a|my|our|to|i|we|me|everyone|will|on|of|by|and|you|us|do|does|is|it|have|for|are|can|need|should|must|be|day|days|date|time|timings?|schedule|start|end|hours?|long|work|run|take|place|project|classes|live|hands on|present|show|demo|demonstrate|weekends?|saturdays?|sessions?|this|course|program|accelerator|ai|fde|capstone|orchard|agent|alumnx|ist)\b/g,
+        "",
+      )
+      .trim()
+  )
     return /\bSaturday\b/i
 }
 
@@ -38,9 +46,26 @@ export const timetable = async (
   previous: string,
 ) => {
   const course =
-    /\b(?:accelerator|(?:this|the) (?:course|cohort|batch|program)|orchard agent|capstone)\b/
+    /\b(?:accelerator|(?:this|the) (?:course|cohort|batch|program)|orchard agent|capstone|saturday project session|demo day)\b/
   if (!course.test(text) && !course.test(previous)) return []
   if (
+    /\b(?:orchard agent|capstone)\b/.test(text) &&
+    /\b(?:deliver|produce|do|build|output|accomplish)\b/.test(text) &&
+    !text
+      .replace(
+        /\b(?:what|which|exactly|does|will|my|our|we|the|ai|by|on|demo|day|orchard|agent|capstone|do|deliver|produce|output|accomplish|build|project|for|accelerator|fde)\b/g,
+        "",
+      )
+      .trim()
+  ) {
+    const { rows } = await pool.query<{ id: string }>(
+      "SELECT id FROM kb_sections WHERE revision=$1 AND heading ~ '3[.]1 ' AND week IS NULL AND body ILIKE '%by demo day%' AND body ILIKE '%orchard agent%' LIMIT 2",
+      [revision],
+    )
+    return rows.length === 1 ? [rows[0].id] : []
+  }
+  if (
+    !activity(text)?.test("Saturday") &&
     /\b(?:and|also|plus) (?:what|which|how|when|who|where|can|do|does|is|are)\b/.test(
       text,
     )
