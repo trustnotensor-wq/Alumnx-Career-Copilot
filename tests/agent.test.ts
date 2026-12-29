@@ -531,3 +531,20 @@ test("faculty follow-ups stay with program evidence and leave explicit vacancies
   ).toBe("search")
   expect(invoke).not.toHaveBeenCalled()
 })
+
+test("intent priority keeps course help local, honors a new search and resolves the displayed role", async () => {
+  const { invoke, tools } = fixture()
+  const ask = (text: string, recent: string[], options = {}) =>
+    routeTurn({ text, recent, ...options }, invoke, tools)
+  const education = ["Who teaches the Alumnx Accelerator?"]
+  const results = ["Find Python Developer jobs in Pune"]
+  const cards = ["saved", "other"]
+  expect((await ask("Can this program help me find a job?", education, { cards })).intent).toBe("program")
+  expect((await ask("What about its schedule?", education)).intent).toBe("program")
+  expect((await ask("Find Python jobs", education, { cards })).intent).toBe("search")
+  expect((await ask("Explain the first job", results, { cards })).reply).toBe("Evidence for saved")
+  expect((await ask("Only remote jobs", results, { cards })).intent).toBe("refine")
+  expect((await ask("Node.js", results, { awaitingRole: true })).intent).toBe("search")
+  expect((await ask("post_job", results, { awaitingRole: true })).intent).toBe("clarify")
+  expect(invoke).not.toHaveBeenCalled()
+})

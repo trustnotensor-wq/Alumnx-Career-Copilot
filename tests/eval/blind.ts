@@ -23,10 +23,14 @@ type Turn = {
   }[]
   attempts: { source: string; result: string; cost: number }[]
 }
-const release = process.argv.includes("--release")
-const audit = process.argv.includes("--audit")
-assert(!(release && audit), "Select a single question set")
-const fixture = audit ? "audit-questions" : release ? "release-questions" : "blind"
+const sets = [
+  ["--release", "release-questions"],
+  ["--audit", "audit-questions"],
+  ["--independent", "independent"],
+] as const
+const selected = sets.filter(([flag]) => process.argv.includes(flag))
+assert(selected.length <= 1, "Select a single question set")
+const fixture = selected.at(0)?.[1] ?? "blind"
 const raw = await Bun.file(
   new URL(`../fixtures/${fixture}.json`, import.meta.url),
 ).text()
@@ -34,6 +38,7 @@ const digest = createHash("sha256").update(raw).digest("hex")
 assert.equal(
   digest,
   {
+    independent: "1e03f500874ad8f78f3fe2a7ae58651accfbd65040eb5729b97544db02febded",
     "audit-questions": "e6610db318052553f6f59c35c50374d7d0d2482d4f2e007aa782e709c6246223",
     "release-questions": "a3430a16d09e6115f84a3c14e4313ef5eecf125897fe774ba1cc58dfbbf2363d",
     blind: "296b86d0c2fcd781a7ccb70d68ed336f09669c45847ecc6cf11977e6cc5c2dca",
