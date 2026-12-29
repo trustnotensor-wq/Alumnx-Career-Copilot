@@ -61,6 +61,19 @@ rtk bun tests/eval/capacity.ts --hour
 
 A burst of 42 sequential uploads admitted 38 at the simulated 38 requests/minute cap. Raising only the test limit to 120 admitted all 42. The normal limit stays in place. The Node pooled client recovered immediately after HTTP 413. Bun 1.3.14 previously reset a pooled connection in this sequence. The application uses Node for serving requests.
 
+## One-hour local capacity runs
+
+Two overlapping runs used separate processes and disposable schemas. Each scheduled 600 turns every six seconds across 300 guest owners, comprising 360 founder questions, 120 searches, and 120 fictional PDF, DOC and DOCX uploads. Both used the in-process HTTP handlers, real parser and PostgreSQL, simulated external providers and the normal timer. The first started before the admission changes. The second included them. Both started before the final live follow-up routing changes. The repeated inputs do not exercise those follow-ups.
+
+| Run | Valid | Chat p95 | File p95 | Assessments at final reply |
+| --- | ---: | ---: | ---: | ---: |
+| Initial | 600/600 | 12 ms | 156 ms | 593 evaluated, 7 pending |
+| With final drain observation | 600/600 | 13 ms | 180 ms | 593 evaluated, 7 pending |
+
+On the second run, the oldest pending assessment was 36 seconds old. Two of seven were eligible. The worker averaged 9.9 assessments per minute during traffic. After the last voting window closed, two remained. One 15-second polling interval later all 600 were evaluated, with zero pending, running or unknown. The fictional cost was $0.324.
+
+In the second run, synchronized bursts of 30 and 50 admitted eight each. The other 22 and 42 received HTTP 429 and retry guidance within 44 ms and 23 ms respectively. Holding all eight database connections produced HTTP 503 in 502 ms without dispatch. Another owner received 404 and the legitimate owner recovered. Separate integration tests exercise row lock timeout and deadline fencing. A host must also enforce transport timeouts for stalled body uploads. These local timings exclude external provider latency and public network overhead.
+
 ## Questions for Alumnx
 
 - Which entry point will automated checks use, and how will they preserve the guest session across turns?
