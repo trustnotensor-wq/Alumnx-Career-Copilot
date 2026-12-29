@@ -1,4 +1,4 @@
-# Security controls and local verification
+# Security controls and verification
 
 ## Access and retention
 
@@ -34,6 +34,15 @@ Two independent PostgreSQL pools held four simulated portal requests open. A fif
 
 The owner limits count retained database records. Deletion removes their contribution. They do not limit new guest identities or replace ingress controls. A public host still needs TLS, network timeouts, ingress throttling, log safeguards and a retention policy. A slow database wake can still produce 503. On Vercel, delayed sentiment checks depend on best-effort callbacks and subsequent traffic for [recovery](gemini.md#unvoted-replies).
 
+## Hosted verification · 30 December 2026
+
+The production demo used a separate pooled application role. The runtime could write its own application tables and read the reviewed knowledge sections. Schema changes and knowledge writes stayed with the migration role. The optional messaging credential was absent.
+
+- A fresh guest received a Secure, HttpOnly, SameSite=Lax cookie. A second guest received 404 on a private read and a feedback attempt. The first guest's vote was unchanged. Replaying a search kept its turn ID. Reusing that ID for a different request returned 409.
+- The anonymous review API and the unconfigured partner message endpoint each returned 401. A private sign-in returned 303 and a Secure, HttpOnly, SameSite=Strict cookie. Authenticated API access returned 200 with private, no-store. Logout returned 303 with Max-Age=0. The report contained neither the tested provider values nor the tested job and conversation strings.
+- On release `8ebd6f1`, five public responses and eight linked client assets were checked against 20 local and production configuration values in raw and URL-encoded form. No matches were found. The five responses were the home and dashboard pages, thread list, review API and partner message endpoint. Each had frame, content-type, referrer and permissions headers. The thread list advertised measured mode with a 4 MiB browser limit. A separate local test with production settings and the live key removed returned a generic 503, with no fallback to doubles.
+- The repository scan included 230 tracked files at the time of the check. It found none of the same values. The local environment files were ignored and had mode 0600. This check covers specific values in the current tree and downloaded responses. It does not cover transformed fragments, every possible lazy-loaded asset, repository history or platform logs.
+
 ## Historical local review · 30 December 2026
 
 The earlier review covered the local Node application, server request handlers, PostgreSQL integration tests, provider fixtures and development client assets at that time. No load was directed at external providers. It did not cover a deployed host, third-party account controls, dependencies' advisory status, backups or all historic revisions.
@@ -47,7 +56,7 @@ The historical suite passed 132 tests across nine files. An oversized JSON reque
 
 ## Current local checks
 
-Use a dedicated local `TEST_DATABASE_URL` ending in `_test`. The expanded suite passed 238 tests across 14 files. It includes two independent connection pools competing for an owner's last admission slot, recovery from an idle PostgreSQL disconnect, mocked browser uploads and read retries, and sentiment recovery with simulated callbacks. It does not establish deployed transport limits, cloud behavior or end-to-end WhatsApp delivery.
+Use a dedicated local `TEST_DATABASE_URL` ending in `_test`. The expanded suite passed 258 tests across 14 files. It includes two independent connection pools competing for an owner's last admission slot, recovery from an idle PostgreSQL disconnect, mocked browser uploads and read retries, and sentiment recovery with simulated callbacks. It does not establish deployed transport limits, cloud behavior or end-to-end WhatsApp delivery.
 
 ```sh
 rtk proxy bun test tests/reviewer.test.ts tests/chat-pool.test.ts tests/integration-api.test.ts tests/jobs-mcp.test.ts tests/jobs-privacy.test.ts tests/threads.test.ts tests/sentiment.test.ts tests/sentiment-schedule.test.ts tests/agent.test.ts tests/profile-extract.test.ts tests/profile/upload.test.ts tests/resume-parser.test.ts tests/jobs-normalize.test.ts src/features/chat/chat.test.tsx
