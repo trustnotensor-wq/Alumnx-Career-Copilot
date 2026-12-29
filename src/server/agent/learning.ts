@@ -159,6 +159,9 @@ export const learningTurn = async (
     : gapSummary(report, kind === "priority")
   const lesson =
     request.lessons && focus.length ? await context.lessons(focus) : undefined
+  const next = kind === "priority" && focus.length > 1 && !lesson
+    ? "To check for lessons, ask “Does Alumnx teach them?”"
+    : undefined
   const gapReport =
     lesson && kind !== "gaps"
       ? {
@@ -176,7 +179,7 @@ export const learningTurn = async (
     reply:
       lesson && (kind === "named" || kind === "lessons")
         ? lesson.reply
-        : [summary, lesson?.reply].filter(Boolean).join("\n\n"),
+        : [summary, lesson?.reply, next].filter(Boolean).join("\n\n"),
     gapReport,
     retrievedAt: source.snapshot.retrievedAt,
     learning: { selectionId, ids, focus },

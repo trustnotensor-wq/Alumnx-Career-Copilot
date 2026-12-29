@@ -218,3 +218,45 @@ test("curriculum follow-ups don't turn unlisted topics into job evidence", async
   expect(result?.reply).toContain("MCP, pytest")
   expect(result?.gapReport?.gaps).toEqual([])
 })
+
+test("five equally mentioned gaps share one count and keep an actionable, optional lesson follow-up", async () => {
+  const text = "Which skill should I learn first and why?"
+  const skills = ["LangGraph", "MCP", "pytest", "SQL", "Redis"]
+  const loadSource = async () => ({
+    ...source,
+    jobs: [...source.jobs, ...source.snapshot!.remaining]
+      .filter((job) => context.cards.includes(job.id))
+      .map((job) => ({ ...job, skills: ["Python", ...skills] })),
+    snapshot: { ...source.snapshot!, remaining: [] },
+  })
+  const tied = await learningTurn(learningRequest(text, false)!, {
+    ...context,
+    text,
+    loadSource,
+  })
+  expect(tied?.learning?.focus).toEqual(skills)
+  for (const skill of skills) expect(tied?.reply).toContain(skill)
+  expect(tied?.reply).toMatch(/tied/i)
+  expect(tied?.reply).toContain("2 of 2 selected jobs")
+  expect(tied?.reply?.match(/0 required, 2 mentioned/g)).toHaveLength(1)
+  expect(tied?.reply).toMatch(/pick one.*demonstrate/i)
+  expect(tied?.reply).not.toMatch(/start with|week \d/i)
+  const followUp = tied?.reply.match(/“([^”]+)”/)?.[1] ?? ""
+  const request = learningRequest(followUp, true)
+  expect(request?.kind).toBe("lessons")
+  const next = await learningTurn(request!, {
+    ...context,
+    text: followUp,
+    loadSource,
+    learning: tied?.learning,
+    lessons: async (focus) => {
+      expect(focus).toEqual(skills)
+      return {
+        knowledgeStatus: "missing", clarification: null, evidence: [], citations: [],
+        reply: "No documented lesson.",
+      }
+    },
+  })
+  expect(next?.reply).toBe("No documented lesson.")
+  expect(next?.gapReport?.gaps.map((g) => g.skill)).toEqual(skills)
+})

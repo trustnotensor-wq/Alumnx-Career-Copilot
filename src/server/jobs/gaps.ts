@@ -82,22 +82,31 @@ export const gapSummary = (report: GapReport, priority: boolean) => {
       : unknown.trim()
   const highest = count(report.gaps[0])
   const leaders = report.gaps.filter((gap) => count(gap) === highest)
+  const breakdown = (gap: Gap) =>
+    `${gap.required.length} required, ${gap.mentioned.length} mentioned`
+  const commonBreakdown = leaders.length > 1 &&
+    leaders.every((gap) => gap.required.length === leaders[0].required.length)
   const skills = leaders
-    .map(
-      (gap) =>
-        `${gap.skill} (${gap.required.length} required, ${gap.mentioned.length} mentioned)`,
-    )
+    .map((gap) => commonBreakdown ? gap.skill : `${gap.skill} (${breakdown(gap)})`)
     .join(", ")
-  const lead =
-    leaders.length > 1
-      ? `Tied for the most mentions · ${skills}. Each appears in ${highest} of ${total}.`
-      : priority
-        ? `Start with ${skills}. It appears in the most listings among unverified skills, ${highest} of ${total}.`
-        : `Most frequent unverified skill · ${skills} in ${highest} of ${total}.`
+  if (leaders.length > 1) {
+    const split = commonBreakdown ? ` (${breakdown(leaders[0])})` : ""
+    const action = priority
+      ? "\n\nPick one you can’t yet demonstrate. Build a small example and explain how you tested it."
+      : ""
+    return (
+      `Tied for the most mentions · ${skills}. Each appears in ${highest} of ${total}${split}. ` +
+      "You may already know these skills, but I couldn’t verify them from your résumé." +
+      unknown +
+      action
+    )
+  }
+  const lead = priority
+    ? `Start with ${skills}. It appears in the most listings among unverified skills, ${highest} of ${total}.`
+    : `Most frequent unverified skill · ${skills} in ${highest} of ${total}.`
   return (
     lead +
-    " I couldn’t verify this from your résumé. You may already know " +
-    (leaders.length > 1 ? "these skills." : "this skill.") +
+    " I couldn’t verify this from your résumé. You may already know this skill." +
     unknown
   )
 }
