@@ -278,3 +278,15 @@ test("recognize explicit degree expansions without guessing field, equivalent de
     fact: candidate.qualifications[0],
   })
 })
+
+test("a request for India needs country evidence, while city-only listings remain unconfirmed", () => {
+  const roles = [
+    listing("explicit", { location: "Bengaluru, India" }),
+    listing("nationwide", { location: "Pan-India" }),
+    listing("coarse", { location: "Bengaluru" }),
+  ]
+  const country = rankJobs(roles, profile, { ...query, city: "India" })
+  expect(ids(country.fits)).toEqual(["explicit", "nationwide"])
+  expect(ids(country.uncertain)).toEqual(["coarse"])
+  expect(ids(rankJobs(roles, profile, query).uncertain)).toEqual(["nationwide"])
+})

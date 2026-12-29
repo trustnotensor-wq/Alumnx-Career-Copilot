@@ -45,12 +45,17 @@ export const salaryPrompt =
 
 export const roleQuery = (text: string): RoleQuery | null => {
   if (text.length > 180 || /[\r\n@:_]/.test(text)) return null
-  const clause = text
+  // Normalize before splitting filters, including "preferably" and "or".
+  const normalized = text.replace(
+    /\b(?:(?:fully|100%)\s+remote|work[- ]from[- ]home|wfh)\b/gi,
+    "remote",
+  )
+  const clause = normalized
     .trim()
     .match(
       /^(.+?),?\s+(?:(?:(?:paying|with (?:a )?salary of) )?at least|(?:with (?:a )?)?minimum(?: salary(?: of)?)?) (.+?)[.!?]?$/i,
     )
-  if (!clause) return parseTarget(text)
+  if (!clause) return parseTarget(normalized)
   const salary = salaryFloor(clause[2])
   const target = parseTarget(clause[1])
   return target && salary ? { ...target, salary } : null

@@ -218,6 +218,7 @@ const beforeDisclaimer = (line: string) => {
 }
 const evidenceLines = (text: string) => {
   let requirements = false
+  let disclaimedSkills = false
   return text
     .split(/[\r\n]+/)
     .map((line) =>
@@ -239,6 +240,27 @@ const evidenceLines = (text: string) => {
         line.search(skillPattern) > 0
       )
         return false
+      // A standalone heading scopes the list underneath it. A complete
+      // sentence like "No experience with Java" affects only its own line.
+      if (
+        /^(?:[-•*]\s*)?(?:no experience with|skills i want to learn|desired skills|interested in learning|courses to study)\s*(?::|$)/i.test(
+          line,
+        )
+      ) {
+        disclaimedSkills = true
+        return false
+      }
+      if (disclaimedSkills) {
+        if (
+          /^(?:[-•*]\s*)?(?:(?:work|professional|technical|core|key) )?(?:experience|employment|skills|education|qualifications?|projects?|tools|stack|built|developed|implemented|deployed|used)\b/i.test(
+            line,
+          ) ||
+          line.search(degreePattern) >= 0 ||
+          line.search(range) >= 0
+        )
+          disclaimedSkills = false
+        else return false
+      }
       if (
         /^(?:target(?: role)?|(?:job )?requirements?|job description|objective|skill gaps?|skills (?:i lack|to learn)|currently learning|missing skills?)\s*:?$/i.test(
           line,
@@ -397,7 +419,7 @@ export const extractResume = (text: string): ProfileEvidence => {
   const supported = new Map<string, Fact>()
   const qualifications = new Map<string, Fact>()
   const lines = evidenceLines(text)
-  for (const line of lines) {
+  for (const [index, line] of lines.entries()) {
     for (const excerptMatch of line.matchAll(skillList)) {
       const [excerpt] = excerptMatch
       for (const match of excerpt.matchAll(skillPattern)) {
@@ -415,6 +437,15 @@ export const extractResume = (text: string): ProfileEvidence => {
     }
     for (const match of line.matchAll(degreePattern)) {
       const source = match[0]
+      // Qualify only this degree. "B.Tech; M.Tech candidate" still
+      // establishes the B.Tech, even when "candidate" wraps to a new line.
+      const suffix = line.slice(match.index + source.length)
+      if (
+        /^\s*[(–—-]?\s*candidate\b/i.test(suffix) ||
+        (!suffix.trim() &&
+          /^\(?candidate\)?[.]?$/i.test(lines[index + 1] ?? ""))
+      )
+        continue
       const prefix =
         line
           .slice(Math.max(0, match.index - 24), match.index)

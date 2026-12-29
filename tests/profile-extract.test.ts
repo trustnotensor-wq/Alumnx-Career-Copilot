@@ -322,3 +322,89 @@ Experience: 2 years and 6 months`
     extractResume("Experience: 2 years and 6 years").experienceMonths,
   ).toBeNull()
 })
+
+test.each([
+  "No experience with:",
+  "Skills I want to learn:",
+  "Desired skills:",
+  "Interested in learning:",
+  "Courses to study:",
+])("disclaimed list under %s ends at independent evidence", (heading) => {
+  const profile = extractResume(`Résumé
+Skills: SQL
+Experience: 3 years
+${heading}
+Python
+• Kubernetes
+- Java
+Built dashboards using Power BI
+Technical Skills: Docker
+Education: B.Tech`)
+  expect(profile.skills.map(({ value }) => value)).toEqual([
+    "SQL",
+    "Power BI",
+    "Docker",
+  ])
+  expect(profile.experienceMonths).toBe(36)
+  expect(profile.qualifications.map(({ value }) => value)).toEqual(["B.Tech"])
+})
+
+test("a negated skill statement does not negate a different line or prior evidence", () => {
+  const profile = extractResume(`Skills: SQL, Git
+No experience with Kubernetes
+Python
+No experience with:
+Docker
+Experience
+Developer Jan 2020 - Dec 2021
+Used Git and React`)
+  expect(profile.skills.map(({ value }) => value)).toEqual([
+    "SQL",
+    "Git",
+    "Python",
+    "React",
+  ])
+  expect(profile.experienceMonths).toBe(24)
+})
+
+test("negative skill lists leave separate dated employment intact", () => {
+  const profile = extractResume(`No experience with:
+Java
+Developer Jan 2021 - Dec 2022
+Implemented APIs using Python`)
+  expect(profile.experienceMonths).toBe(24)
+  expect(profile.skills.map(({ value }) => value)).toEqual(["Python"])
+})
+
+test("degree candidacy never proves completion, even alongside completed degrees", () => {
+  for (const line of [
+    "M.Tech candidate",
+    "M.Tech (Candidate)",
+    "M.Tech\nCandidate",
+    "M.Tech in Computer Science candidate",
+    "PhD candidate",
+    "MBA candidate, class of 2027",
+  ]) {
+    const profile = extractResume(
+      "Education: B.Tech; " + line + "\nSkills: Python",
+    )
+    expect(profile.qualifications.map(({ value }) => value)).toEqual(["B.Tech"])
+    expect(profile.skills.map(({ value }) => value)).toEqual(["Python"])
+  }
+  const completed = extractResume(
+    "Education: B.Tech\nM.Tech\nCandidate experience: 4 years",
+  )
+  expect(completed.qualifications.map(({ value }) => value)).toEqual([
+    "B.Tech",
+    "M.Tech",
+  ])
+})
+
+test("a candidate degree and a disclaimed skill must not become verified job evidence", () => {
+  const profile = extractResume(
+    "Résumé\nSkills: SQL\nExperience: 3 years\nEducation: B.Tech\nM.Tech candidate\nNo experience with:\nPython",
+  )
+  expect(profile.qualifications.map(({ value }) => value)).toEqual(["B.Tech"])
+  expect(profile.skills.map(({ value }) => value)).toEqual(["SQL"])
+  expect(profile.experienceMonths).toBe(36)
+})

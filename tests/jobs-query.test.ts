@@ -103,3 +103,15 @@ test.each([
     expect(roleQuery(text!)).toEqual({ keyword, city, mode })
   },
 )
+
+test.each(["fully remote", "100% remote", "work from home", "WFH"])(
+  "keep the %s constraint out of the keyword",
+  (mode) => {
+    expect(roleQuery("Find " + mode + " SQL jobs in Bengaluru")).toEqual({
+      keyword: "SQL",
+      city: "Bengaluru",
+      mode: "remote",
+    })
+    expect(roleQuery("Find hybrid or " + mode + " SQL jobs")).toBeNull()
+  },
+)

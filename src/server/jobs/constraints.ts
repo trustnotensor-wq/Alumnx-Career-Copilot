@@ -12,6 +12,7 @@ export const cityName = (value: string) =>
       "bengaluru",
     )
     .replace(/^bangalore$/, "bengaluru")
+    .replace(/^pan[- ]?india$/, "india")
     .replace(/^(?:gurgaon|gurugram)\s*\((?:gurgaon|gurugram)\)$/, "gurugram")
     .replace(/^gurgaon$/, "gurugram")
 
@@ -22,8 +23,10 @@ export const locationCheck = (location: string | null, city: string) => {
       ?.replace(/\bn\/a\b/gi, "unknown")
       .split(/[,|/;]|\s+(?:or|[–—-])\s+/i)
       .map(cityName) ?? []
-  if (city.split(" or ").some((name) => places.includes(cityName(name))))
-    return true
+  const requested = city.split(" or ").map(cityName)
+  if (requested.some((name) => places.includes(name))) return true
+  // A city by itself does not establish the country of eligibility.
+  if (requested.includes("india")) return null
   if (
     !places.length ||
     places.every((value) =>
