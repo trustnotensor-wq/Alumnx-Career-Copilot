@@ -23,7 +23,9 @@ const Chat = () => {
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-base font-semibold">Alumnx Career Copilot</h1>
-          <p className="text-xs text-white/85">AI assistant {chat.mode === "measured" ? "· Gemini" : chat.mode ? "· Demo" : ""}</p>
+          <p className="text-xs text-white/85">
+            {chat.mode === "measured" ? "AI assistant with Gemini" : chat.mode ? "AI assistant demo" : "AI assistant"}
+          </p>
         </div>
         {chat.active && (
           <details {...options.events} key={chat.active.id} className="relative">

@@ -1529,3 +1529,42 @@ test("returning to an existing conversation offers only its relevant follow-up",
   expect(await view.findByRole("button", { name: "And MCP?" })).toBeTruthy()
   expect(view.queryByRole("button", { name: "What is an FDE?" })).toBeNull()
 })
+
+test("long replies open at their start and background receipts preserve the reading position", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const proto = HTMLElement.prototype
+  const original = proto.scrollIntoView
+  const seen: string[] = []
+  proto.scrollIntoView = function (options) {
+    if (typeof options === "object" && options.block === "start")
+      seen.push(this.textContent ?? "")
+  }
+  try {
+    const first = { ...turn, requestId: "1", status: "completed" as const }
+    const next = { ...first, id: "b", requestId: "2", reply: "Why it fits " + "evidence ".repeat(150) }
+    const view = render(<History turns={[first, next]} />)
+    expect(seen).toHaveLength(1)
+    expect(seen[0]).toContain("Why it fits")
+    view.rerender(<History turns={[first, { ...next, attempts: [], rating: "happy" }]} />)
+    expect(seen).toHaveLength(1)
+    view.rerender(<History turns={[next, { ...first, id: "c", requestId: "3" }]} />)
+    expect(seen).toHaveLength(2)
+    expect(seen[1]).toContain("Development reply")
+  } finally {
+    proto.scrollIntoView = original
+  }
+})
+
+test("chat header identifies the measured assistant with readable spacing", async () => {
+  const { default: Page } = await import("@/app/(chat)/page")
+  const { render } = await import("@testing-library/react")
+  axios.defaults.adapter = async (config) => ({
+    status: 200, statusText: "OK", config,
+    headers: { "x-career-mode": "measured" },
+    data: config.url === "/api/threads" ? { threads: [thread] } : { turns: [] },
+  })
+  const view = render(<Page />)
+  await waitFor(() => expect((view.getByRole("textbox") as HTMLInputElement).disabled).toBe(false))
+  expect(view.getByRole("banner").textContent).toContain("AI assistant with Gemini")
+})

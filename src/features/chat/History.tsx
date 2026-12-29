@@ -18,6 +18,10 @@ const outcomes = {
   completed: "",
 }
 
+// Keep this ref stable across history refreshes and background usage updates.
+const revealReply = (element: HTMLDivElement | null) =>
+  element?.scrollIntoView({ block: "start", inline: "nearest" })
+
 const SnapshotTime = ({
   retrievedAt,
   revision,
@@ -68,7 +72,11 @@ export const History = ({ turns, threadId }: { turns: (Turn & { rating?: Rating 
               {dayjs(turn.createdAt).format("D MMM · h:mm A")}
             </time>
           </div>
-          <div className="incoming max-w-[90%] self-start rounded-lg rounded-tl-none bg-white px-3 py-2 shadow-sm sm:max-w-[74%]">
+          <div
+            key={turn.status}
+            ref={index === turns.length - 1 ? revealReply : undefined}
+            className="incoming max-w-[90%] scroll-mt-2 self-start rounded-lg rounded-tl-none bg-white px-3 py-2 shadow-sm sm:max-w-[74%]"
+          >
             <p className="mb-1 text-xs font-semibold text-teal-800">
               Career Copilot
             </p>
