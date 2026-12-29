@@ -239,7 +239,10 @@ export const createCoordinator = (
             }),
         program: async (question) => {
           const ask = await knowledge(recent)
-          if (adapter.source !== "measured") return ask(question)
+          // A fully masked question leaves no basis for choosing a source.
+          // Only an exact local retrieval can supply an answer in that case.
+          if (adapter.source !== "measured" || redact(question) === "[private]")
+            return ask(question)
           let reviewed = false
           const answer = await ask(question, async (rows, previous) => {
             reviewed = true

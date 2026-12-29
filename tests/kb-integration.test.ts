@@ -784,3 +784,45 @@ test("a model cannot use a generic Accelerator introduction as a degree, visa or
     expect(answer.citations).toEqual([])
   }
 })
+
+test("a masked question cannot be answered by choosing an arbitrary nearby citation", async () => {
+  const { createCoordinator } = await import("@/server/threads/turns")
+  const { developmentPrice } = await import("@/server/model")
+  const thread = await start(
+    createThreadsApi(
+      db,
+      createCoordinator({
+        model: "irrelevant",
+        price: developmentPrice,
+        source: "measured",
+        generate: async ({ context }) => ({
+          value: [JSON.parse(context).sections[0].id],
+          usage: { inputTokens: 100, outputTokens: 1 },
+        }),
+      }),
+    ),
+  )
+  for (const text of [
+    "What is the registration number of an Alumnx invention?",
+    "Can Alumnx check my student ID ST-0010 for the accelerator?",
+  ]) {
+    const a = await thread.ask(text)
+    expect(a.citations).toEqual([])
+    expect(a.knowledgeStatus).toBe("missing")
+    expect(a.attempts).toEqual([])
+  }
+})
+
+test("personal history must directly support requested academic results or credentials", async () => {
+  const { createKnowledge } = await import("@/server/knowledge")
+  const ask = await createKnowledge(db)(["Who teaches the Accelerator?"])
+  for (const question of [
+    "What was his PhD thesis?",
+    "What was his university GPA?",
+    "What was the founder’s dissertation on?",
+  ]) {
+    const a = await ask(question, async (rows) => [rows[0].id])
+    expect(a.knowledgeStatus).toBe("missing")
+    expect(a.citations).toEqual([])
+  }
+})

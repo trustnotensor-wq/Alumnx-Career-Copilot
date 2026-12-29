@@ -512,3 +512,22 @@ test("distinguishes technical comparisons from job search or an ordinal explanat
   expect((await ask("Explain RAG for the first role")).intent).toBe("explain")
   expect(invoke).not.toHaveBeenCalled()
 })
+
+test("faculty follow-ups stay with program evidence and leave explicit vacancies actionable", async () => {
+  const { tools, invoke } = fixture()
+  const recent = ["Who teaches these Accelerator sessions?"]
+  for (const text of [
+    "What's his PhD thesis title?",
+    "Where did she study?",
+    "What is her university?",
+  ]) {
+    expect((await routeTurn({ recent, text }, invoke, tools)).intent).toBe(
+      "program",
+    )
+  }
+  expect(
+    (await routeTurn({ recent, text: "Find Python jobs" }, invoke, tools))
+      .intent,
+  ).toBe("search")
+  expect(invoke).not.toHaveBeenCalled()
+})

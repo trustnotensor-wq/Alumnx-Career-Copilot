@@ -312,13 +312,13 @@ export const routeTurn = async (
 ) => {
   const intent =
     direct(text, cards.length > 0, recent.at(-1) ?? "") ??
-    (/\b(?:alumnx|talent hunt|accelerator|mentorship|teach|taught|curriculum|lessons?|which week|what week)\b/i.test(
+    (/\b(?:alumnx|talent hunt|accelerator|mentorship|teach(?:es)?|taught|instructors?|founder|mentors?|curriculum|lessons?|which week|what week)\b/i.test(
       recent.at(-1) ?? "",
     ) &&
     !/\b(?:job|jobs|openings?|roles?|search|vacancies|hiring)\b/i.test(
       recent.at(-1) ?? "",
     ) &&
-    /^(?:and\s+)?(?:(?:what|how) about |(?:what|which|how|when|where|who)\b.*\b(?:it|that|these|they|those|this)\b)/i.test(
+    /^(?:and\s+)?(?:(?:what|how) about |(?:what|which|how|when|where|who)\b.*\b(?:it|that|these|they|those|this|he|she|his|her|their)\b)/i.test(
       text.trim(),
     ) &&
     !awaitingRole &&

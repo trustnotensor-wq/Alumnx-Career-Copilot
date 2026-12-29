@@ -22,6 +22,10 @@ const facets = [
   /\b(?:career|employment|work) (?:gap|break)s?\b/i,
   /\bvisas?\b/i,
   /\bdiplomas?\b/i,
+  /\b(?:ph[.]?d|doctorate)\b/i,
+  /\b(?:thesis|dissertation)\b/i,
+  /\b(?:c?gpa|grade point average)\b/i,
+  /\bpatents?\b/i,
   /\b(?:deadline|last date|closes?|closing date|due date)\b/i,
 ]
 
