@@ -3,7 +3,7 @@ import { salaryCheck, salaryLabel } from "@/server/jobs/salary"
 import type { Job } from "@/server/jobs/normalize"
 import type { RoleQuery } from "@/server/jobs/query"
 import {
-  knownSkill,
+  mentionedSkills,
   skillKey,
   type Fact,
   type ProfileEvidence,
@@ -244,9 +244,9 @@ const inspect = (job: Job, profile: Profile, query: RoleQuery) => {
   if (!alignment) check(null, `Confirm role relevance to ${query.keyword}`)
   // A search for a specific technology needs evidence of that technology.
   // Other listed skills may still be optional for a broader role search.
-  const requestedSkill = knownSkill(query.keyword)
-  if (requestedSkill && !skillEvidence(profile, requestedSkill))
-    check(null, `Requested skill unverified in your résumé · ${requestedSkill}`)
+  for (const skill of mentionedSkills(query.keyword))
+    if (!skillEvidence(profile, skill))
+      check(null, `Requested skill unverified in your résumé · ${skill}`)
   if (alignment === 1)
     concerns.push(
       `Related title · confirm the work matches your target of ${query.keyword}`,

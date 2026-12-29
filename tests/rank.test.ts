@@ -290,3 +290,24 @@ test("a request for India needs country evidence, while city-only listings remai
   expect(ids(country.uncertain)).toEqual(["coarse"])
   expect(ids(rankJobs(roles, profile, query).uncertain)).toEqual(["nationwide"])
 })
+
+test.each([
+  ["Python Developer", "Python"],
+  ["React Native Engineer", "React Native"],
+  ["NodeJS developers", "Node.js"],
+  ["Senior C++ developer", "C++"],
+  ["Power BI Analyst", "Power BI"],
+] as const)("a related tag alone cannot prove the skill named in %s", (keyword, skill) => {
+  const job = listing("needs-skill", { title: keyword, skills: ["SQL", skill] })
+  const candidate = (skills: string) => ({
+    ...profile,
+    skills: extractResume("Skills: " + skills).skills,
+  })
+  const missing = rankJobs([job], candidate("SQL, React"), { ...query, keyword })
+  expect(missing.fits).toEqual([])
+  expect(missing.uncertain[0]?.concerns).toContain(
+    "Requested skill unverified in your résumé · " + skill,
+  )
+  const supported = rankJobs([job], candidate("SQL, " + skill), { ...query, keyword })
+  expect(ids(supported.fits)).toEqual(["needs-skill"])
+})

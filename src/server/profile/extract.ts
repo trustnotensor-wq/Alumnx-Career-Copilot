@@ -174,6 +174,10 @@ const skillPattern = new RegExp(
   String.raw`(?<![\w.])(?:${alternatives})(?!\w|\.\w)`,
   "gi",
 )
+// Use the same longest-match vocabulary in role requests and résumés.
+export const mentionedSkills = (text: string) =>
+  new Set(Array.from(text.matchAll(skillPattern), ([value]) => knownSkill(value)!))
+
 // Preserve local context only where every adjacent token is also approved.
 // Bounded lists avoid quadratic storage for large skills sections.
 const skillList = new RegExp(
