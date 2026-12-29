@@ -1,4 +1,7 @@
-// One process owns dispatch. Configure with the provider's actual limits before live use.
+import { durableBudget } from "@db/usage/budget"
+import type { Pool } from "pg"
+
+// Defaults are for local doubles. Live runtime passes configured limits.
 const defaults = {
   requestsPerMinute: 38,
   requestsPerDay: 11250,
@@ -8,8 +11,9 @@ const defaults = {
 
 export type Budget = Partial<typeof defaults>
 
-export const createBudget = (options: Budget) => {
+export const createBudget = (options: Budget, pool?: Pool) => {
   const limits = { ...defaults, ...options }
+  if (pool) return durableBudget(pool, limits)
   const day = new Set<{ at: number; tokens: number; cost: number }>()
   let spent = 0
   const minute: { at: number; tokens: number; cost: number }[] = []
@@ -38,7 +42,7 @@ export const createBudget = (options: Budget) => {
     day.add(entry)
     spent += cost
     // Retain the full reservation for unknown usage and uncertain dispatch.
-    return (actualTokens: number, actualCost: number) => {
+    return (actualTokens = tokens, actualCost = cost) => {
       spent += actualCost - entry.cost
       entry.cost = actualCost
       entry.tokens = actualTokens

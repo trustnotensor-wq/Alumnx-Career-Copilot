@@ -1,3 +1,4 @@
+import { budgetSchema } from "@db/usage/budget"
 import { sentimentSchema } from "@db/sentiment/schema"
 import { profileSchema } from "@db/profile/schema"
 import { knowledgeSchema } from "@db/knowledge/schema"
@@ -50,6 +51,7 @@ export const migrate = async (pool: Pool) => {
     ALTER TABLE turns ADD COLUMN IF NOT EXISTS model_source text NOT NULL DEFAULT 'simulated'
       CHECK(model_source IN ('simulated','measured'));
     ${sentimentSchema}
+    ${budgetSchema}
     COMMIT;
   `)
   await seedKnowledge(pool)

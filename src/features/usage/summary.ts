@@ -14,7 +14,8 @@ const totals = (attempts: Attempt[]) => {
   for (const attempt of attempts) {
     if (attempt.inputTokens === null || attempt.outputTokens === null)
       missingTokens++
-    input += attempt.inputTokens ?? 0
+    // The gateway prices cached prompt tokens separately from ordinary input.
+    input += (attempt.inputTokens ?? 0) + (attempt.categories?.cached ?? 0)
     output += attempt.outputTokens ?? 0
     if (attempt.cost === null) unknown++
     else cost += attempt.cost

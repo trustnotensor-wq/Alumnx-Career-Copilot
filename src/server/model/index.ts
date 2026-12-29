@@ -1,3 +1,4 @@
+import type { Pool } from "pg"
 import { createBudget, type Budget } from "@/server/model/budget"
 
 export type Stage = "intake" | "extraction" | "answering" | "sentiment"
@@ -99,33 +100,46 @@ const pricing = (price: Adapter["price"]) => {
   ]
   if (!rates.every((rate) => Number.isFinite(rate) && rate >= 0))
     throw Error("Invalid model price")
-  const reconcile = (
-    usage: Usage | undefined,
-    settle: (tokens: number, cost: number) => void,
-  ) => {
+  const reconcile = (usage: Usage | undefined) => {
     if (!usage || !validUsage(usage))
-      return { inputTokens: null, outputTokens: null, cost: null }
+      return {
+        inputTokens: null,
+        outputTokens: null,
+        cost: null,
+        tokens: undefined,
+      }
     const { inputTokens, outputTokens, categories } = usage
     const counts = { inputTokens, outputTokens, categories }
     let total = inputTokens * price.input + outputTokens * price.output
     let tokens = inputTokens + outputTokens
     for (const [key, count] of Object.entries(categories ?? {})) {
       const rate = price.categories?.[key]
-      if (typeof rate !== "number") return { ...counts, cost: null }
+      if (typeof rate !== "number")
+        return { ...counts, cost: null, tokens: undefined }
       total += count * rate
       tokens += count
     }
     const cost = total / 1_000_000
-    settle(tokens, cost)
-    return { ...counts, cost }
+    return { ...counts, cost, tokens }
   }
-  return { maxRate: Math.max(...rates), reconcile }
+  return {
+    maxRate: Math.max(...rates),
+    inputRate: Math.max(price.input, price.categories?.cached ?? 0),
+    reconcile,
+  }
 }
 
-export const createGateway = (adapter: Adapter, options: Budget = {}) => {
-  const reserve = createBudget(options)
+export const createGateway = (
+  adapter: Adapter,
+  options: Budget = {},
+  pool?: Pool,
+) => {
+  const reserve = createBudget(
+    options,
+    adapter.source === "measured" ? pool : undefined,
+  )
   const { model, source, price } = adapter
-  const { maxRate, reconcile } = pricing(price)
+  const { maxRate, inputRate, reconcile } = pricing(price)
 
   let active = 0
   let sentimentActive = false
@@ -148,11 +162,6 @@ export const createGateway = (adapter: Adapter, options: Budget = {}) => {
       throw Error("Model capacity")
     // Bound text by UTF-8 bytes plus room for the stage instructions.
     const inputTokens = Buffer.byteLength(context) + 1400
-    const settle = reserve(
-      inputTokens + maxOutputTokens,
-      (inputTokens * price.input + maxOutputTokens * maxRate) / 1_000_000,
-      background,
-    )
     const pending: Attempt = {
       id: crypto.randomUUID(),
       turnId,
@@ -173,7 +182,18 @@ export const createGateway = (adapter: Adapter, options: Budget = {}) => {
     return withinDeadline(
       deadline,
       async (signal) => {
-        await record(pending)
+        const settle = await reserve(
+          inputTokens + maxOutputTokens,
+          (inputTokens * inputRate + maxOutputTokens * maxRate) / 1_000_000,
+          background,
+        )
+        try {
+          await record(pending)
+        } catch (error) {
+          // No provider call occurred. Keep the request count, release spend.
+          await settle(0, 0)
+          throw error
+        }
         const start = Date.now()
         if (start >= deadline || signal.aborted || start < cooldown) {
           await record({
@@ -183,6 +203,7 @@ export const createGateway = (adapter: Adapter, options: Budget = {}) => {
             outputTokens: 0,
             cost: 0,
           })
+          await settle(0, 0)
           throw Error("Dispatch cancelled")
         }
         let response: Response
@@ -200,13 +221,19 @@ export const createGateway = (adapter: Adapter, options: Budget = {}) => {
         }
         if (response.retryAfterMs)
           cooldown = Math.max(cooldown, Date.now() + response.retryAfterMs)
+        const { tokens, ...billed } = reconcile(response.usage)
         const expired = signal.aborted || Date.now() >= deadline
         await record({
           ...pending,
           result: expired ? "timeout" : response.failure ? "failed" : "success",
           latencyMs: Date.now() - start,
-          ...reconcile(response.usage, settle),
+          ...billed,
         })
+        await settle(
+          tokens,
+          billed.cost ?? undefined,
+          Math.max(0, cooldown - Date.now()),
+        )
         if (expired) throw Error("Deadline exceeded")
         return response
       },
@@ -251,5 +278,5 @@ export const createGateway = (adapter: Adapter, options: Budget = {}) => {
     }
     return call
   }
-  return Object.assign(session,{source})
+  return Object.assign(session, { source })
 }

@@ -188,3 +188,31 @@ test("background sentiment leaves the last request available for the user", asyn
   expect(await turn()("intake","Which course?")).toBe("ok")
   expect(ledger.size).toBe(2)
 })
+
+test("cached prompt tokens count once across replay, stages and conversation receipts", async () => {
+  const { summarizeUsage } = await import("@/features/usage/summary")
+  const attempts: Attempt[] = []
+  const gateway = createGateway({
+    model: "fixture",
+    source: "measured",
+    price: { ...developmentPrice, categories: { cached: 0.25 } },
+    generate: async () => ({
+      value: "ok",
+      usage: { inputTokens: 1200, outputTokens: 210, categories: { cached: 200 } },
+    }),
+  })
+  const invoke = gateway({
+    turnId: crypto.randomUUID(),
+    deadline: Date.now() + 5000,
+    record: async (row) => {
+      if (row.result !== "pending") attempts.push(row)
+    },
+  })
+  await invoke("intake", "Course details")
+  await invoke("answering", "Week 2")
+  const [group] = summarizeUsage([...attempts, attempts[0]])
+  expect(group.tokens).toBe("2,800 input · 420 output tokens")
+  expect(group.total).toBe("USD $0.00418")
+  expect(group.stages[0].tokens).toBe("1,400 input · 210 output tokens")
+  expect(group.attempts[1].total).toBe("USD $0.00209")
+})

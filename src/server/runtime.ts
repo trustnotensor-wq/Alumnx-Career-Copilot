@@ -16,6 +16,7 @@ const initialize = () => {
     gateway: createGateway(
       adapter,
       config.source === "measured" ? config.budget : {},
+      pool,
     ),
   }
 }
