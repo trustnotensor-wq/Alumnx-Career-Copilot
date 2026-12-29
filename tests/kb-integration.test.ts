@@ -400,3 +400,104 @@ test("secondary topics do not drop unknown qualifiers", async () => {
     expect(answer.citations).toEqual([])
   }
 })
+
+test("weekday time commitment uses the published workload, separate from price and coaching", async () => {
+  for (const text of [
+    "How much time should I block off each weekday for the AI FDE Accelerator?",
+    "Can I fit the Accelerator around work? How many hours per day should I set aside?",
+    "What's the daily time commitment for this course?",
+  ]) {
+    const answer = await (await start()).ask(text)
+    expect(answer.reply, text).toContain("4 to 5 hours per weekday")
+    expect(answer.citations.map((c: { id: string }) => c.id)).toEqual(["L127"])
+  }
+  for (const text of [
+    "How much time each day is required in the Mentorship?",
+    "How much does one weekday class cost in the Accelerator?",
+    "Does Alumnx pay for my Uber to the Saturday sessions?",
+  ])
+    expect((await (await start()).ask(text)).knowledgeStatus, text).toBe(
+      "missing",
+    )
+})
+
+test("schedule questions keep troubleshooting, project presentations and assessment slots distinct", async () => {
+  for (const [text, line, phrase] of [
+    [
+      "What time can I get help if my code breaks during the AI FDE Accelerator?",
+      "L124",
+      "5 to 7 PM",
+    ],
+    [
+      "When do I have to show the AI Orchard Agent to everyone?",
+      "L125",
+      "27 Feb 2027",
+    ],
+    [
+      "What time is the daily quiz for the Accelerator?",
+      "L123",
+      "7:30 to 8 PM",
+    ],
+    [
+      "When can I get unstuck with my coding questions in the Accelerator?",
+      "L124",
+      "11 AM to 1 PM",
+    ],
+  ]) {
+    const a = await (await start()).ask(text)
+    expect(a.reply, text).toContain(phrase)
+    expect(a.citations.map((c: { id: string }) => c.id)).toEqual([line])
+  }
+  for (const q of [
+    "What time is Sunday TA support in the Accelerator?",
+    "What time do I present the Orchard Agent in 2030?",
+    "When is the AI Orchard Agent resit?",
+  ]) {
+    expect((await (await start()).ask(q)).knowledgeStatus, q).toBe("missing")
+  }
+})
+
+test("work hours are compared to the actual weekday rows in IST with no attendance promise", async () => {
+  for (const [time, expected] of [
+    ["8:30 pm", "Before"],
+    ["7:45 pm", "In progress"],
+    ["6 pm", "Starts after"],
+  ]) {
+    const a = await (
+      await start()
+    ).ask(
+      "I finish work at " +
+        time +
+        " IST. Which live parts of the AI FDE Accelerator would I miss on weekdays?",
+    )
+    expect(a.reply).toContain("7:30 to 8 PM")
+    expect(a.reply).toContain("9 to 10 PM")
+    expect(a.reply).toContain(expected)
+    expect(a.citations.map((c: { id: string }) => c.id).sort()).toEqual([
+      "L122",
+      "L123",
+      "L124",
+    ])
+    expect(a.reply).not.toMatch(/guarantee|eligible|compulsory/i)
+  }
+  const abroad = await (
+    await start()
+  ).ask(
+    "I finish work at 8:30 pm PST. Which weekday classes will I miss on the Accelerator?",
+  )
+  expect(abroad.reply).not.toContain("In progress")
+  expect(abroad.reply).not.toContain("Before you")
+})
+
+test("a timetable answer cannot conceal a second unsupported question or a different program", async () => {
+  for (const text of [
+    "What time are Saturday sessions for the Accelerator and what is the minimum age?",
+    "When is the Accelerator capstone and what is the required laptop model?",
+    "How many hours per weekday are needed for the Blockchain course?",
+    "Does the Accelerator offer TA hours on Saturday?",
+  ]) {
+    const a = await (await start()).ask(text)
+    expect(a.knowledgeStatus, text).toBe("missing")
+    expect(a.citations).toEqual([])
+  }
+})

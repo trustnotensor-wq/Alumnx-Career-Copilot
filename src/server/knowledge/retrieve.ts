@@ -1,3 +1,4 @@
+import { timetable } from "@/server/knowledge/timetable"
 import { topicEvidence } from "@/server/knowledge/topics"
 import { contextual } from "@/server/knowledge/contextual"
 import type { Pool } from "pg"
@@ -317,6 +318,14 @@ export const retrieve = async (
   recent: string[],
   proposedId?: string,
 ): Promise<Match> => {
+  const scheduleIds = await timetable(
+    pool,
+    revision,
+    plain(text),
+    plain(recent.at(-1) ?? ""),
+  )
+  if (scheduleIds.length && (!proposedId || scheduleIds.includes(proposedId)))
+    return { status: "found", ids: scheduleIds }
   const clauses = text
     .split(
       /(?:\b(?:and|also|plus)\s+|[?;]\s*)(?=(?:what|which|how|when|who|where|can|do|does|is|are)\b)/i,

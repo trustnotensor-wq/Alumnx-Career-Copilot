@@ -1,3 +1,4 @@
+import { compareSchedule } from "@/server/knowledge/timetable"
 import type { Pool } from "pg"
 import { officialSource } from "@db/knowledge/schema"
 import { createSectionCache } from "@/server/knowledge/cache"
@@ -76,7 +77,11 @@ export const createKnowledge = (db: Pool) => {
         }),
       )
       return {
-        reply: citations.map((row) => row.excerpt).join("\n\n"),
+        reply:
+          compareSchedule(
+            text,
+            citations.map((c) => c.excerpt),
+          ) ?? citations.map((row) => row.excerpt).join("\n\n"),
         citations,
         evidence: match.ids,
         knowledgeStatus: match.status,

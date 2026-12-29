@@ -117,7 +117,7 @@ const direct = (text: string, hasShortlist: boolean) => {
   )
     return "program"
   if (
-    /\b(programs?|courses?|curriculum|tuition|syllabus|cohort|accelerator|mentorship|alumni|alumnus|what did .{1,80} say|success stor(?:y|ies)|(?:job|role) did|founder|ceo|placement support|lessons?|teach|taught|which week|what week|week [1-6]|talent hunt|workshops?|corporate training|guarantees?|guaranteed)\b/i.test(
+    /\b(programs?|courses?|curriculum|tuition|syllabus|cohort|accelerator|mentorship|alumni|alumnus|what did .{1,80} say|success stor(?:y|ies)|(?:job|role) did|founder|ceo|placement support|lessons?|teach|taught|which week|what week|week [1-6]|talent hunt|orchard agent|capstone|workshops?|corporate training|guarantees?|guaranteed)\b/i.test(
       text,
     )
   )

@@ -1,3 +1,4 @@
+import { compareSchedule } from "@/server/knowledge/timetable"
 import { redact } from "@/server/agent"
 import type { KnowledgeAnswer } from "@/server/knowledge"
 
@@ -9,6 +10,13 @@ export const selectEvidence = async (
   invoke: (stage: "answering", context: string) => Promise<unknown>,
 ): Promise<KnowledgeAnswer> => {
   if (answer.knowledgeStatus !== "found" || !answer.citations.length)
+    return answer
+  if (
+    compareSchedule(
+      question,
+      answer.citations.map((c) => c.excerpt),
+    )
+  )
     return answer
   const sections = answer.citations.flatMap(({ id, excerpt }) => {
     const spans = /[|\n]/.test(excerpt)
