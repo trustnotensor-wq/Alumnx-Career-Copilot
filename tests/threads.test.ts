@@ -1,3 +1,4 @@
+import { createJobsClient, JobsError } from "@/server/jobs/mcp"
 import { createCoordinator } from "@/server/threads/turns"
 import { developmentAdapter } from "@/server/agent"
 import { afterAll, beforeAll, expect, test } from "bun:test"
@@ -486,4 +487,130 @@ test("late paid response updates only the expired attempt without redispatch", a
     attempts: [{ result: "timeout", cost: 0.00224 }],
   })
   expect(calls).toBe(1)
+})
+
+test("keyword snapshots are owner-scoped and replayable, with unchanged original links", async () => {
+  const { cookie, path } = await start()
+  const calls: unknown[] = []
+  const url = "https://alumnx.com/jobs/abcd9876?src=portal&ref=1"
+  const coordinator = createCoordinator(
+    developmentAdapter,
+    undefined,
+    async (method, args, deadline) => {
+      calls.push({ method, args, remaining: deadline - Date.now() })
+      return {
+        structuredContent: {
+          jobs: [
+            { title: "Python Engineer", url, location: "Bengaluru, India" },
+          ],
+        },
+      }
+    },
+  )
+  const handler = createThreadsApi(pool, coordinator)
+  const input = message("Find Python jobs in Bengaluru")
+  const send = async () =>
+    (await call(cookie, path + "/turns", "POST", input, handler)).json()
+  const receipt = await send()
+  expect(receipt).toMatchObject({
+    intent: "search",
+    status: "completed",
+    attempts: [],
+    cards: ["abcd9876"],
+    jobs: [
+      {
+        title: "Python Engineer",
+        url,
+        company: null,
+        method: "search_jobs_by_keyword",
+      },
+    ],
+  })
+  expect(receipt.jobs[0].retrievedAt).toBe(receipt.jobSearch.retrievedAt)
+  expect(await send()).toEqual(receipt)
+  expect((await (await call(cookie, path)).json()).turns).toEqual([receipt])
+  expect((await call(await guest(), path)).status).toBe(404)
+  expect(calls).toMatchObject([
+    { method: "search_jobs_by_keyword", args: { keyword: "Python", topN: 5 } },
+  ])
+  expect(calls).toHaveLength(1)
+})
+
+test("a role clarification accepts a short skill, bare role searches and explicit refresh", async () => {
+  const { cookie, path } = await start()
+  const keywords: string[] = []
+  const handler = createThreadsApi(
+    pool,
+    createCoordinator(developmentAdapter, undefined, async (_, args) => {
+      const { keyword } = args as { keyword: string }
+      keywords.push(keyword)
+      if (keywords.length === 3) throw new JobsError("timeout")
+      return { jobs: [{ title: keyword, url: "https://alumnx.com/jobs/abc" }] }
+    }),
+  )
+  const ask = async (text: string) =>
+    (await call(cookie, path + "/turns", "POST", message(text), handler)).json()
+  expect((await ask("Find jobs")).clarification).toContain("role")
+  expect((await ask("Python")).cards).toEqual(["abc"])
+  expect((await ask("AI Engineer")).jobs[0].title).toBe("AI Engineer")
+  expect((await ask("Refresh")).jobSearch.status).toBe("timeout")
+  expect((await ask("Refresh")).cards).toEqual(["abc"])
+  expect(keywords).toEqual([
+    "Python",
+    "AI Engineer",
+    "AI Engineer",
+    "AI Engineer",
+  ])
+})
+
+test("chat through MCP preserves empty versus successful keyword results with one call per request", async () => {
+  const { cookie, path } = await start()
+  const fixture = await Bun.file(
+    "specs/implementation-plan/alumnx-career-copilot/two-cities.json",
+  ).json()
+  const calls: unknown[] = []
+  const client = createJobsClient(
+    "https://example.invalid/fixture",
+    async (_, init) => {
+      const { method, id, params } = JSON.parse(String(init.body))
+      if (method === "initialize")
+        return Response.json({
+          jsonrpc: "2.0",
+          id,
+          result: { protocolVersion: "2024-11-05" },
+        })
+      if (method === "notifications/initialized")
+        return new Response(null, { status: 202 })
+      calls.push(params)
+      const text =
+        params.arguments.keyword === "Python Developer"
+          ? 'No active jobs found matching "Python Developer".'
+          : fixture.observedResponses[1].text
+      return Response.json({
+        jsonrpc: "2.0",
+        id,
+        result: { content: [{ type: "text", text }] },
+      })
+    },
+  )
+  const handler = createThreadsApi(
+    pool,
+    createCoordinator(developmentAdapter, undefined, client),
+  )
+  const ask = async (text: string) =>
+    (await call(cookie, path + "/turns", "POST", message(text), handler)).json()
+  expect(await ask("Find Python Developer jobs")).toMatchObject({
+    jobs: [],
+    jobSearch: { status: "empty" },
+  })
+  const result = await ask("Search for AI Engineer jobs")
+  expect(result.jobs).toHaveLength(5)
+  expect(result.jobs[0].url).toBe("https://alumnx.com/jobs/0beb6caa")
+  expect(result.attempts).toEqual([])
+  expect(calls).toEqual(
+    ["Python Developer", "AI Engineer"].map((keyword) => ({
+      name: "search_jobs_by_keyword",
+      arguments: { keyword, topN: 5 },
+    })),
+  )
 })

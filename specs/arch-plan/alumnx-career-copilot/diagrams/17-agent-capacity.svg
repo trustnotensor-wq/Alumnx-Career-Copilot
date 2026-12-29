@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>Keep chat responsive when work piles up</title>
+<desc>Design target of 200–300 daily users. These are starting limits for one server process, subject to quota and load tests.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">SCALABILITY   /   AGENT CONTROLS</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">Keep chat responsive when work piles up</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">Design target of 200–300 daily users. These are starting limits for one server process, subject to quota and load tests.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     17</text>
+<rect x="64" y="236" width="418" height="168" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="268" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">01   /   ADMISSION</text>
+<text x="88" y="306" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Check before spending</text>
+<text x="88" y="339" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Replay saved results first.</text>
+<text x="88" y="366" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Allow one turn per thread and</text>
+<text x="88" y="393" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">eight active turns across the app.</text>
+<rect x="591" y="236" width="418" height="168" fill="#112F3B" rx="15" stroke="#112F3B" stroke-width="1.5"/>
+<text x="615" y="268" font-family="Menlo" font-size="17" font-weight="700" fill="#85E3C7" text-anchor="start">02   /   AGENT</text>
+<text x="615" y="306" font-family="Arial" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="start">Bound each turn</text>
+<text x="615" y="339" font-family="Arial" font-size="20" font-weight="400" fill="#E4F3F7" text-anchor="start">Load only the context needed.</text>
+<text x="615" y="366" font-family="Arial" font-size="20" font-weight="400" fill="#E4F3F7" text-anchor="start">Reuse public KB sections by</text>
+<text x="615" y="393" font-family="Arial" font-size="20" font-weight="400" fill="#E4F3F7" text-anchor="start">revision. Limit parsing to two files.</text>
+<rect x="1118" y="236" width="418" height="168" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="1142" y="268" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">03   /   PROVIDERS</text>
+<text x="1142" y="306" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Check quota and time</text>
+<text x="1142" y="339" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Up to six Gemini calls in flight.</text>
+<text x="1142" y="366" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Up to four MCP calls in flight.</text>
+<text x="1142" y="393" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Each search uses its own slot.</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="482,320 589,320"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="578,314 589,320 578,326"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1009,320 1116,320"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1105,314 1116,320 1105,326"/>
+<rect x="64" y="555" width="418" height="170" fill="#FFF0DB" rx="15" stroke="#EDD1A9" stroke-width="1.5"/>
+<text x="88" y="587" font-family="Menlo" font-size="17" font-weight="700" fill="#995514" text-anchor="start">IF FULL   /   NO NEW TURN</text>
+<text x="88" y="625" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Return a retry time</text>
+<text x="88" y="658" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Reject excess work promptly.</text>
+<text x="88" y="685" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Keep history readable. Never</text>
+<text x="88" y="712" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">queue raw uploads.</text>
+<rect x="591" y="555" width="418" height="170" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="615" y="587" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">05   /   BACKGROUND</text>
+<text x="615" y="625" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Defer AI sentiment</text>
+<text x="615" y="658" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Claim one pending reply at a time.</text>
+<text x="615" y="685" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Use spare Gemini capacity only.</text>
+<text x="615" y="712" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Skip replies with a human vote.</text>
+<rect x="1118" y="555" width="418" height="170" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="1142" y="587" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">04   /   POSTGRESQL</text>
+<text x="1142" y="625" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Save and reply</text>
+<text x="1142" y="658" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Pool up to eight connections.</text>
+<text x="1142" y="685" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Release SQL during external calls.</text>
+<text x="1142" y="712" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Record partial search coverage.</text>
+<polyline fill="none" stroke="#995514" stroke-width="2.6" stroke-linejoin="round"  points="273,404 273,553"/>
+<polyline fill="none" stroke="#995514" stroke-width="2.6" stroke-linejoin="round"  points="279,542 273,553 267,542"/>
+<text x="292" y="487" font-family="Menlo" font-size="17" font-weight="700" fill="#995514" text-anchor="start">BUSY</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1327,404 1327,553"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1333,542 1327,553 1321,542"/>
+<text x="1343" y="487" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">RESULT</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1118,640 1011,640"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1022,646 1011,640 1022,634"/>
+<text x="64" y="785" font-family="Arial" font-size="23" font-weight="700" fill="#112F3B" text-anchor="start">When quota runs low</text>
+<text x="361" y="785" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Pause sentiment first. Keep confirmed results and label any missing coverage. Never manufacture a match.</text>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">ONE DEPLOYMENT</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">Thread state and pending work live in PostgreSQL. Before adding replicas, coordinate limits across processes.</text>
+</svg>

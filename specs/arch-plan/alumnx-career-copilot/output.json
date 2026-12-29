@@ -1,0 +1,86 @@
+{
+  "architecture": "2026-12-29_13-13-architecture.md",
+  "spec_ref": "../../../Alumnx AI FDE Talent Hunt Participant Guide.md",
+  "output": [
+    {
+      "id": "S1",
+      "title": "Private chat and continuity",
+      "paths": [
+        "src/app/(chat)/",
+        "src/features/chat/",
+        "src/app/api/threads/",
+        "src/server/threads/",
+        "db/threads/"
+      ],
+      "boundary": "Own the WhatsApp-style chat, session and thread APIs, history, upload and feedback controls, submission receipt, state version and final transaction. Render domain outputs without recalculating them. Own deployment composition, live URL and README. Own turn admission, the SQL pool and integrated capacity checks.",
+      "done_when": "Use a stub coordinator. Reopening a browser with the same valid identity restores the selected job and messages. A second identity cannot read or rate them. A repeated request creates one reply. A stale writer loses its reservation. The live walkthrough covers chat, both file types, history and cost details. A 50-request synchronized burst never exceeds eight active turns or eight pooled connections. Duplicate IDs replay without spending. Overflow returns a retry time within one second.",
+      "depends_on": []
+    },
+    {
+      "id": "S2",
+      "title": "Agent decisions and usage",
+      "paths": [
+        "src/server/agent/",
+        "src/server/model/",
+        "src/server/usage/",
+        "db/usage/",
+        "src/features/usage/"
+      ],
+      "boundary": "Own task selection, evidence checks, typed reply assembly, Gemini access, stage accounting and query breakdown. Consume tool contracts. Supply the architecture narrative and demo trace. Enforce foreground deadlines and a shared Gemini budget.",
+      "done_when": "A mixed job and curriculum request cites both sources or explicitly marks the missing part. Every model attempt, including sentiment and measured retries, appears once. The page 12 fixture reconciles to $0.00224. An unknown attempt marks the total partial. Model concurrency never exceeds six across chat, extraction and sentiment. Exhausted quota stops new calls. Measured tokens and cost remain attributable during timeouts.",
+      "depends_on": []
+    },
+    {
+      "id": "S3",
+      "title": "Grounded program answers",
+      "paths": [
+        "src/server/knowledge/",
+        "db/knowledge/",
+        "content/knowledge/",
+        "tests/knowledge/"
+      ],
+      "boundary": "Own approved snapshot import, revision selection, section lookup, source anchors and lesson evidence. Exclude generic web knowledge and profile data. Own the bounded public section cache.",
+      "done_when": "A pinned snapshot yields §3.1 Week 2 for LangGraph and Week 6 for MCP. A request for an undocumented pytest lesson abstains on the examined revision. A failed new import leaves the prior revision readable. Two owners can reuse a public section while each sees only their own context. A revision switch cannot serve old advice to a new turn.",
+      "depends_on": []
+    },
+    {
+      "id": "S4",
+      "title": "Résumé evidence",
+      "paths": [
+        "src/server/profile/",
+        "db/profile/",
+        "tests/profile/"
+      ],
+      "boundary": "Own consent validation, isolated PDF and Word reading, redaction, evidence validation, normalized qualifications and profile revisions. Use the metered gateway for any model work. Enforce file limits and parser admission.",
+      "done_when": "Equivalent fictional PDF, DOC and DOCX samples produce the same supported skills, experience and qualification. No raw bytes or contact details reach durable storage or service logs. A corrupt file preserves the previous profile. At most two files parse at once. Oversized or excess uploads are rejected before model use, without storing their bytes.",
+      "depends_on": []
+    },
+    {
+      "id": "S5",
+      "title": "Job discovery and fit",
+      "paths": [
+        "src/server/jobs/",
+        "db/jobs/",
+        "src/features/job-card/",
+        "tests/jobs/"
+      ],
+      "boundary": "Own search-only MCP access, source reconciliation, ranking, shortlist cards, filter changes and skill differences. Return missing evidence to S2 for KB lookup. Own the global MCP call limit and partial results.",
+      "done_when": "Recorded fixtures produce correct conflict, unknown and supported groups, one card per job, and unchanged URLs. Both tools are exercised from the deployed agent with a fictional profile. A timeout is distinguishable from zero results. Report A/B/C results on identical labeled cases. Parallel searches consume separate slots and total in-flight searches never exceed four. A throttled tool does not erase evidence from the other.",
+      "depends_on": []
+    },
+    {
+      "id": "S6",
+      "title": "Feedback and reviewer analytics",
+      "paths": [
+        "src/app/(review)/",
+        "src/app/api/feedback/",
+        "src/app/api/analytics/",
+        "src/server/insights/",
+        "db/insights/"
+      ],
+      "boundary": "Own editable votes, contextual sentiment, reviewer role enforcement, dashboard distributions and thread drill-down. Read only published usage totals and pseudonymous turn fields for reports. Own pending sentiment recovery within the same process.",
+      "done_when": "Ten replies with four votes, five AI labels and one unknown become five, four and one after a late vote on an inferred reply. The thread total equals S2 totals. An ordinary session cannot open reports and the reviewer receives no résumé or transcript. Under load, replies complete without waiting for sentiment. On recovery the oldest pending item drains, votes win races and each incurred call remains metered.",
+      "depends_on": []
+    }
+  ]
+}

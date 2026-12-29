@@ -1,3 +1,5 @@
+import type { RoleQuery } from "@/server/jobs/query"
+import { searchJobs, type JobsClient } from "@/server/jobs/search"
 import { createKnowledge } from "@/server/knowledge"
 import {
   developmentAdapter,
@@ -24,6 +26,8 @@ type Reservation = Input & {
   version: number
   recent: string[]
   cards: string[]
+  awaitingRole: boolean
+  lastSearch: RoleQuery | null
   deadline: number
 }
 type Decision = Awaited<ReturnType<typeof routeTurn>>
@@ -37,13 +41,30 @@ export type Coordinator = (
 export const createCoordinator = (
   adapter: Adapter,
   tools?: Tools,
+  jobs?: JobsClient,
 ): Coordinator => {
   const gateway = createGateway(adapter)
-  return async ({ id, deadline, record, text, recent, cards, knowledge }) =>
+  return async ({
+    id,
+    deadline,
+    record,
+    text,
+    recent,
+    cards,
+    awaitingRole,
+    lastSearch,
+    knowledge,
+  }) =>
     routeTurn(
-      { text, recent, cards },
+      { text, recent, cards, awaitingRole },
       gateway({ turnId: id, deadline, record }),
-      tools ?? { ...developmentTools, program: await knowledge(recent) },
+      tools ?? {
+        ...developmentTools,
+        program: await knowledge(recent),
+        search: jobs
+          ? (text) => searchJobs(jobs, text, deadline, lastSearch)
+          : developmentTools.search,
+      },
     )
 }
 
@@ -148,14 +169,25 @@ const reserve = (
     const context = await client.query<{
       recent: string[]
       cards: string[] | null
+      awaiting: boolean | null
+      query: RoleQuery | null
     }>(
       `SELECT ARRAY(
          SELECT text FROM turns WHERE thread_id=$1 AND status='completed'
          ORDER BY seq DESC LIMIT 3
        ) AS recent, (
          SELECT decision->'cards' FROM turns WHERE thread_id=$1 AND status='completed'
-         AND decision->>'intent' IN ('search','refine') ORDER BY seq DESC LIMIT 1
-       ) AS cards`,
+         AND decision->>'intent' IN ('search','refine')
+         AND decision->>'clarification' IS NULL
+         AND COALESCE(decision#>>'{jobSearch,status}','found') IN ('found','empty','filtered')
+         ORDER BY seq DESC LIMIT 1
+       ) AS cards, (
+         SELECT decision->>'intent'='search' AND decision->>'clarification' IS NOT NULL
+         FROM turns WHERE thread_id=$1 AND status='completed' ORDER BY seq DESC LIMIT 1
+       ) AS awaiting, (
+         SELECT decision#>'{jobSearch,query}' FROM turns WHERE thread_id=$1 AND status='completed'
+         AND decision ? 'jobSearch' ORDER BY seq DESC LIMIT 1
+       ) AS query`,
       [threadId],
     )
     const { recent, cards } = context.rows[0]
@@ -163,6 +195,8 @@ const reserve = (
       ...input,
       recent: recent.reverse(),
       cards: cards ?? [],
+      awaitingRole: context.rows[0].awaiting ?? false,
+      lastSearch: context.rows[0].query,
       id: inserted.rows[0].id,
       deadline: inserted.rows[0].deadline.getTime(),
       threadId,

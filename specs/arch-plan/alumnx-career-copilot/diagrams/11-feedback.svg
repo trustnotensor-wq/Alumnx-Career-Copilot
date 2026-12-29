@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>Votes and inferred sentiment answer different questions</title>
+<desc>A vote measures satisfaction with a reply. An AI label estimates the tone of the conversation through that turn.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">DATA FLOW   /   RESPONSE QUALITY</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">Votes and inferred sentiment answer different questions</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">A vote measures satisfaction with a reply. An AI label estimates the tone of the conversation through that turn.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     11</text>
+<rect x="64" y="241" width="390" height="161" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="273" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">01   /   NEW REPLY</text>
+<text x="88" y="311" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Feedback controls</text>
+<text x="88" y="344" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Happy, Neutral or Not happy.</text>
+<text x="88" y="372" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">One editable vote per reply.</text>
+<rect x="607" y="241" width="388" height="161" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="631" y="273" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">02A   /   HUMAN PROVIDED</text>
+<text x="631" y="311" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Record the vote</text>
+<text x="631" y="344" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Attribute it to the reply.</text>
+<text x="631" y="372" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Replace an earlier vote.</text>
+<rect x="607" y="562" width="388" height="176" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="631" y="594" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">02B   /   AI EVALUATED</text>
+<text x="631" y="632" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Infer from context</text>
+<text x="631" y="665" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Use recent redacted turns.</text>
+<text x="631" y="693" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Save label or unknown.</text>
+<text x="631" y="721" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Meter this attempt.</text>
+<rect x="1148" y="375" width="388" height="241" fill="#112F3B" rx="15" stroke="#112F3B" stroke-width="1.5"/>
+<text x="1172" y="407" font-family="Menlo" font-size="17" font-weight="700" fill="#85E3C7" text-anchor="start">03   /   REPORTING</text>
+<text x="1172" y="445" font-family="Arial" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="start">Reviewer dashboard</text>
+<text x="1172" y="478" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">Show question categories,</text>
+<text x="1172" y="506" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">votes and AI sentiment in</text>
+<text x="1172" y="534" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">separate series. Inspect</text>
+<text x="1172" y="562" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">metrics without transcripts.</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="454,320 605,320"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="594,314 605,320 594,326"/>
+<text x="479" y="302" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">VOTE</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="259,402 259,650 605,650"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="594,644 605,650 594,656"/>
+<text x="276" y="625" font-family="Menlo" font-size="16" font-weight="700" fill="#3559AD" text-anchor="start">UNRATED AT EVALUATION</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="995,320 1071,320 1071,434 1146,434"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1135,428 1146,434 1135,440"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="995,650 1071,650 1071,556 1146,556"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1135,550 1146,556 1135,562"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" points="801,562 801,404"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="795,415 801,404 807,415"/>
+<text x="817" y="492" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">LATE VOTE</text>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">EXAMPLE</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">Ten replies, four votes, five AI labels and one unknown. A late vote on an AI label changes this to 5 / 4 / 1.</text>
+</svg>

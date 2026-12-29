@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>“Which of these jobs should I pursue?”</title>
+<desc>Illustrative interaction using a fictional résumé and a prior portal sample. Live listings can change.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">EXPERIENCE   /   WORKED EXAMPLE</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">“Which of these jobs should I pursue?”</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">Illustrative interaction using a fictional résumé and a prior portal sample. Live listings can change.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     08</text>
+<rect x="64" y="229" width="795" height="676" fill="#E3EFEB" rx="18" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="229" width="795" height="74" fill="#112F3B" rx="15" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="276" width="795" height="27" fill="#112F3B" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="94" y="275" font-family="Arial" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="start">Career Copilot</text>
+<text x="617" y="274" font-family="Menlo" font-size="17" font-weight="700" fill="#8AE4C5" text-anchor="start">DEMO THREAD</text>
+<rect x="260" y="328" width="572" height="90" fill="#C3F2DA" rx="15" stroke="none" stroke-width="1.5"/>
+<text x="282" y="363" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">I have two years of Python and LangChain.</text>
+<text x="282" y="394" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Show me Bengaluru roles only.</text>
+<rect x="90" y="438" width="670" height="183" fill="#FFFFFF" rx="15" stroke="none" stroke-width="1.5"/>
+<text x="112" y="473" font-family="Arial" font-size="21" font-weight="700" fill="#006F62" text-anchor="start">Qualcomm  /  Associate Engineer</text>
+<text x="112" y="504" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Bengaluru, 0–2 years. Your résumé shows Python</text>
+<text x="112" y="535" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">and LangChain. The listing also mentions LangGraph,</text>
+<text x="112" y="566" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">MCP and pytest. I couldn’t verify those in your file.</text>
+<text x="112" y="597" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">View role  ↗   alumnx.com/jobs/4840f21c</text>
+<rect x="290" y="643" width="542" height="59" fill="#C3F2DA" rx="15" stroke="none" stroke-width="1.5"/>
+<text x="312" y="678" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Does Alumnx cover LangGraph and MCP?</text>
+<rect x="90" y="721" width="692" height="121" fill="#FFFFFF" rx="15" stroke="none" stroke-width="1.5"/>
+<text x="112" y="756" font-family="Arial" font-size="21" font-weight="700" fill="#006F62" text-anchor="start">Yes. The AI FDE Accelerator covers both.</text>
+<text x="112" y="787" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Week 2 covers LangGraph. Week 6 covers MCP.</text>
+<text x="112" y="818" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Source   /   Alumnx Knowledge Base, §3.1</text>
+<text x="114" y="879" font-family="Menlo" font-size="15" font-weight="700" fill="#405E6B" text-anchor="start">HAPPY      NEUTRAL      NOT HAPPY</text>
+<text x="922" y="255" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">HOW TO DEFEND THE ANSWER</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="922,296 1536,296"/>
+<text x="922" y="337" font-family="Arial" font-size="25" font-weight="700" fill="#112F3B" text-anchor="start">01    Candidate evidence</text>
+<text x="922" y="377" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Two years and the Bengaluru-only filter come</text>
+<text x="922" y="407" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">from the candidate. Skills need résumé evidence.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="922,450 1536,450"/>
+<text x="922" y="491" font-family="Arial" font-size="25" font-weight="700" fill="#112F3B" text-anchor="start">02    Portal evidence</text>
+<text x="922" y="531" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Use the job title and original URL. A Hyderabad</text>
+<text x="922" y="561" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">role and a 5–8 year role conflict with this request.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="922,604 1536,604"/>
+<text x="922" y="645" font-family="Arial" font-size="25" font-weight="700" fill="#112F3B" text-anchor="start">03    Curriculum evidence</text>
+<text x="922" y="685" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Follow the selected role into §3.1. Retrieve each</text>
+<text x="922" y="715" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">week independently. Omit unsupported claims.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="922,758 1536,758"/>
+<text x="922" y="799" font-family="Arial" font-size="25" font-weight="700" fill="#112F3B" text-anchor="start">04    What the reviewer sees</text>
+<text x="922" y="839" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Query category, token cost and explicit feedback</text>
+<text x="922" y="869" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">or an AI estimate, with the source clearly marked.</text>
+</svg>

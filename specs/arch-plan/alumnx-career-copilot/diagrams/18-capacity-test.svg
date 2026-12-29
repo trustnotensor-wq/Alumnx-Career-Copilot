@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>What would demonstrate capacity for 300 users?</title>
+<desc>Sizing assumptions and proposed pass criteria. Test with synthetic users and simulated providers before any live pilot.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">SCALABILITY   /   ACCEPTANCE TEST</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">What would demonstrate capacity for 300 users?</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">Sizing assumptions and proposed pass criteria. Test with synthetic users and simulated providers before any live pilot.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     18</text>
+<rect x="64" y="232" width="432" height="169" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="264" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">01   /   DAILY DEMAND</text>
+<text x="88" y="302" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">3,000 turns per day</text>
+<text x="88" y="335" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">300 users × 10 turns each.</text>
+<text x="88" y="362" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Assume the busiest hour receives</text>
+<text x="88" y="389" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">20% of the day’s traffic.</text>
+<rect x="584" y="232" width="432" height="169" fill="#112F3B" rx="15" stroke="#112F3B" stroke-width="1.5"/>
+<text x="608" y="264" font-family="Menlo" font-size="17" font-weight="700" fill="#85E3C7" text-anchor="start">02   /   PEAK HOUR</text>
+<text x="608" y="302" font-family="Arial" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="start">600 turns in 60 minutes</text>
+<text x="608" y="335" font-family="Arial" font-size="20" font-weight="400" fill="#E4F3F7" text-anchor="start">10 turns per minute on average.</text>
+<text x="608" y="362" font-family="Arial" font-size="20" font-weight="400" fill="#E4F3F7" text-anchor="start">Three model calls per turn.</text>
+<text x="608" y="389" font-family="Arial" font-size="20" font-weight="400" fill="#E4F3F7" text-anchor="start">One in five turns runs both searches.</text>
+<rect x="1104" y="232" width="432" height="169" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="1128" y="264" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">03   /   QUOTA CHECK</text>
+<text x="1128" y="302" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">30 Gemini calls per minute</text>
+<text x="1128" y="335" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Plus four MCP calls per minute.</text>
+<text x="1128" y="362" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Check token, daily and cost limits</text>
+<text x="1128" y="389" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">separately before the pilot.</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="496,315 582,315"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="571,309 582,315 571,321"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1016,315 1102,315"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1091,309 1102,315 1091,321"/>
+<text x="64" y="468" font-family="Menlo" font-size="17" font-weight="700" fill="#405E6B" text-anchor="start">SCENARIO</text>
+<text x="430" y="468" font-family="Menlo" font-size="17" font-weight="700" fill="#405E6B" text-anchor="start">INPUT</text>
+<text x="928" y="468" font-family="Menlo" font-size="17" font-weight="700" fill="#405E6B" text-anchor="start">PROPOSED ACCEPTANCE CRITERIA</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,494 1536,494"/>
+<text x="64" y="547" font-family="Arial" font-size="24" font-weight="700" fill="#112F3B" text-anchor="start">Peak hour</text>
+<text x="430" y="547" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">480 chat turns and 120 file searches</text>
+<text x="928" y="532" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">At least 594 valid replies. Chat p95 ≤ 8 s,</text>
+<text x="928" y="562" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">file search p95 ≤ 20 s. Count all refusals.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,596 1536,596"/>
+<text x="64" y="649" font-family="Arial" font-size="24" font-weight="700" fill="#112F3B" text-anchor="start">Burst</text>
+<text x="430" y="649" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">30, then 50 simultaneous turns</text>
+<text x="928" y="634" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Reject overflow within 1 s. Respect all caps.</text>
+<text x="928" y="664" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">No duplicate replies or cross-user data.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,698 1536,698"/>
+<text x="64" y="751" font-family="Arial" font-size="24" font-weight="700" fill="#112F3B" text-anchor="start">Recovery</text>
+<text x="430" y="751" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Throttle Gemini, then stall one search</text>
+<text x="928" y="736" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Pause sentiment, label partial search results</text>
+<text x="928" y="766" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">and restore normal service after recovery.</text>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">EVIDENCE</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">Record latency, refusals, model usage, pool waits and pending sentiment age. A forecast is not a load test.</text>
+</svg>

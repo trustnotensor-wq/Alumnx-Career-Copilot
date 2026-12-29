@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>Who uses the system and what it trusts</title>
+<desc>Alumnx supplies the program facts and job listings. The candidate supplies evidence and controls the search.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">C4   /   SYSTEM CONTEXT</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">Who uses the system and what it trusts</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">Alumnx supplies the program facts and job listings. The candidate supplies evidence and controls the search.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     02</text>
+<rect x="64" y="260" width="365" height="172" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="292" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">PERSON   /   01</text>
+<text x="88" y="330" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Candidate</text>
+<text x="88" y="363" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Asks, uploads, narrows</text>
+<text x="88" y="391" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">and rates a reply. Returns</text>
+<text x="88" y="419" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">to the same private thread.</text>
+<rect x="64" y="570" width="365" height="172" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="602" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">PERSON   /   02</text>
+<text x="88" y="640" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Alumnx reviewer</text>
+<text x="88" y="673" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Reviews pseudonymous data,</text>
+<text x="88" y="701" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">per-thread outcomes and</text>
+<text x="88" y="729" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">estimated spend.</text>
+<rect x="579" y="366" width="442" height="269" fill="#112F3B" rx="15" stroke="#112F3B" stroke-width="1.5"/>
+<text x="603" y="398" font-family="Menlo" font-size="17" font-weight="700" fill="#85E3C7" text-anchor="start">SYSTEM IN SCOPE</text>
+<text x="603" y="436" font-family="Arial" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="start">Career Copilot</text>
+<text x="603" y="469" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">One web application with a chat</text>
+<text x="603" y="497" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">view and a reviewer dashboard.</text>
+<text x="603" y="525" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">
+</text>
+<text x="603" y="553" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">Owns access rules, conversation</text>
+<text x="603" y="581" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">state, ranking and accounting.</text>
+<rect x="1171" y="232" width="365" height="150" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="1195" y="264" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">AUTHORITY   /   FACTS</text>
+<text x="1195" y="302" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Alumnx KB</text>
+<text x="1195" y="335" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Versioned copy of the guide’s</text>
+<text x="1195" y="363" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">linked Google document.</text>
+<rect x="1171" y="423" width="365" height="150" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="1195" y="455" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">AUTHORITY   /   JOBS</text>
+<text x="1195" y="493" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Alumnx Jobs</text>
+<text x="1195" y="526" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Two read-only MCP searches.</text>
+<text x="1195" y="554" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Returns listings and links.</text>
+<rect x="1171" y="614" width="365" height="150" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="1195" y="646" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">SERVICE   /   LANGUAGE</text>
+<text x="1195" y="684" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Gemini</text>
+<text x="1195" y="717" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Interprets requests and drafts</text>
+<text x="1195" y="745" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">answers from supplied facts.</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="429,345 504,345 504,415 577,415"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="566,409 577,415 566,421"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="579,465 470,465 470,400 431,400"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="442,406 431,400 442,394"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="429,619 500,619 500,540 577,540"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="566,534 577,540 566,546"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="579,590 540,590 540,690 431,690"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="442,696 431,690 442,684"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1171,304 1096,304 1096,403 1023,403"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1034,409 1023,403 1034,397"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1021,484 1169,484"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1158,478 1169,484 1158,490"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1171,518 1023,518"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1034,524 1023,518 1034,512"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1021,567 1123,567 1123,667 1169,667"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1158,661 1169,667 1158,673"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1171,719 1067,719 1067,605 1023,605"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1034,611 1023,605 1034,599"/>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">OUT OF SCOPE</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">Posting jobs, sending applications, scraping job boards and connecting a live WhatsApp account.</text>
+</svg>

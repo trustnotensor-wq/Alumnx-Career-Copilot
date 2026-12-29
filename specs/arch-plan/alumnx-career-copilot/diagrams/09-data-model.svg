@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>The turn connects answers, evidence and cost</title>
+<desc>Each arrow starts at one parent. Its label counts related records per parent. A completed turn contains one assistant reply.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">DATA   /   ENTITY RELATIONSHIPS</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">The turn connects answers, evidence and cost</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">Each arrow starts at one parent. Its label counts related records per parent. A completed turn contains one assistant reply.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     09</text>
+<rect x="64" y="235" width="402" height="137" fill="#FFFFFF" rx="12" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="64" y="235" width="402" height="48" fill="#112F3B" rx="12" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="260" width="402" height="23" fill="#112F3B" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="84" y="267" font-family="Arial" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start">Owner</text>
+<text x="84" y="317" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">owner_id  ·  role</text>
+<text x="84" y="347" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Session binding and expiry</text>
+<rect x="599" y="235" width="402" height="137" fill="#FFFFFF" rx="12" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="599" y="235" width="402" height="48" fill="#112F3B" rx="12" stroke="none" stroke-width="1.5"/>
+<rect x="599" y="260" width="402" height="23" fill="#112F3B" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="619" y="267" font-family="Arial" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start">Conversation</text>
+<text x="619" y="317" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">thread_id  ·  owner_id  ·  version</text>
+<text x="619" y="347" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Filters and selected job reference</text>
+<rect x="1134" y="235" width="402" height="137" fill="#FFFFFF" rx="12" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="1134" y="235" width="402" height="48" fill="#006F62" rx="12" stroke="none" stroke-width="1.5"/>
+<rect x="1134" y="260" width="402" height="23" fill="#006F62" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="1154" y="267" font-family="Arial" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start">Profile revision</text>
+<text x="1154" y="317" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">profile_id  ·  thread_id</text>
+<text x="1154" y="347" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Facts, source spans and consent</text>
+<rect x="64" y="453" width="402" height="137" fill="#FFFFFF" rx="12" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="64" y="453" width="402" height="48" fill="#006F62" rx="12" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="478" width="402" height="23" fill="#006F62" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="84" y="485" font-family="Arial" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start">KB section</text>
+<text x="84" y="535" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">section_id  ·  revision</text>
+<text x="84" y="565" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Heading, text and source URL</text>
+<rect x="599" y="453" width="402" height="137" fill="#FFFFFF" rx="12" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="599" y="453" width="402" height="48" fill="#112F3B" rx="12" stroke="none" stroke-width="1.5"/>
+<rect x="599" y="478" width="402" height="23" fill="#112F3B" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="619" y="485" font-family="Arial" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start">Turn</text>
+<text x="619" y="535" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">turn_id  ·  thread_id  ·  request_id</text>
+<text x="619" y="565" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Prompt, reply, category and status</text>
+<rect x="1134" y="453" width="402" height="137" fill="#FFFFFF" rx="12" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="1134" y="453" width="402" height="48" fill="#006F62" rx="12" stroke="none" stroke-width="1.5"/>
+<rect x="1134" y="478" width="402" height="23" fill="#006F62" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="1154" y="485" font-family="Arial" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start">Job snapshot</text>
+<text x="1154" y="535" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">turn_id  ·  portal_id  ·  profile_id</text>
+<text x="1154" y="565" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">URL, fields, reasons and time</text>
+<rect x="64" y="671" width="402" height="137" fill="#FFFFFF" rx="12" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="64" y="671" width="402" height="48" fill="#006F62" rx="12" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="696" width="402" height="23" fill="#006F62" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="84" y="703" font-family="Arial" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start">Citation</text>
+<text x="84" y="753" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">turn_id  ·  section_id  ·  claim</text>
+<text x="84" y="783" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Pinned to a KB revision</text>
+<rect x="599" y="671" width="402" height="137" fill="#FFFFFF" rx="12" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="599" y="671" width="402" height="48" fill="#3559AD" rx="12" stroke="none" stroke-width="1.5"/>
+<rect x="599" y="696" width="402" height="23" fill="#3559AD" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="619" y="703" font-family="Arial" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start">Model attempt</text>
+<text x="619" y="753" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">turn_id  ·  stage  ·  attempt_id</text>
+<text x="619" y="783" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Tokens, price version and cost</text>
+<rect x="1134" y="671" width="402" height="137" fill="#FFFFFF" rx="12" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="1134" y="671" width="402" height="48" fill="#3559AD" rx="12" stroke="none" stroke-width="1.5"/>
+<rect x="1134" y="696" width="402" height="23" fill="#3559AD" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="1154" y="703" font-family="Arial" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start">Response assessment</text>
+<text x="1154" y="753" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">turn_id  ·  source  ·  label</text>
+<text x="1154" y="783" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">At most one per source per turn</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="466,303 597,303"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="586,297 597,303 586,309"/>
+<text x="505" y="291" font-family="Menlo" font-size="17" font-weight="700" fill="#405E6B" text-anchor="start">0..*</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1001,303 1132,303"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1121,297 1132,303 1121,309"/>
+<text x="1040" y="291" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">0..*</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="800,372 800,451"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="806,440 800,451 794,440"/>
+<text x="815" y="417" font-family="Menlo" font-size="17" font-weight="700" fill="#405E6B" text-anchor="start">0..*</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1335,372 1335,451"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1341,440 1335,451 1329,440"/>
+<text x="1350" y="417" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">0..*</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1001,521 1132,521"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1121,515 1132,521 1121,527"/>
+<text x="1040" y="509" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">0..*</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="265,590 265,669"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="271,658 265,669 259,658"/>
+<text x="280" y="635" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">0..*</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="800,590 800,669"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="806,658 800,669 794,658"/>
+<text x="815" y="635" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">0..*</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="651,590 651,628 382,628 382,669"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="388,658 382,669 376,658"/>
+<text x="474" y="618" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">0..*</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="949,590 949,628 1214,628 1214,669"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1220,658 1214,669 1208,658"/>
+<text x="1030" y="618" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">0..2</text>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">CONSISTENCY</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">Unique request per thread. A keyword-only job may omit a profile. Only the owner can reopen a thread.</text>
+</svg>

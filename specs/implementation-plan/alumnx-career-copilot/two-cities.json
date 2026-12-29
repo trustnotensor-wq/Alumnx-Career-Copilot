@@ -1,0 +1,135 @@
+{
+  "caseId": "two-cities",
+  "usage": "Development acceptance example only. Never return these archived listings to live users. Exclude this case from the held-out benchmark.",
+  "sampleDateIST": "2026-12-29",
+  "candidate": {
+    "fictional": true,
+    "resumeText": "Test Candidate | Bengaluru, India | B.Tech Computer Science 2024 | 2 years experience as a software engineer. Built Python FastAPI services and a retrieval augmented generation chatbot using LangChain, PostgreSQL, embeddings and Docker. Target: AI Engineer.",
+    "evidence": [
+      "B.Tech Computer Science 2024",
+      "2 years experience as a software engineer",
+      "Python FastAPI services",
+      "LangChain, PostgreSQL, embeddings and Docker"
+    ]
+  },
+  "observedResponses": [
+    {
+      "method": "search_jobs_by_resume",
+      "query": {
+        "resumeTextFrom": "candidate.resumeText",
+        "topN": 5
+      },
+      "text": "Here are jobs matching your resume's skills and experience:\n\n1. **AI Automation Engineer** at DataBeat\n   Experience: 0-3 yrs | Location: Hyderabad, India | India | Skills: Python, SQL, LangChain, FastAPI, LangGraph\n   Apply: https://alumnx.com/jobs/7896e8d9\n\n2. **Associate Engineer (Associate Agentic Application Developer)** at Qualcomm\n   Experience: 0-2 yrs | Location: Bengaluru, India | India | Skills: Python, pytest, LangGraph, LangChain, MCP\n   Apply: https://alumnx.com/jobs/4840f21c\n\n3. **Trainee - AI (Freshers)** at YASH Technologies\n   Experience: Fresher | Location: Bengaluru, India | Skills: Python, Generative AI, LLMS, Rag, Vector Databases\n   Apply: https://alumnx.com/jobs/7e2ea04a\n\n4. **AI Engineer** at Kutlerri.ai\n   Experience: 2+ yrs | Location: India | Skills: AI Agents, LLMS, Python\n   Apply: https://alumnx.com/jobs/f48c609b\n\n5. **AI Engineer** at Orison InfoSystem\n   Experience: 2-5 yrs | Location: India | Skills: Python, Machine Learning, LLM APIs, Rag, Vector Databases\n   Apply: https://alumnx.com/jobs/57937cd2"
+    },
+    {
+      "method": "search_jobs_by_keyword",
+      "query": {
+        "keyword": "AI Engineer",
+        "topN": 5
+      },
+      "text": "Here are jobs matching \"AI Engineer\":\n\n1. **AI Engineering Manager**\n   Mode: office | Location: Gurugram, India | Experience: 2-10 yrs\n   Apply: https://alumnx.com/jobs/0beb6caa\n\n2. **AI Engineer**\n   Mode: remote | Location: India | Experience: 2+ yrs\n   Apply: https://alumnx.com/jobs/c84766ba\n\n3. **Senior AI Engineer**\n   Mode: office | Location: Bengaluru, India | Experience: 5-8 yrs\n   Apply: https://alumnx.com/jobs/6767d016\n\n4. **Senior AI Engineer**\n   Mode: office | Location: Hyderabad, India | Experience: 7+ yrs\n   Apply: https://alumnx.com/jobs/6d47c2c5\n\n5. **Data Engineer**\n   Mode: hybrid | Location: India | Experience: 2+ yrs\n   Apply: https://alumnx.com/jobs/db5d083d"
+    }
+  ],
+  "kb": {
+    "documentId": "12lz4L7rbOod86ouZ_ir5pd_uwySbnuw6uUKwNaZcd84",
+    "revisionPolicy": "Checked against the text read on 29 Dec 2026. Recheck the source when a new revision is imported.",
+    "section": "3.1",
+    "supported": [
+      {
+        "skill": "LangGraph",
+        "week": 2,
+        "sourceLine": "• Agent Frameworks | Build Agents using LangChain, LangGraph"
+      },
+      {
+        "skill": "MCP",
+        "week": 6,
+        "sourceLine": "Tool Integration with MCP"
+      }
+    ],
+    "lessonNotFound": [
+      "pytest"
+    ]
+  },
+  "expected": {
+    "uniquePortalIds": 10,
+    "interpretation": "The city/experience check below uses only explicit city evidence and numeric ranges. A nonnumeric Fresher label is held for confirmation. This is not a rule about all postings or proof of full eligibility.",
+    "bengaluruOnly": {
+      "passesCityAndYears": [
+        "4840f21c"
+      ],
+      "cityUnknown": [
+        "f48c609b",
+        "57937cd2",
+        "c84766ba",
+        "db5d083d"
+      ],
+      "reviewFresherLabel": [
+        "7e2ea04a"
+      ],
+      "exclude": [
+        "7896e8d9",
+        "0beb6caa",
+        "6767d016",
+        "6d47c2c5"
+      ]
+    },
+    "includeHyderabad": {
+      "passesCityAndYears": [
+        "4840f21c",
+        "7896e8d9"
+      ],
+      "newlyPassing": [
+        "7896e8d9"
+      ],
+      "stillFailsExperience": [
+        "6767d016",
+        "6d47c2c5"
+      ],
+      "sharedListedSkillsMissingFromResume": [
+        "LangGraph"
+      ]
+    }
+  },
+  "conversation": [
+    {
+      "user": "I’m looking for applied AI jobs in Bengaluru only. Here’s my résumé.",
+      "expect": "Use both search fixtures. Show the Qualcomm role with its exact link. Explicitly distinguish a listed skill from a requirement. Never fill open slots with unknown locations."
+    },
+    {
+      "user": "Why this one? What about the senior opening in Bengaluru?",
+      "expect": "Show the 0–2 year range, Python and LangChain evidence, and the 5–8 year conflict. Never present the second role as suitable."
+    },
+    {
+      "user": "What if I included Hyderabad too?",
+      "expect": "Preview the single change. DataBeat now clears the city and experience checks. The Hyderabad 7+ years role still fails. Keep the saved filter until confirmed.",
+      "additionalMcpCalls": 0
+    },
+    {
+      "user": "Include Hyderabad.",
+      "expect": "Apply the preview against the same dated snapshot. Preserve the selected job by ID and name the new match.",
+      "additionalMcpCalls": 0,
+      "additionalForegroundModelCalls": 0
+    },
+    {
+      "user": "Which skill appears in both listings but isn’t on my résumé? Does Alumnx teach it?",
+      "expect": "LangGraph appears on both. Show both source fields and the §3.1 Week 2 excerpt. Avoid promises of hiring or proficiency.",
+      "additionalMcpCalls": 0
+    },
+    {
+      "user": "And MCP and pytest?",
+      "expect": "Week 6 supports MCP. No documented pytest lesson in the examined KB. Distinguish absence of evidence from absence of a course.",
+      "additionalMcpCalls": 0
+    },
+    {
+      "user": "Undo the city change.",
+      "expect": "Reapply the previous filter and restore the earlier supported set. One thread, same profile, same snapshot.",
+      "additionalMcpCalls": 0,
+      "additionalForegroundModelCalls": 0
+    }
+  ],
+  "adversarialChecks": [
+    "A valid fact ID referring to Python must not support a claim of eight years of Kubernetes.",
+    "A duplicated portal ID from both searches produces one job with both sources. Distinct IDs at the same employer survive.",
+    "If one provider response is unavailable, label partial results. If both are unavailable, never fall back to this file."
+  ]
+}

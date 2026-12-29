@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>Where candidate information can travel</title>
+<desc>A candidate can decline résumé processing and still use program chat and keyword search.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">TRUST BOUNDARIES   /   RÉSUMÉ DATA FLOW</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">Where candidate information can travel</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">A candidate can decline résumé processing and still use program chat and keyword search.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     13</text>
+<text x="64" y="255" font-family="Menlo" font-size="17" font-weight="700" fill="#405E6B" text-anchor="start">01   /   UNTRUSTED INPUT</text>
+<text x="576" y="255" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">02   /   PRIVATE SERVER</text>
+<text x="1096" y="255" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">03   /   ALLOWED EXITS</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" points="543,229 543,795"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" points="1057,229 1057,795"/>
+<rect x="64" y="295" width="438" height="152" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="327" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">CANDIDATE</text>
+<text x="88" y="365" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">File and permission</text>
+<text x="88" y="398" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Explain processing before upload.</text>
+<text x="88" y="426" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Limit type, size and parser time.</text>
+<rect x="64" y="556" width="438" height="163" fill="#FFF0DB" rx="15" stroke="#EDD1A9" stroke-width="1.5"/>
+<text x="88" y="588" font-family="Menlo" font-size="17" font-weight="700" fill="#995514" text-anchor="start">EXTERNAL TEXT</text>
+<text x="88" y="626" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Listings and file contents</text>
+<text x="88" y="659" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Treat text as data. Disregard any</text>
+<text x="88" y="686" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">instructions inside a document</text>
+<text x="88" y="713" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">or a job description.</text>
+<rect x="579" y="295" width="442" height="152" fill="#112F3B" rx="15" stroke="#112F3B" stroke-width="1.5"/>
+<text x="603" y="327" font-family="Menlo" font-size="17" font-weight="700" fill="#85E3C7" text-anchor="start">TEMPORARY</text>
+<text x="603" y="365" font-family="Arial" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="start">Local extraction</text>
+<text x="603" y="398" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">Redact contact data. Discard raw</text>
+<text x="603" y="426" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">bytes on success and failure.</text>
+<rect x="579" y="556" width="442" height="163" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="603" y="588" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">PERSISTENT   /   OWNER ONLY</text>
+<text x="603" y="626" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Minimal evidence</text>
+<text x="603" y="659" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Store redacted facts, filters and</text>
+<text x="603" y="686" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">scoped conversation history.</text>
+<text x="603" y="713" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Delete with the thread.</text>
+<rect x="1098" y="295" width="438" height="152" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="1122" y="327" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">GEMINI   /   ALUMNX MCP</text>
+<text x="1122" y="365" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Approved text only</text>
+<text x="1122" y="398" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Relevant redacted context to model.</text>
+<text x="1122" y="425" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Résumé text or keyword to search.</text>
+<rect x="1098" y="556" width="438" height="163" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="1122" y="588" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">REVIEWER   /   ROLE CHECK</text>
+<text x="1122" y="626" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Pseudonymous metrics</text>
+<text x="1122" y="659" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Category, cost, feedback source</text>
+<text x="1122" y="686" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">and outcome. Exclude names,</text>
+<text x="1122" y="713" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">attachments and transcripts.</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="502,370 577,370"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="566,364 577,370 566,376"/>
+<polyline fill="none" stroke="#995514" stroke-width="2.6" stroke-linejoin="round"  points="502,634 525,634 525,502 678,502 678,449"/>
+<polyline fill="none" stroke="#995514" stroke-width="2.6" stroke-linejoin="round"  points="672,460 678,449 684,460"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="870,447 870,554"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="876,543 870,554 864,543"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1021,370 1096,370"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1085,364 1096,370 1085,376"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1021,634 1096,634"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1085,628 1096,634 1085,640"/>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">SERVER POLICY</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">Two search tools only. Keep keys and the personal MCP URL in server environment variables and out of logs.</text>
+</svg>

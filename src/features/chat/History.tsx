@@ -1,3 +1,4 @@
+import { JobResults } from "@/features/job-card/JobResults"
 import { Citation } from "@/features/chat/Citation"
 import { Usage } from "@/features/usage/Usage"
 import dayjs from "dayjs"
@@ -33,6 +34,7 @@ export const History = ({ turns }: { turns: Turn[] }) => (
               Career Copilot
             </p>
             <p>{turn.reply || outcomes[turn.status]}</p>
+            {turn.jobs && <JobResults jobs={turn.jobs} />}
             {turn.examined && (
               <p className="mt-2 text-xs text-stone-600">
                 Checked {turn.examined.reviewed} revision ·{" "}

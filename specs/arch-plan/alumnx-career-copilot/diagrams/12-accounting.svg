@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>Every estimated dollar traces back to an attempt</title>
+<desc>Illustrative arithmetic only. Fictional rates of $1 per million input tokens and $4 per million output tokens.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">OBSERVABILITY   /   COST RECONCILIATION</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">Every estimated dollar traces back to an attempt</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">Illustrative arithmetic only. Fictional rates of $1 per million input tokens and $4 per million output tokens.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     12</text>
+<rect x="64" y="229" width="450" height="145" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="261" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">01   /   GEMINI GATEWAY</text>
+<text x="88" y="299" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Record each attempt</text>
+<text x="88" y="332" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Stage, model, token categories,</text>
+<text x="88" y="360" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">price version, currency and status.</text>
+<rect x="575" y="229" width="450" height="145" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="599" y="261" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">02   /   TURN</text>
+<text x="599" y="299" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Group by request</text>
+<text x="599" y="332" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Include measured retries and</text>
+<text x="599" y="360" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">sentiment calls for this reply.</text>
+<rect x="1086" y="229" width="450" height="145" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="1110" y="261" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">03   /   CONVERSATION</text>
+<text x="1110" y="299" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Sum across turns</text>
+<text x="1110" y="332" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Aggregate the same records for</text>
+<text x="1110" y="360" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">chat details and the dashboard.</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="514,302 573,302"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="562,296 573,302 562,308"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="1025,302 1084,302"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="1073,296 1084,302 1073,308"/>
+<rect x="64" y="426" width="1472" height="60" fill="#112F3B" rx="11" stroke="none" stroke-width="1.5"/>
+<text x="94" y="463" font-family="Menlo" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start">QUERY 07   /   STAGE</text>
+<text x="490" y="463" font-family="Menlo" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start">INPUT</text>
+<text x="727" y="463" font-family="Menlo" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start">OUTPUT</text>
+<text x="966" y="463" font-family="Menlo" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start">EST. USD</text>
+<text x="1200" y="463" font-family="Menlo" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start">STATUS</text>
+<rect x="64" y="486" width="1472" height="74" fill="#FFFFFF" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="94" y="531" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">Intent</text>
+<text x="490" y="531" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">200</text>
+<text x="727" y="531" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">20</text>
+<text x="966" y="531" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">$0.00028</text>
+<text x="1200" y="531" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">Measured</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,560 1536,560"/>
+<rect x="64" y="561" width="1472" height="74" fill="#FFFFFF" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="94" y="606" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">Cited answer</text>
+<text x="490" y="606" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">900</text>
+<text x="727" y="606" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">180</text>
+<text x="966" y="606" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">$0.00162</text>
+<text x="1200" y="606" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">Measured</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,635 1536,635"/>
+<rect x="64" y="636" width="1472" height="74" fill="#FFFFFF" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="94" y="681" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">AI sentiment</text>
+<text x="490" y="681" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">300</text>
+<text x="727" y="681" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">10</text>
+<text x="966" y="681" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">$0.00034</text>
+<text x="1200" y="681" font-family="Arial" font-size="23" font-weight="400" fill="#112F3B" text-anchor="start">Measured</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,710 1536,710"/>
+<rect x="64" y="711" width="1472" height="74" fill="#E0F4EB" rx="0" stroke="none" stroke-width="1.5"/>
+<text x="94" y="756" font-family="Arial" font-size="23" font-weight="700" fill="#006F62" text-anchor="start">Query total</text>
+<text x="490" y="756" font-family="Arial" font-size="23" font-weight="700" fill="#006F62" text-anchor="start">1,400</text>
+<text x="727" y="756" font-family="Arial" font-size="23" font-weight="700" fill="#006F62" text-anchor="start">210</text>
+<text x="966" y="756" font-family="Arial" font-size="23" font-weight="700" fill="#006F62" text-anchor="start">$0.00224</text>
+<text x="1200" y="756" font-family="Arial" font-size="23" font-weight="700" fill="#006F62" text-anchor="start">Complete estimate</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,785 1536,785"/>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">MISSING USAGE</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">An unreported attempt makes the estimate partial. Keep known amounts and show the unknown count.</text>
+</svg>

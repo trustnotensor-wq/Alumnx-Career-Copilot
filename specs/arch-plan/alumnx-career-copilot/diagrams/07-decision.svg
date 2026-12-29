@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>When is a job worth showing?</title>
+<desc>An explicit conflict takes priority over skill overlap. Missing information stays visible as uncertainty.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">ACTIVITY   /   MATCH POLICY</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">When is a job worth showing?</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">An explicit conflict takes priority over skill overlap. Missing information stays visible as uncertainty.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     07</text>
+<rect x="64" y="230" width="436" height="145" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="262" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">A   /   PORTAL EVIDENCE</text>
+<text x="88" y="300" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Normalize and merge</text>
+<text x="88" y="333" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Use the portal ID or exact URL.</text>
+<text x="88" y="361" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Keep each field’s provenance.</text>
+<rect x="582" y="230" width="436" height="145" fill="#112F3B" rx="15" stroke="#112F3B" stroke-width="1.5"/>
+<text x="606" y="262" font-family="Menlo" font-size="17" font-weight="700" fill="#85E3C7" text-anchor="start">B   /   ELIGIBILITY</text>
+<text x="606" y="300" font-family="Arial" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="start">Check hard conditions</text>
+<text x="606" y="333" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">Compare location, experience,</text>
+<text x="606" y="361" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">work mode and stated eligibility.</text>
+<rect x="1100" y="230" width="436" height="145" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="1124" y="262" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">C   /   RANKING</text>
+<text x="1124" y="300" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Order supported fits</text>
+<text x="1124" y="333" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Prefer the target role, then skill</text>
+<text x="1124" y="361" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">coverage and explicit preferences.</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="500,301 580,301"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="569,295 580,301 569,307"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1018,301 1098,301"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1087,295 1098,301 1087,307"/>
+<text x="1038" y="286" font-family="Menlo" font-size="15" font-weight="700" fill="#006F62" text-anchor="start">PASS</text>
+<polyline fill="none" stroke="#995514" stroke-width="2.6" stroke-linejoin="round"  points="728,375 728,420 282,420 282,472"/>
+<polyline fill="none" stroke="#995514" stroke-width="2.6" stroke-linejoin="round"  points="288,461 282,472 276,461"/>
+<text x="377" y="410" font-family="Menlo" font-size="17" font-weight="700" fill="#995514" text-anchor="start">KNOWN CONFLICT</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="850,375 850,472"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="856,461 850,472 844,461"/>
+<text x="864" y="439" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">UNKNOWN</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1318,375 1318,472"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1324,461 1318,472 1312,461"/>
+<rect x="64" y="474" width="436" height="181" fill="#FFF0DB" rx="15" stroke="#EDD1A9" stroke-width="1.5"/>
+<text x="88" y="506" font-family="Menlo" font-size="17" font-weight="700" fill="#995514" text-anchor="start">EXCLUDE   /   GIVE A REASON</text>
+<text x="88" y="544" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Contradicted</text>
+<text x="88" y="577" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">A 5–8 year role conflicts with</text>
+<text x="88" y="605" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">two years of experience, even</text>
+<text x="88" y="633" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">when several skills match.</text>
+<rect x="582" y="474" width="436" height="181" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="606" y="506" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">SEPARATE   /   ASK OR CHECK</text>
+<text x="606" y="544" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Needs confirmation</text>
+<text x="606" y="577" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">“India” alone cannot demonstrate</text>
+<text x="606" y="605" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Bengaluru eligibility. Keyword</text>
+<text x="606" y="633" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">hits may lack required details.</text>
+<rect x="1100" y="474" width="436" height="181" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="1124" y="506" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">SHOW   /   LINK TO SOURCE</text>
+<text x="1124" y="544" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Supported fit</text>
+<text x="1124" y="577" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Show evidence for the fit and</text>
+<text x="1124" y="605" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">list skills absent from the résumé.</text>
+<text x="1124" y="633" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Preserve the original job link.</text>
+<rect x="64" y="695" width="1472" height="94" fill="#FFFFFF" rx="12" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="90" y="751" font-family="Menlo" font-size="17" font-weight="700" fill="#405E6B" text-anchor="start">NO SUPPORTED FITS</text>
+<text x="382" y="751" font-family="Arial" font-size="23" font-weight="700" fill="#112F3B" text-anchor="start">Name the limiting filter and ask whether to relax it. Never silently expand the search.</text>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">EVIDENCE RULE</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">A skill absent from the résumé is unverified. The candidate may still have it. Avoid invented fit percentages.</text>
+</svg>

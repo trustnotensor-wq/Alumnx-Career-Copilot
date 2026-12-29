@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>One deployable app, one persistent store</title>
+<desc>The browser displays answers. The TypeScript server owns every external call, access check and database operation.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">C4   /   HIGH-LEVEL ARCHITECTURE</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">One deployable app, one persistent store</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">The browser displays answers. The TypeScript server owns every external call, access check and database operation.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     03</text>
+<rect x="64" y="234" width="380" height="182" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="266" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">BROWSER   /   REACT</text>
+<text x="88" y="304" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Chat and dashboard</text>
+<text x="88" y="337" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Message history, file picker,</text>
+<text x="88" y="365" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">job cards, feedback and</text>
+<text x="88" y="393" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">role-restricted analytics.</text>
+<rect x="64" y="596" width="380" height="182" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="88" y="628" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">DATA   /   POSTGRESQL</text>
+<text x="88" y="666" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Durable records</text>
+<text x="88" y="699" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Sessions, threads, evidence,</text>
+<text x="88" y="727" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">KB sections, usage, votes</text>
+<text x="88" y="755" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">and sentiment estimates.</text>
+<rect x="562" y="234" width="476" height="544" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="589" y="269" font-family="Menlo" font-size="17" font-weight="700" fill="#96E6CB" text-anchor="start">NEXT.JS   /   SERVER</text>
+<rect x="588" y="299" width="424" height="113" fill="#FFFFFF" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="610" y="344" font-family="Arial" font-size="26" font-weight="700" fill="#112F3B" text-anchor="start">App Router endpoints</text>
+<text x="610" y="379" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Session, ownership and request ID</text>
+<polyline fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"  points="800,412 800,451"/>
+<polyline fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"  points="806,440 800,451 794,440"/>
+<rect x="588" y="454" width="424" height="113" fill="#FFFFFF" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="610" y="499" font-family="Arial" font-size="26" font-weight="700" fill="#112F3B" text-anchor="start">Agent and tools</text>
+<text x="610" y="534" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">KB lookup, profile and job matching</text>
+<polyline fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"  points="800,567 800,606"/>
+<polyline fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"  points="806,595 800,606 794,595"/>
+<rect x="588" y="609" width="424" height="113" fill="#FFFFFF" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="610" y="654" font-family="Arial" font-size="26" font-weight="700" fill="#112F3B" text-anchor="start">Database access</text>
+<text x="610" y="689" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Atomic replies and scoped reads</text>
+<rect x="1156" y="234" width="380" height="170" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="1180" y="266" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">MODEL   /   HTTPS</text>
+<text x="1180" y="304" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Gemini</text>
+<text x="1180" y="337" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Redacted context in.</text>
+<text x="1180" y="365" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Structured result and</text>
+<text x="1180" y="393" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">usage metadata out.</text>
+<rect x="1156" y="428" width="380" height="170" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="1180" y="460" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">JOBS   /   HTTPS</text>
+<text x="1180" y="498" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Alumnx MCP</text>
+<text x="1180" y="531" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Sanitized profile or short</text>
+<text x="1180" y="559" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">keyword in. Search results</text>
+<text x="1180" y="587" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">and portal URLs out.</text>
+<rect x="1156" y="622" width="380" height="156" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="1180" y="654" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">CONTENT   /   IMPORT</text>
+<text x="1180" y="692" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Official document</text>
+<text x="1180" y="725" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Reviewed snapshot in.</text>
+<text x="1180" y="753" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Index by heading and version.</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="444,324 586,324"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="575,318 586,324 575,330"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="588,390 446,390"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="457,396 446,390 457,384"/>
+<text x="480" y="362" font-family="Menlo" font-size="15" font-weight="700" fill="#405E6B" text-anchor="start">HTTPS</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="588,652 446,652"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="457,658 446,652 457,646"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="444,696 586,696"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="575,690 586,696 575,702"/>
+<text x="485" y="681" font-family="Menlo" font-size="15" font-weight="700" fill="#3559AD" text-anchor="start">SQL</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1012,478 1073,478 1073,295 1154,295"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1143,289 1154,295 1143,301"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1156,350 1106,350 1106,499 1014,499"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1025,505 1014,499 1025,493"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1012,525 1154,525"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1143,519 1154,525 1143,531"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1156,554 1014,554"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1025,560 1014,554 1025,548"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="1156,690 1014,690"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="1025,696 1014,690 1025,684"/>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">TRADE-OFF</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">A single database keeps history, search and reporting consistent. A small KB can use section search.</text>
+</svg>

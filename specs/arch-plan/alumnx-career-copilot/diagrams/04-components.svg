@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>What happens inside a turn</title>
+<desc>The agent selects a task. Each tool returns typed evidence or a named failure that the response checker can interpret.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">C4   /   LOW-LEVEL COMPONENTS</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">What happens inside a turn</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">The agent selects a task. Each tool returns typed evidence or a named failure that the response checker can interpret.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     04</text>
+<rect x="64" y="238" width="370" height="158" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="270" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">INPUT   /   REQUEST</text>
+<text x="88" y="308" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Session guard</text>
+<text x="88" y="341" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Resolve owner, reserve turn</text>
+<text x="88" y="369" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">and load thread version.</text>
+<rect x="64" y="480" width="370" height="170" fill="#112F3B" rx="15" stroke="#112F3B" stroke-width="1.5"/>
+<text x="88" y="512" font-family="Menlo" font-size="17" font-weight="700" fill="#85E3C7" text-anchor="start">CONTROL   /   AGENT</text>
+<text x="88" y="550" font-family="Arial" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="start">Turn coordinator</text>
+<text x="88" y="583" font-family="Arial" font-size="20" font-weight="400" fill="#E4F3F7" text-anchor="start">Resolve intent and constraints.</text>
+<text x="88" y="610" font-family="Arial" font-size="20" font-weight="400" fill="#E4F3F7" text-anchor="start">Select one or more tools.</text>
+<text x="88" y="637" font-family="Arial" font-size="20" font-weight="400" fill="#E4F3F7" text-anchor="start">Keep the prior job in scope.</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="249,396 249,478"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="255,467 249,478 243,467"/>
+<rect x="554" y="228" width="468" height="88" fill="#FFFFFF" rx="10" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="554" y="228" width="7" height="88" fill="#006F62" rx="3" stroke="none" stroke-width="1.5"/>
+<text x="578" y="260" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="start">Knowledge search</text>
+<text x="578" y="291" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Section IDs, excerpts and revision</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="493,272 552,272"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="541,266 552,272 541,278"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.5" stroke-linejoin="round"  points="1022,272 1081,272"/>
+<rect x="554" y="339" width="468" height="88" fill="#FFFFFF" rx="10" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="554" y="339" width="7" height="88" fill="#006F62" rx="3" stroke="none" stroke-width="1.5"/>
+<text x="578" y="371" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="start">Résumé reader</text>
+<text x="578" y="402" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Redacted facts and evidence spans</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="493,383 552,383"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="541,377 552,383 541,389"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.5" stroke-linejoin="round"  points="1022,383 1081,383"/>
+<rect x="554" y="450" width="468" height="88" fill="#FFFFFF" rx="10" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="554" y="450" width="7" height="88" fill="#006F62" rx="3" stroke="none" stroke-width="1.5"/>
+<text x="578" y="482" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="start">Jobs gateway</text>
+<text x="578" y="513" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Portal IDs, links and search status</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="493,494 552,494"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="541,488 552,494 541,500"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.5" stroke-linejoin="round"  points="1022,494 1081,494"/>
+<rect x="554" y="561" width="468" height="88" fill="#FFFFFF" rx="10" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="554" y="561" width="7" height="88" fill="#006F62" rx="3" stroke="none" stroke-width="1.5"/>
+<text x="578" y="593" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="start">Fit evaluator</text>
+<text x="578" y="624" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Matches, unknowns and conflicts</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="493,605 552,605"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="541,599 552,605 541,611"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.5" stroke-linejoin="round"  points="1022,605 1081,605"/>
+<rect x="554" y="672" width="468" height="88" fill="#FFFFFF" rx="10" stroke="#B8CBD0" stroke-width="1.5"/>
+<rect x="554" y="672" width="7" height="88" fill="#006F62" rx="3" stroke="none" stroke-width="1.5"/>
+<text x="578" y="704" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="start">Skill lookup</text>
+<text x="578" y="735" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Selected job gap and KB evidence</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="493,716 552,716"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="541,710 552,716 541,722"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.5" stroke-linejoin="round"  points="1022,716 1081,716"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.5" stroke-linejoin="round"  points="493,272 493,716"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.5" stroke-linejoin="round"  points="434,565 493,565"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.5" stroke-linejoin="round"  points="1081,272 1081,716"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1081,312 1139,312"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1128,306 1139,312 1128,318"/>
+<rect x="1141" y="238" width="395" height="158" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="1165" y="270" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">OUTPUT   /   POLICY</text>
+<text x="1165" y="308" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Evidence checker</text>
+<text x="1165" y="341" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Check claims, source IDs and</text>
+<text x="1165" y="369" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">links. Omit unsupported details.</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1338,396 1338,478"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1344,467 1338,478 1332,467"/>
+<rect x="1141" y="480" width="395" height="170" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="1165" y="512" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">DURABILITY   /   SQL</text>
+<text x="1165" y="550" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Turn writer</text>
+<text x="1165" y="583" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Commit response and state.</text>
+<text x="1165" y="611" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Return an answer, clarification</text>
+<text x="1165" y="639" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">or recoverable error.</text>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">SHARED MODEL ACCESS</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">Routing, extraction, answers and sentiment use one Gemini gateway that records each attempt.</text>
+</svg>

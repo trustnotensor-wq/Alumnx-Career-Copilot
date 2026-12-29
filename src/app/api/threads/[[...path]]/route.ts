@@ -1,3 +1,6 @@
+import { developmentAdapter } from "@/server/agent"
+import { createCoordinator } from "@/server/threads/turns"
+import { createJobsClient } from "@/server/jobs/mcp"
 import { Pool } from "pg"
 import { createThreadsApi } from "@/server/threads/api"
 
@@ -7,5 +10,10 @@ const pool = (runtimeState.chatPool ??= new Pool({
   max: 8,
   connectionTimeoutMillis: 500,
 }))
-const handle = createThreadsApi(pool)
+const coordinate = createCoordinator(
+  developmentAdapter,
+  undefined,
+  createJobsClient(),
+)
+const handle = createThreadsApi(pool, coordinate)
 export { handle as GET, handle as POST, handle as DELETE }

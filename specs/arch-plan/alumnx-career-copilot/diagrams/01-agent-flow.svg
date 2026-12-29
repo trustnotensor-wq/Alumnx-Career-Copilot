@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>Alumnx Career Copilot</title>
+<desc>Designed for 200–300 daily users. One agent connects résumé evidence, live openings and relevant lessons.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">AGENT ARCHITECTURE    /    PROCESS FLOW</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">Alumnx Career Copilot</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">Designed for 200–300 daily users. One agent connects résumé evidence, live openings and relevant lessons.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     01</text>
+<rect x="64" y="229" width="408" height="143" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="261" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">01   /   WEB CHAT</text>
+<text x="88" y="299" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">WhatsApp-style chat</text>
+<text x="88" y="332" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Ask a question, attach a PDF or</text>
+<text x="88" y="359" font-family="Arial" font-size="20" font-weight="400" fill="#405E6B" text-anchor="start">Word résumé, or refine a search.</text>
+<rect x="554" y="229" width="492" height="143" fill="#112F3B" rx="15" stroke="#112F3B" stroke-width="1.5"/>
+<text x="578" y="261" font-family="Menlo" font-size="17" font-weight="700" fill="#85E3C7" text-anchor="start">02   /   NEXT.JS  +  GEMINI</text>
+<text x="578" y="299" font-family="Arial" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="start">One conversational agent</text>
+<text x="578" y="332" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">Restore context, check capacity</text>
+<text x="578" y="360" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">and select a permitted tool.</text>
+<rect x="1128" y="229" width="408" height="143" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="1152" y="261" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">MEMORY   /   POSTGRESQL</text>
+<text x="1152" y="299" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Private conversation</text>
+<text x="1152" y="332" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Pooled access to history, filters</text>
+<text x="1152" y="360" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">and private résumé evidence.</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="472,298 552,298"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="541,292 552,298 541,304"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="1046,282 1126,282"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="1115,276 1126,282 1115,288"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="1128,319 1048,319"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="1059,325 1048,319 1059,313"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="800,373 800,400 292,400"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="292,400 292,429"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="298,418 292,429 286,418"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="800,400 800,429"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="806,418 800,429 794,418"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="800,400 1308,400 1308,429"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1314,418 1308,429 1302,418"/>
+<rect x="64" y="431" width="456" height="184" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="88" y="463" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">03A   /   PROGRAM QUESTIONS</text>
+<text x="88" y="501" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Official Knowledge Base</text>
+<text x="88" y="534" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Search cached, versioned sections.</text>
+<text x="88" y="562" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Cite its exact heading or say</text>
+<text x="88" y="590" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">what the source cannot answer.</text>
+<rect x="572" y="431" width="456" height="184" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="596" y="463" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">03B   /   JOB DISCOVERY</text>
+<text x="596" y="501" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Alumnx Jobs via MCP</text>
+<text x="596" y="534" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Read skills, experience and qualifications.</text>
+<text x="596" y="562" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Search by redacted résumé and role.</text>
+<text x="596" y="590" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Merge, check constraints and rank.</text>
+<rect x="1080" y="431" width="456" height="184" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="1104" y="463" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">03C   /   FOLLOW-UP</text>
+<text x="1104" y="501" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">From job to curriculum</text>
+<text x="1104" y="534" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Compare the job with the profile.</text>
+<text x="1104" y="561" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Check the KB for a skill gap.</text>
+<text x="1104" y="588" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Recommend only documented lessons.</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="292,616 292,648 1308,648 1308,616"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="800,616 800,648"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="469,648 469,678"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="475,667 469,678 463,667"/>
+<rect x="64" y="680" width="810" height="147" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="712" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">04   /   CHECK EVIDENCE AND REPLY IN CHAT</text>
+<text x="88" y="750" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Explain the answer and its limits</text>
+<text x="88" y="783" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Return cited facts or job cards with the original portal links.</text>
+<text x="88" y="811" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Save the turn, invite feedback and keep the thread open.</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="874,755 952,755"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="941,749 952,755 941,761"/>
+<rect x="954" y="680" width="582" height="147" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="978" y="712" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">05   /   REVIEWER DASHBOARD</text>
+<text x="978" y="750" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Measure quality and cost</text>
+<text x="978" y="783" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Human ratings and deferred AI sentiment by topic.</text>
+<text x="978" y="810" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Stage, query and thread tokens with estimated cost.</text>
+<rect x="64" y="855" width="1472" height="65" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="86" y="894" font-family="Menlo" font-size="17" font-weight="700" fill="#83E5C7" text-anchor="start">SEARCH ONLY</text>
+<text x="266" y="894" font-family="Menlo" font-size="19" font-weight="400" fill="#FFFFFF" text-anchor="start">search_jobs_by_resume   +   search_jobs_by_keyword</text>
+<text x="1506" y="894" font-family="Arial" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="end">Keys stay on the server. Raw files are discarded.</text>
+</svg>

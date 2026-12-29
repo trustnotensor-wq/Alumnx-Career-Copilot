@@ -1,13 +1,20 @@
+import type { SearchResult } from "@/server/jobs/search"
 import type { KnowledgeAnswer } from "@/server/knowledge"
 export { developmentAdapter } from "@/server/agent/development"
 import { z } from "zod"
 
-type Turn = { text: string; recent: string[]; cards?: string[] }
+type Turn = {
+  text: string
+  recent: string[]
+  cards?: string[]
+  awaitingRole?: boolean
+}
 type Invoke = (
   stage: "intake" | "answering",
   context: string,
 ) => Promise<unknown>
-type Result = { reply: string; cards?: string[] } & Partial<KnowledgeAnswer>
+type Result = { reply: string; cards?: string[] } & Partial<KnowledgeAnswer> &
+  Partial<Pick<SearchResult, "jobSearch" | "jobs">>
 export type Tools = {
   program: (question: string) => Promise<Result>
   explain: (card: string) => Promise<Result>
@@ -83,7 +90,13 @@ const direct = (text: string, hasShortlist: boolean) => {
     )
   )
     return "explain"
-  if (searching) return "search"
+  if (
+    searching ||
+    /^(?:[\w.+#-]+ ){0,4}(?:developer|engineer|analyst|designer|manager|scientist|architect|intern)s?[.!]?$/i.test(
+      text.trim(),
+    )
+  )
+    return "search"
   if (filter) return "refine"
   if (jobs) return "search"
   if (
@@ -112,13 +125,15 @@ const intake = async ({ text, recent, cards }: Turn, invoke: Invoke) => {
 }
 
 export const routeTurn = async (
-  { text, recent, cards = [] }: Turn,
+  { text, recent, cards = [], awaitingRole }: Turn,
   invoke: Invoke,
   tools = developmentTools,
 ) => {
   const intent =
     direct(text, cards.length > 0) ??
-    (await intake({ text, recent, cards }, invoke))
+    (awaitingRole && /^[\w.+#-]+(?: [\w.+#-]+){0,3}$/.test(text.trim())
+      ? "search"
+      : await intake({ text, recent, cards }, invoke))
   if (intent === "clarify")
     return clarify(
       "Are you asking about an Alumnx program or looking for jobs?",

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>Two searches, one shortlist</title>
+<desc>Only a candidate-approved, redacted résumé leaves the server. A keyword search can find additional openings.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">SEQUENCE   /   JOB MATCHING</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">Two searches, one shortlist</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">Only a candidate-approved, redacted résumé leaves the server. A keyword search can find additional openings.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     06</text>
+<rect x="65" y="229" width="254" height="58" fill="#E0F4EB" rx="11" stroke="none" stroke-width="1.5"/>
+<text x="192" y="266" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="middle">Candidate</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" points="192,287 192,803"/>
+<rect x="369" y="229" width="254" height="58" fill="#112F3B" rx="11" stroke="none" stroke-width="1.5"/>
+<text x="496" y="266" font-family="Arial" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">Agent</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" points="496,287 496,803"/>
+<rect x="673" y="229" width="254" height="58" fill="#E0F4EB" rx="11" stroke="none" stroke-width="1.5"/>
+<text x="800" y="266" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="middle">Gemini</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" points="800,287 800,803"/>
+<rect x="977" y="229" width="254" height="58" fill="#E0F4EB" rx="11" stroke="none" stroke-width="1.5"/>
+<text x="1104" y="266" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="middle">Alumnx MCP</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" points="1104,287 1104,803"/>
+<rect x="1281" y="229" width="254" height="58" fill="#E0F4EB" rx="11" stroke="none" stroke-width="1.5"/>
+<text x="1408" y="266" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="middle">PostgreSQL</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" points="1408,287 1408,803"/>
+<text x="75" y="341" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">01</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="192,343 496,343"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="485,337 496,343 485,349"/>
+<rect x="240" y="310" width="208" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="344" y="333" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">Upload PDF or Word</text>
+<text x="75" y="391" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">02</text>
+<rect x="126" y="360" width="1350" height="48" fill="#FFF0DB" rx="7" stroke="none" stroke-width="1.5"/>
+<text x="800" y="391" font-family="Arial" font-size="21" font-weight="700" fill="#995514" text-anchor="middle">Check consent, type and size. Extract locally, remove contact details and discard the file.</text>
+<text x="75" y="441" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">03</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="496,443 800,443"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="789,437 800,443 789,449"/>
+<rect x="516.5" y="410" width="263" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="648" y="433" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">Extract supported facts</text>
+<text x="75" y="491" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">04</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" points="800,493 496,493"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="507,499 496,493 507,487"/>
+<rect x="522" y="460" width="252" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="648" y="483" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">Skills, years, qualifications</text>
+<text x="75" y="541" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">05</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="496,543 1104,543"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1093,537 1104,543 1093,549"/>
+<rect x="580.5" y="510" width="439" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="800" y="533" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">search_jobs_by_resume  ·  approved text</text>
+<text x="75" y="591" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">06</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="496,593 1104,593"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1093,587 1104,593 1093,599"/>
+<rect x="586" y="560" width="428" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="800" y="583" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">search_jobs_by_keyword  ·  target role</text>
+<text x="75" y="641" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">07</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" points="1104,643 496,643"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="507,649 496,643 507,637"/>
+<rect x="586" y="610" width="428" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="800" y="633" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">Two result sets or individual failures</text>
+<text x="75" y="691" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">08</text>
+<rect x="126" y="660" width="1350" height="48" fill="#FFF0DB" rx="7" stroke="none" stroke-width="1.5"/>
+<text x="800" y="691" font-family="Arial" font-size="21" font-weight="700" fill="#995514" text-anchor="middle">Validate portal URLs, merge duplicates, check hard constraints and rank only on supported evidence.</text>
+<text x="75" y="741" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">09</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="496,743 1408,743"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1397,737 1408,743 1397,749"/>
+<rect x="589.5" y="710" width="725" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="952" y="733" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">Save profile facts, filters, source IDs, cards and reply together</text>
+<text x="75" y="791" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">10</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" points="496,793 192,793"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="203,799 192,793 203,787"/>
+<rect x="229" y="760" width="230" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="344" y="783" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">Fits, gaps and links</text>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">DEGRADED SEARCH</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">One search failed? Label partial coverage. Both failed? Offer retry. Never invent an opening.</text>
+</svg>

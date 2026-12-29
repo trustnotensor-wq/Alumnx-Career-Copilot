@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>An answer needs a source</title>
+<desc>The selected job stays in context. Alumnx program claims must come from the official Knowledge Base (KB).</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">SEQUENCE   /   KNOWLEDGE</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">An answer needs a source</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">The selected job stays in context. Alumnx program claims must come from the official Knowledge Base (KB).</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     05</text>
+<rect x="65" y="229" width="254" height="58" fill="#E0F4EB" rx="11" stroke="none" stroke-width="1.5"/>
+<text x="192" y="266" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="middle">Candidate</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" points="192,287 192,803"/>
+<rect x="470.33333333333326" y="229" width="254" height="58" fill="#112F3B" rx="11" stroke="none" stroke-width="1.5"/>
+<text x="597.3333333333333" y="266" font-family="Arial" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">Agent</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" points="597.3333333333333,287 597.3333333333333,803"/>
+<rect x="875.6666666666666" y="229" width="254" height="58" fill="#E0F4EB" rx="11" stroke="none" stroke-width="1.5"/>
+<text x="1002.6666666666666" y="266" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="middle">PostgreSQL</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" points="1002.6666666666666,287 1002.6666666666666,803"/>
+<rect x="1281" y="229" width="254" height="58" fill="#E0F4EB" rx="11" stroke="none" stroke-width="1.5"/>
+<text x="1408" y="266" font-family="Arial" font-size="22" font-weight="700" fill="#112F3B" text-anchor="middle">Gemini</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" points="1408,287 1408,803"/>
+<text x="75" y="341" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">01</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="192,343 597.3333333333333,343"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="586.3333333333333,337 597.3333333333333,343 586.3333333333333,349"/>
+<rect x="224.66666666666663" y="310" width="340" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="394.66666666666663" y="333" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">“Where can I learn LangGraph?”</text>
+<text x="75" y="391" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">02</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="597.3333333333333,393 1002.6666666666666,393"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="991.6666666666666,387 1002.6666666666666,393 991.6666666666666,399"/>
+<rect x="641" y="360" width="318" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="800" y="383" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">Read thread and selected job</text>
+<text x="75" y="441" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">03</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" points="1002.6666666666666,443 597.3333333333333,443"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="608.3333333333333,449 597.3333333333333,443 608.3333333333333,437"/>
+<rect x="608" y="410" width="384" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="800" y="433" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">LangGraph gap · current KB version</text>
+<text x="75" y="491" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">04</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="597.3333333333333,493 1002.6666666666666,493"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="991.6666666666666,487 1002.6666666666666,493 991.6666666666666,499"/>
+<rect x="624.5" y="460" width="351" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="800" y="483" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">Search headings and lesson text</text>
+<text x="75" y="541" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">05</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" points="1002.6666666666666,543 597.3333333333333,543"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="608.3333333333333,549 597.3333333333333,543 608.3333333333333,537"/>
+<rect x="608" y="510" width="384" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="800" y="533" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">§3.1 · Week 2 · Building AI Agents</text>
+<text x="75" y="591" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">06</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="597.3333333333333,593 1408,593"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1397,587 1408,593 1397,599"/>
+<rect x="623.6666666666666" y="560" width="758" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="1002.6666666666666" y="583" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">Ask for a concise answer with a section ID using only retrieved text</text>
+<text x="75" y="641" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">07</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" points="1408,643 597.3333333333333,643"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="608.3333333333333,649 597.3333333333333,643 608.3333333333333,637"/>
+<rect x="761.1666666666666" y="610" width="483" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="1002.6666666666666" y="633" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">Answer, cited ID and usage for this attempt</text>
+<text x="75" y="691" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">08</text>
+<rect x="126" y="660" width="1350" height="48" fill="#FFF0DB" rx="7" stroke="none" stroke-width="1.5"/>
+<text x="800" y="691" font-family="Arial" font-size="21" font-weight="700" fill="#995514" text-anchor="middle">Verify the cited section supports the claim. If evidence is missing, say so and skip unsupported advice.</text>
+<text x="75" y="741" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">09</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="597.3333333333333,743 1002.6666666666666,743"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="991.6666666666666,737 1002.6666666666666,743 991.6666666666666,749"/>
+<rect x="602.5" y="710" width="395" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="800" y="733" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">Save text, citations and turn state</text>
+<text x="75" y="791" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">10</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" points="597.3333333333333,793 192,793"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="203,799 192,793 203,787"/>
+<rect x="191.66666666666663" y="760" width="406" height="29" fill="#F8FAF8" rx="1" stroke="none" stroke-width="1.5"/>
+<text x="394.66666666666663" y="783" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="middle">“AI FDE Accelerator, Week 2.” + cite</text>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">FOLLOW-UP</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">“And MCP?” reuses the program context and retrieves Week 6 separately. Each claim needs its own source.</text>
+</svg>

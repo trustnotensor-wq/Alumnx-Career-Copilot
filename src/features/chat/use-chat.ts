@@ -1,3 +1,4 @@
+import type { Listing } from "@/server/jobs/search"
 import type { Citation, KnowledgeAnswer } from "@/server/knowledge"
 import type { Attempt } from "@/server/model"
 import {
@@ -18,6 +19,7 @@ export type Turn = {
   reply: string | null
   intent?: string
   citations?: Citation[]
+  jobs?: Listing[]
   examined?: KnowledgeAnswer["examined"]
   attempts?: Attempt[]
   createdAt: string

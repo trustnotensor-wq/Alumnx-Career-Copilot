@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<title>Reopening a chat must not replay a search</title>
+<desc>A conversation advances one turn at a time. Session recovery reads the last committed state and its evidence.</desc>
+<rect x="0" y="0" width="1600" height="1000" fill="#F8FAF8" rx="0" stroke="none" stroke-width="1.5"/>
+<rect x="64" y="48" width="17" height="17" fill="#006F62" rx="4" stroke="none" stroke-width="1.5"/>
+<text x="96" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#006F62" text-anchor="start">ALUMNX   /   AI FDE TALENT HUNT</text>
+<text x="1536" y="62" font-family="Menlo" font-size="18" font-weight="700" fill="#405E6B" text-anchor="end">STATE MACHINE   /   TURN LIFECYCLE</text>
+<text x="62" y="129" font-family="Arial" font-size="51" font-weight="700" fill="#112F3B" text-anchor="start">Reopening a chat must not replay a search</text>
+<text x="65" y="171" font-family="Arial" font-size="24" font-weight="400" fill="#405E6B" text-anchor="start">A conversation advances one turn at a time. Session recovery reads the last committed state and its evidence.</text>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,199 1536,199"/>
+<polyline fill="none" stroke="#B8CBD0" stroke-width="2" stroke-linejoin="round"  points="64,948 1536,948"/>
+<text x="64" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">ALUMNX CAREER COPILOT   /   SYSTEM DESIGN</text>
+<text x="1536" y="980" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="end">DESIGN PROPOSAL     /     10</text>
+<rect x="64" y="272" width="395" height="150" fill="#FFFFFF" rx="15" stroke="#B8CBD0" stroke-width="1.5"/>
+<text x="88" y="304" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">ENTRY</text>
+<text x="88" y="342" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Received</text>
+<text x="88" y="375" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">Authenticate and bind the</text>
+<text x="88" y="403" font-family="Arial" font-size="21" font-weight="400" fill="#405E6B" text-anchor="start">request ID to its owner.</text>
+<rect x="601" y="272" width="398" height="150" fill="#112F3B" rx="15" stroke="#112F3B" stroke-width="1.5"/>
+<text x="625" y="304" font-family="Menlo" font-size="17" font-weight="700" fill="#85E3C7" text-anchor="start">TRANSIENT</text>
+<text x="625" y="342" font-family="Arial" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="start">In progress</text>
+<text x="625" y="375" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">Reserve the thread version.</text>
+<text x="625" y="403" font-family="Arial" font-size="21" font-weight="400" fill="#E4F3F7" text-anchor="start">Record each external attempt.</text>
+<rect x="1141" y="272" width="395" height="150" fill="#E0F4EB" rx="15" stroke="#A4D6C6" stroke-width="1.5"/>
+<text x="1165" y="304" font-family="Menlo" font-size="17" font-weight="700" fill="#006F62" text-anchor="start">FINAL   /   ANSWER</text>
+<text x="1165" y="342" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Committed</text>
+<text x="1165" y="375" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Save reply and state together.</text>
+<text x="1165" y="403" font-family="Arial" font-size="21" font-weight="400" fill="#112F3B" text-anchor="start">Return the stored answer.</text>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="459,347 599,347"/>
+<polyline fill="none" stroke="#405E6B" stroke-width="2.6" stroke-linejoin="round"  points="588,341 599,347 588,353"/>
+<text x="487" y="330" font-family="Menlo" font-size="16" font-weight="700" fill="#405E6B" text-anchor="start">NEW ID</text>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="999,347 1139,347"/>
+<polyline fill="none" stroke="#006F62" stroke-width="2.6" stroke-linejoin="round"  points="1128,341 1139,347 1128,353"/>
+<text x="1037" y="330" font-family="Menlo" font-size="16" font-weight="700" fill="#006F62" text-anchor="start">VALID</text>
+<rect x="64" y="581" width="395" height="160" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="88" y="613" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">READ ONLY</text>
+<text x="88" y="651" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Replay or busy</text>
+<text x="88" y="684" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Same ID returns its status.</text>
+<text x="88" y="711" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Another active ID gets a</text>
+<text x="88" y="738" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">retryable busy response.</text>
+<rect x="601" y="581" width="398" height="160" fill="#FFF0DB" rx="15" stroke="#EDD1A9" stroke-width="1.5"/>
+<text x="625" y="613" font-family="Menlo" font-size="17" font-weight="700" fill="#995514" text-anchor="start">FINAL   /   ERROR</text>
+<text x="625" y="651" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Failed or expired</text>
+<text x="625" y="684" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Release the reservation. Keep</text>
+<text x="625" y="711" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">the previous state and any</text>
+<text x="625" y="738" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">recorded attempt costs.</text>
+<rect x="1141" y="581" width="395" height="160" fill="#E9EFFD" rx="15" stroke="#B7C9F0" stroke-width="1.5"/>
+<text x="1165" y="613" font-family="Menlo" font-size="17" font-weight="700" fill="#3559AD" text-anchor="start">FINAL   /   QUESTION</text>
+<text x="1165" y="651" font-family="Arial" font-size="27" font-weight="700" fill="#112F3B" text-anchor="start">Needs clarification</text>
+<text x="1165" y="684" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">Save a question and the</text>
+<text x="1165" y="711" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">pending intent. Continue on</text>
+<text x="1165" y="738" font-family="Arial" font-size="20" font-weight="400" fill="#112F3B" text-anchor="start">the next user turn.</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="261,422 261,579"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="267,568 261,579 255,568"/>
+<text x="277" y="508" font-family="Menlo" font-size="16" font-weight="700" fill="#3559AD" text-anchor="start">DUPLICATE OR BUSY</text>
+<polyline fill="none" stroke="#995514" stroke-width="2.6" stroke-linejoin="round"  points="800,422 800,579"/>
+<polyline fill="none" stroke="#995514" stroke-width="2.6" stroke-linejoin="round"  points="806,568 800,579 794,568"/>
+<text x="817" y="508" font-family="Menlo" font-size="16" font-weight="700" fill="#995514" text-anchor="start">ERROR OR TIMEOUT</text>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="950,422 950,457 1338,457 1338,579"/>
+<polyline fill="none" stroke="#3559AD" stroke-width="2.6" stroke-linejoin="round"  points="1344,568 1338,579 1332,568"/>
+<text x="1073" y="445" font-family="Menlo" font-size="16" font-weight="700" fill="#3559AD" text-anchor="start">MISSING INPUT</text>
+<rect x="64" y="832" width="1472" height="88" fill="#112F3B" rx="13" stroke="none" stroke-width="1.5"/>
+<text x="90" y="884" font-family="Menlo" font-size="18" font-weight="700" fill="#89E5C6" text-anchor="start">NEXT TURN</text>
+<text x="382" y="884" font-family="Arial" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start">A new request ID can refine the saved search. Expired work cannot overwrite a newer thread version.</text>
+</svg>

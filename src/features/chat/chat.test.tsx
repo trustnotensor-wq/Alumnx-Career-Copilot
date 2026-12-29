@@ -446,3 +446,88 @@ test("a missing lesson shows the date checked without a supporting source", asyn
   expect(view.getByRole("article").textContent).toContain("Checked 2026-12-29")
   expect(view.queryByRole("link")).toBeNull()
 })
+
+const listing = {
+  id: "4840f21c",
+  title: "Associate Engineer",
+  company: "Qualcomm",
+  experience: "0-2 yrs",
+  location: "Bengaluru, India | India",
+  mode: "hybrid",
+  skills: ["Python", "pytest", "LangGraph", "LangChain", "MCP"],
+  method: "search_jobs_by_keyword" as const,
+  url: "https://alumnx.com/jobs/4840f21c?source=chat&role=ai%20engineer#apply",
+  retrievedAt: "2026-12-29T09:15:00.000Z",
+}
+
+test("reopened job results preserve portal order, facts, retrieval date and original links", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const other = {
+    ...listing,
+    id: "c84766ba",
+    title: "AI Engineer",
+    url: "https://alumnx.com/jobs/c84766ba",
+  }
+  const view = render(
+    <History turns={[{ ...routed, jobs: [listing, other] }]} />,
+  )
+  const items = view.getAllByRole("listitem")
+  expect(items).toHaveLength(2)
+  expect(items[0].textContent).toContain("Associate Engineer")
+  expect(items[1].textContent).toContain("AI Engineer")
+  for (const fact of [
+    "Qualcomm",
+    "Bengaluru, India | India",
+    "hybrid",
+    "0-2 yrs",
+    "Python, pytest, LangGraph, LangChain, MCP",
+    "Alumnx Jobs",
+    "29 Dec 2026",
+  ]) {
+    expect(items[0].textContent).toContain(fact)
+  }
+  expect(items[0].querySelector("time")?.dateTime).toBe(listing.retrievedAt)
+  const link = view.getByRole("link", { name: /Associate Engineer/ })
+  expect(link.getAttribute("href")).toBe(listing.url)
+  expect(link.getAttribute("rel")).toContain("noreferrer")
+})
+
+test("untrusted links and empty results render no cards in restored history", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const jobs = [
+    "javascript:alert(1)",
+    "https://alumnx.com.evil.example/jobs/abc",
+    "http://alumnx.com/jobs/abc",
+  ].map((url, i) => ({ ...listing, url, id: String(i) }))
+  const view = render(<History turns={[{ ...routed, jobs }]} />)
+  expect(view.queryAllByRole("list").length).toBe(0)
+  expect(view.queryAllByRole("link").length).toBe(0)
+  view.rerender(<History turns={[{ ...routed, jobs: [jobs[0], listing] }]} />)
+  expect(view.getByRole("listitem").textContent).toContain(
+    "1. Associate Engineer",
+  )
+  view.rerender(<History turns={[{ ...routed, jobs: [] }]} />)
+  expect(view.queryAllByRole("list").length).toBe(0)
+})
+
+test("job snapshots separate missing fields and unconfirmed preferences from portal facts", async () => {
+  const { History } = await import("@/features/chat/History")
+  const { render } = await import("@testing-library/react")
+  const partial = {
+    ...listing,
+    company: null,
+    mode: null,
+    location: "India",
+    experience: null,
+    skills: null,
+    unconfirmed: ["Bengaluru", "remote"],
+  }
+  const view = render(<History turns={[{ ...routed, jobs: [partial] }]} />)
+  const text = view.getByRole("listitem").textContent
+  expect(text).toContain("India")
+  expect(text).toContain("Needs confirmation · Bengaluru, remote")
+  expect(text).toContain("Not listed · company, work mode, experience, skills")
+  expect(text).not.toContain("null")
+})
